@@ -37,8 +37,11 @@ from spot_report.questionnaire import QuestionKind, load_spec, spec_from_mapping
 SPEC = load_spec("2026.1")
 STRING = pd.StringDtype(na_value=pd.NA)
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
+# The 2026.1 fixtures only; the 2026.2 fixtures (`*_2026_2_*`) need spec 2026.2.
 FIXTURES = sorted(
-    p for p in FIXTURE_DIR.iterdir() if p.suffix.lower() in {".csv", ".xlsx"}
+    p
+    for p in FIXTURE_DIR.iterdir()
+    if p.suffix.lower() in {".csv", ".xlsx"} and "_2026_2_" not in p.name
 )
 
 PHQ9 = SPEC.scale("PHQ9").columns
