@@ -17,7 +17,6 @@ from spot_report.metrics import (
     default_registry,
     stigma,
 )
-from spot_report.metrics.stats import box_whiskers
 from spot_report.metrics.stigma import BURDENED_SUBGROUP, item_id
 from spot_report.questionnaire import load_spec
 from tests.parity import assert_parity, expected_datasets, load_expected
@@ -179,28 +178,25 @@ def test_legacy_parity(dataset: str) -> None:
         assert_parity(dataset, key, new)
         checked.add(key)
 
-    burdened = features["burdened"].fillna(False).astype(bool)
-    for position, code in enumerate(ITEMS, start=1):
+    for position in range(1, len(ITEMS) + 1):
         legacy = f"Q{position}"
         everyone = summary(metrics, item_id(position))
         check(f"stigma.all.stats.mean.{legacy}", everyone.mean)
         check(f"stigma.all.stats.sd.{legacy}", everyone.sd)
-        for group, metric, values in (
-            ("all", everyone, responses[code]),
-            (
-                "burdened",
-                summary(metrics, item_id(position, BURDENED_SUBGROUP)),
-                responses[code][burdened],
-            ),
+        for group, metric in (
+            ("all", everyone),
+            ("burdened", summary(metrics, item_id(position, BURDENED_SUBGROUP))),
         ):
             prefix = f"stigma.{group}.chart.box.{legacy}"
             check(f"{prefix}.n", metric.n)
             check(f"{prefix}.median", metric.median)
             check(f"{prefix}.q1", metric.q1)
             check(f"{prefix}.q3", metric.q3)
-            # Whiskers are chart geometry: tested through the helper the chart uses.
-            whislo, whishi = box_whiskers(values.dropna().to_numpy(dtype="float64"))
-            check(f"{prefix}.whislo", whislo)
-            check(f"{prefix}.whishi", whishi)
 
-    assert checked == set(expected.under("stigma"))
+    # The legacy whisker keys (`*.whislo`, `*.whishi`) are no longer compared: the
+    # whisker helper was removed (roadmap R81).
+    assert checked == {
+        key
+        for key in expected.under("stigma")
+        if not key.endswith((".whislo", ".whishi"))
+    }

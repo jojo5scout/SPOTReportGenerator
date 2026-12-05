@@ -16,7 +16,6 @@ from spot_report.metrics import (
     METRICS_VERSION,
     Distribution,
     MetricSet,
-    PatternCounts,
     Proportion,
     Summary,
     compute_metrics,
@@ -57,10 +56,6 @@ ALL_KINDS = MetricSet(
         ),
         "test.kinds.summary_single": Summary(1, 0, 2.0, None, 2.0, 2.0, 2.0, 2.0, 2.0),
         "test.kinds.distribution": Distribution(("a", "b", "ä"), (4, 0, 2), 1),
-        "test.kinds.patterns": PatternCounts(
-            ("A", "B", "C"), ((), ("B",), ("A", "C")), (2, 1, 3), 1
-        ),
-        "test.kinds.patterns_empty": PatternCounts((), (), (), 2),
     }
 )
 
@@ -144,7 +139,7 @@ def test_round_trip_of_a_computed_fixture_snapshot(store: SQLiteStore) -> None:
     spec = load_spec("2026.1")
     responses = read_responses(FIXTURE, "xlsx", spec)
     metrics = compute_metrics(responses, compute_features(responses, spec), spec)
-    assert len(metrics) > 50
+    assert len(metrics) > 40
     snapshot = make_snapshot(
         school_id="fixture",
         wave_label="fixture-2026",
@@ -523,7 +518,6 @@ def test_kind_column_holds_the_metric_kind(
     assert kinds["test.kinds.proportion"] == "proportion"
     assert kinds["test.kinds.summary"] == "summary"
     assert kinds["test.kinds.distribution"] == "distribution"
-    assert kinds["test.kinds.patterns"] == "pattern_counts"
 
 
 def test_list_schools_is_ordered_by_id_and_empty_for_a_new_store(

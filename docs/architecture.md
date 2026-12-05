@@ -388,7 +388,6 @@ SPOTReportGenerator/
 │   │   ├── registry.py             # metric ids + metadata
 │   │   ├── domains.py              # DOMAINS tuple, default_registry(spec)
 │   │   ├── compute.py              # compute_metrics(): all domains, merged
-│   │   ├── stats.py                # small pure helpers, e.g. box plot whiskers
 │   │   ├── subgroups.py            # subgroup suffixes: membership, n / n_missing
 │   │   └── <domain>.py             # demography, diagnoses, absences, symptoms,
 │   │                               # association, stigma, burnout, resilience,
@@ -462,41 +461,19 @@ class Distribution:        # counts per category, in a defined order
     categories: tuple[str, ...]
     counts: tuple[int, ...]
     n_missing: int
-
-@dataclass(frozen=True)
-class PatternCounts:       # respondents per combination of selected options
-    options: tuple[str, ...]              # option codes, in option order
-    patterns: tuple[tuple[str, ...], ...] # observed combinations, canonical order
-    counts: tuple[int, ...]               # respondents per combination, each >= 1
-    n_missing: int
 ```
-
-`PatternCounts` is for multi-select questions whose combinations matter (help sources,
-ADR 0003). Report v3 has no metric of this kind; roadmap R81 removes it together with the
-`DIAGQ2` metrics (ADR 0005 §3.15). A combination is a tuple of option codes in option order; the empty
-combination `()` ("none of the options") is stored like any other, so `n`, the sum of
-the counts, is the number of respondents counted. Combinations are listed fewer
-options first, then by option order, so equal metrics give identical JSON.
 
 Computation conventions are fixed here because legacy parity and comparisons between
 waves depend on them: standard deviation with `ddof=1`, quantiles with the NumPy/pandas
-default method. The set of types may grow (`PatternCounts` was added for multi-select
-patterns, `Count` for the number of respondents), but every type must be JSON-serialisable and must contain enough information for statistical
-comparison (counts and denominators, or mean, SD and n).
+default method. The set of types may grow (`Count` was added for the number of
+respondents), but every type must be JSON-serialisable and must contain enough
+information for statistical comparison (counts and denominators, or mean, SD and n).
 
 Details fixed in `metrics/types.py`:
 
 - Invariants are checked on construction (non-negative integer counts, `k <= n`,
   categories unique and as many as counts, floats finite). Violations raise
   `MetricError`.
-- `PatternCounts`: options unique; every pattern is a subset of the options listed in
-  option order; patterns unique and in canonical order; counts at least 1; `n` is the
-  sum of the counts and `option_counts` (respondents per option) is derived.
-  `PatternCounts.from_selections(table, n_missing)` counts the rows of a boolean table
-  with one column per option, and `top_patterns(counts, size, k)` returns the `k` most
-  frequent combinations of exactly `size` options (count descending, ties by option
-  codes as text); the help-source chart uses it (presentation logic, nothing is
-  suppressed).
 - `Summary`: with `n == 0` all statistics are `None`; with `n == 1` the sample SD is
   undefined and `None`, the other statistics are defined; from `n == 2` all are numbers.
   Median and quartiles come from `numpy.quantile` (`linear`); no rounding.
@@ -509,7 +486,7 @@ Details fixed in `metrics/types.py`:
   respondents (no missing values; the left-out respondents are passed as `n_missing`)
   and their errors never contain values.
 - JSON: every metric converts to a dict tagged with `"kind"`
-  (`proportion | summary | distribution | pattern_counts`, the same strings as the
+  (`proportion | count | summary | distribution`, the same strings as the
   store's `kind` column), e.g. `{"kind": "proportion", "k": 3, "n": 10, "n_missing": 1}`. `None` is
   written as `null`, there is no NaN, and floats round-trip exactly. Parsing is strict
   (unknown or missing keys raise `MetricFormatError`). A new type is added to
@@ -571,12 +548,11 @@ result with the default registry. A new domain is added to `DOMAINS` and nowhere
 Each domain test checks that its `definitions(spec)` and the ids it computes agree, and
 compares the numbers with the legacy baseline (section 12).
 
-Demography (`demography.gender.distribution`, `demography.level.distribution`,
-`demography.age.distribution`) sets the pattern: one `Distribution` per question, in
-spec order, with `n + n_missing` equal to the number of respondents. The number of
-respondents itself is `demography.respondents.count`, a `Count` of the response rows
-(ADR 0004): the most important number of the report, used in the methods section and
-by the privacy rules.
+Demography (`demography.gender.distribution`, `demography.level.distribution`) sets
+the pattern: one `Distribution` per question, in spec order, with `n + n_missing`
+equal to the number of respondents. The number of respondents itself is
+`demography.respondents.count`, a `Count` of the response rows (ADR 0004): the most
+important number of the report, used in the methods section and by the privacy rules.
 
 Diagnoses (`diagnoses.*`) shows the group conventions for questions that apply to a
 subgroup and for multi-select questions: one `Proportion` per option; the population is
@@ -584,16 +560,11 @@ named in the id (`...diagnosed`) when it is the respondents with a diagnosis, wh
 `n_missing` counts the respondents whose diagnosis answer is empty and who therefore
 cannot be assigned (respondents without a diagnosis are not part of the group and not
 counted as missing). The type of diagnosis keeps the previous program's denominator, all
-respondents (confirmed in ADR 0004). A ticked "nobody" option (`none_option` in the spec, `DIAGQ2[NIEM]`)
-overrides the other options of that question in the help-source count and combinations.
-Each of `DIAGQ1` to `DIAGQ3` also has an "other" choice without an option column: a
-pupil who chooses it must type a text, so a filled `[other]` column counts as the
-option `other`, after the spec's options, in the per-option metrics, the number of help
-sources, the help combinations and `treatment_any`; "nobody" overrides it like any
-other help source. Only whether the column is filled is used, never the text (D14 as
-amended in ADR 0004); no other free-text column is read. The `DIAGQ2` ids
-(`diagnoses.help*`) exist only for a spec with `DIAGQ2` (2026.1); for 2026.2 they are
-neither registered nor computed, until R81 deletes them.
+respondents (confirmed in ADR 0004). Each of `DIAGQ1` and `DIAGQ3` also has an "other"
+choice without an option column: a pupil who chooses it must type a text, so a filled
+`[other]` column counts as the option `other`, after the spec's options, in the
+per-option metrics and in `treatment_any`. Only whether the column is filled is used,
+never the text (D14 as amended in ADR 0004); no other free-text column is read.
 
 Absences (`absences.*`) applies D12 to a question and its follow-up: `FEHLTAGQ0` (yes
 code from the spec) gives one `Proportion` of the respondents who answered it, and
@@ -607,38 +578,26 @@ Symptoms (`symptoms.*`) reads the symptom features (section 6.5): severity
 proportion, and the distribution and the "at least 2" proportion of PHQ-9 item 9
 (`symptoms.phq9_item9.*`) and of the impairment question (`symptoms.impairment.*`). A
 score that could not be computed, an undeterminable `burdened` and an empty answer count
-in `n_missing`. The severity distributions exist a second time for the respondents who
-ticked the depression (PHQ-9) or anxiety (GAD-7) option of `DIAGQ1`
-(`...severity.depression_diagnosis`, `...severity.anxiety_diagnosis`); like the other
-subgroups of the diagnosis metrics they count only the group, and `DIAGQ0` is not
-consulted (the previous report's definition). The two option codes are constants of the
-module, the column codes are looked up in the spec. The threshold 2 for item 9 and
-impairment is the previous report's definition as well.
+in `n_missing`. The threshold 2 for item 9 and impairment is the previous report's
+definition.
 
 Stigma (`stigma.stig.item1` … `item5`, and the same with the suffix `.burdened`) holds
 one `Summary` per item of the `STIG` scale, in the order of the spec's columns (the
 items are not combined into a score). The subgroup is `burdened == True`; respondents
 with `burdened` `NA` or `False` are not part of it and not counted as missing. Within a
-group an empty item answer is `n_missing` (D12). The box plot of the previous report
-needs one more number per side, the whisker ends (the most extreme value within 1.5
-interquartile ranges of the box). These are chart geometry, not metrics: the chart
-would compute them from person-level values with `metrics.stats.box_whiskers`, a pure
-helper kept next to the other statistics conventions so that `present` can import it.
-`n`, median and quartiles of the box are fields of the `Summary`. Report v3 shows group
-means instead of box plots and builds charts from metrics only (section 10, ADR 0005),
-so no v3 chart uses the helper.
+group an empty item answer is `n_missing` (D12). Report v3 shows group means and builds
+charts from metrics only (section 10, ADR 0005).
 
 Association (`association.*`) cross-tabulates the feature `symptom_category` with the
-diagnosis status, for all respondents and per school level. The status is a partition of
+diagnosis status. The status is a partition of
 the respondents with a `DIAGQ0` answer: `diagnosed_treated` (diagnosis and
 `treatment_any`), `diagnosed_untreated`, `not_diagnosed`. For each symptom category
 there is one `Distribution` over these three statuses
-(`association.<category>.diagnosis_status`) and one per level
-(`association.<category>.diagnosis_status.<level>`, level = `DQSTUFE` code of the spec
-in lowercase); `association.symptoms.category` is the `Distribution` of the category
+(`association.<category>.diagnosis_status`); `association.symptoms.category` is the
+`Distribution` of the category
 itself, where the respondents whose category is undetermined are visible as `n_missing`.
 Within a group, respondents with an empty `DIAGQ0` are `n_missing`; respondents of
-other categories or levels are not part of the group. The previous report's counts
+other categories are not part of the group. The previous report's counts
 (`known_diag`, `treated`, `unknown_diag`, the overlap sentences) are sums of rows of
 these distributions. Small groups are computed as well; the minimum group size rule is
 applied by the presentation.
@@ -646,14 +605,11 @@ applied by the presentation.
 Resilience (`resilience.res.*`) holds the `Summary` of the `RES` sum (`resilience.res.total`),
 the same for the burdened (`.total.burdened`, `burdened == True`) and for the non-burdened
 (`.total.nonburdened`, `burdened == False`: both symptom scores present and below their
-cut-offs, ADR 0004), and the `Distribution` of the sum over every possible score
-(`resilience.res.histogram`, categories `"0"` to the maximum sum derived from the spec's
-item count and range). A respondent without a sum (an empty item, D12) is `n_missing`;
+cut-offs, ADR 0004). A respondent without a sum (an empty item, D12) is `n_missing`;
 respondents outside a subgroup, including those whose `burdened` is `NA`, are not counted
 as missing. The previous report also counted a respondent with one score below its
 cut-off and the other missing as non-burdened; with complete symptom data both
-definitions agree. The reference value and the lines of the previous histogram are
-presentation.
+definitions agree.
 
 #### Report v3 additions (roadmap R57–R68)
 
@@ -771,11 +727,10 @@ categories shown in the report come from the wishes file (section 8).
   adds 1 per item (ADR 0005 §3.8).
 - Symptoms, resilience: subgroup ids only; definitions unchanged.
 
-**Removed metrics** (roadmap R81, ADR 0005 §3.15): `demography.age.distribution`,
-`diagnoses.diagnosis.reported`, all `diagnoses.help*` ids, the two severity
-distributions by diagnosis option, the per-level `association.*.diagnosis_status.<level>`
-distributions and `resilience.res.histogram`. The paragraphs above that describe them
-are deleted with the code.
+**Removed metrics.** Roadmap R81 (ADR 0005 §3.15) deleted the metrics the report does
+not use, together with the `PatternCounts` type, `top_patterns` and the box-whisker
+helper. No snapshot had been stored yet, so there is no migration; archived bundles
+and `recompute` can restore a metric if it is needed again.
 
 ### 6.3 MetricSet and snapshot
 
@@ -834,7 +789,7 @@ CREATE TABLE wave (
 CREATE TABLE metric (
     wave_id   INTEGER NOT NULL REFERENCES wave(id) ON DELETE CASCADE,
     metric_id TEXT NOT NULL,
-    kind      TEXT NOT NULL,     -- proportion | count | summary | distribution | pattern_counts
+    kind      TEXT NOT NULL,     -- proportion | count | summary | distribution
     payload   TEXT NOT NULL,     -- JSON
     PRIMARY KEY (wave_id, metric_id)
 );

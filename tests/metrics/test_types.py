@@ -120,7 +120,6 @@ def test_kind_tags_match_store_column() -> None:
         "count",
         "summary",
         "distribution",
-        "pattern_counts",
     }
     assert Proportion(1, 2).to_dict() == {
         "kind": "proportion",
