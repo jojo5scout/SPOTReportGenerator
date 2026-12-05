@@ -53,7 +53,20 @@ Feature columns (a contract for the metric domains)
 ``impairment`` (``Int64``)
     The impairment question ``SIPHQ``, passed through.
 ``diagnosis`` (``boolean``)
-    ``DIAGQ0`` equals the spec's yes code; ``NA`` when empty.
+    ``DIAGQ0`` equals the spec's yes code; ``False`` for the other answers, also for
+    "prefer not to answer" (``no_answer_code``, ADR 0005 §2.2); ``NA`` when empty.
+``burden_group`` (``category``, three categories in this order)
+    :data:`BURDEN_GROUPS` ``nonburdened`` (``burdened`` is ``False``),
+    ``burdened_diagnosed`` (``burdened`` and ``diagnosis`` are ``True``) and
+    ``burdened_not_diagnosed`` (``burdened`` is ``True``, ``diagnosis`` is ``False``,
+    i.e. ``DIAGQ0`` no or prefer not to answer). ``NA`` when ``burdened`` or
+    ``diagnosis`` is ``NA``, so a not burdened respondent with an empty ``DIAGQ0`` is
+    ``NA`` too. The spellings are a fixed contract (ADR 0005 §2.2).
+``help_sought`` (``boolean``)
+    ``HELPNEED`` equals the spec's yes code (``HJA``); ``False`` for the no code and
+    for "prefer not to answer"; ``NA`` when empty. For a spec without ``HELPNEED``
+    (2026.1: the question was not asked) the column exists and is ``NA`` for everyone,
+    so that the schema is the same for every questionnaire version.
 ``treatment_any`` (``boolean``, never ``NA``)
     At least one ``DIAGQ3`` option other than the spec's ``none_option`` is selected,
     or the "other" text of ``DIAGQ3`` is filled (ADR 0004).
@@ -63,7 +76,17 @@ Feature columns (a contract for the metric domains)
     One column per SBI subscale of the spec, the subscale name in lowercase (for
     2026.1: ``sbi_exhaustion_sum``, ``sbi_cynicism_sum``).
 ``sbi_total_sum`` (``Int64``)
-    SBI sum over all items (0-45).
+    SBI sum over all items.
+
+Scored items (ADR 0005 §2.5, §3.8)
+----------------------------------
+Every scale sum is the sum of the *scored* items, from :func:`scored_items`: the
+answer, or ``min + max - answer`` for an item in the scale's ``reverse``, plus the
+scale's ``item_offset``. For SBI in spec 2026.1 (answers 0-5, ``item_offset`` 1) the
+sums are on the 1-6 basis of 2026.2: subscales plus 4 and plus 5, total plus 9 (so
+the total is 9-54). Metrics that need per-item scores (the STIG items 1 and 3 are
+reversed, SBI item means) reuse :func:`scored_items`; they do not apply ``reverse``
+or ``item_offset`` themselves.
 
 Intentional differences from the previous program
 -------------------------------------------------
@@ -78,6 +101,8 @@ Intentional differences from the previous program
   respondent with one score below 5 and the other missing counted as ``mildnone``).
 * ``diagnosis`` compares with the spec's yes code only (the previous program accepted
   several spellings of yes) and is ``NA`` when empty (previously ``False``).
+* SBI sums are on the scored basis (``item_offset``); the previous program summed the
+  raw answers 0-5 (ADR 0005 §3.8, recorded in ``known_deviations.yaml``).
 * No warnings are returned for absent columns: required columns are guaranteed by
   validation, absent optional multi-select options count as not selected.
 * A filled "other" text counts as a chosen option (ADR 0004); the previous program
@@ -92,10 +117,12 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from spot_report.questionnaire import Question, QuestionnaireSpec
+from spot_report.questionnaire import Question, QuestionnaireSpec, Scale
 
 __all__ = [
     "BOOLEAN_FEATURES",
+    "BURDEN_GROUPS",
+    "BURDEN_GROUP_DTYPE",
     "CATEGORY_FEATURES",
     "GAD7_CUTOFF",
     "GAD7_SEVERITY_CATEGORIES",
@@ -108,13 +135,16 @@ __all__ = [
     "SYMPTOM_MEDIUM_FROM",
     "FeatureInputError",
     "any_selected",
+    "burden_group",
     "compute_features",
     "feature_columns",
+    "help_sought",
     "integer_features",
     "option_selected",
     "other_given",
     "sbi_subscale_column",
     "scale_sum",
+    "scored_items",
     "severity",
     "symptom_category",
     "yes_no",
@@ -130,6 +160,7 @@ PHQ9_ITEM9_POSITION = 9  # 1-based position of the item within the PHQ-9 scale
 IMPAIRMENT_QUESTION = "SIPHQ"
 DIAGNOSIS_QUESTION = "DIAGQ0"
 TREATMENT_QUESTION = "DIAGQ3"
+HELP_NEED_QUESTION = "HELPNEED"
 
 # --- published scoring rules of PHQ-9 and GAD-7 ---------------------------------------
 
@@ -162,6 +193,14 @@ GAD7_SEVERITY_CATEGORIES: tuple[str, ...] = tuple(c for c, _ in GAD7_SEVERITY_BA
 #: ``Distribution`` categories of the association domain); never rename them.
 SYMPTOM_CATEGORIES: tuple[str, ...] = ("mildnone", "medium", "severe")
 SYMPTOM_CATEGORY_DTYPE = pd.CategoricalDtype(list(SYMPTOM_CATEGORIES), ordered=True)
+#: Categories of ``burden_group``. The spellings are fixed (ADR 0005 §2.2) and are the
+#: suffixes of the metric ids; never rename them.
+BURDEN_GROUPS: tuple[str, ...] = (
+    "nonburdened",
+    "burdened_diagnosed",
+    "burdened_not_diagnosed",
+)
+BURDEN_GROUP_DTYPE = pd.CategoricalDtype(list(BURDEN_GROUPS))
 PHQ9_SEVERITY_DTYPE = pd.CategoricalDtype(list(PHQ9_SEVERITY_CATEGORIES), ordered=True)
 GAD7_SEVERITY_DTYPE = pd.CategoricalDtype(list(GAD7_SEVERITY_CATEGORIES), ordered=True)
 
@@ -173,11 +212,13 @@ BOOLEAN_FEATURES: tuple[str, ...] = (
     "burdened",
     "diagnosis",
     "treatment_any",
+    "help_sought",
 )
 CATEGORY_FEATURES: tuple[str, ...] = (
     "phq9_severity",
     "gad7_severity",
     "symptom_category",
+    "burden_group",
 )
 
 
@@ -222,10 +263,12 @@ def feature_columns(spec: QuestionnaireSpec) -> tuple[str, ...]:
         "gad7_cutoff",
         "burdened",
         "symptom_category",
+        "burden_group",
         "phq9_item9",
         "impairment",
         "diagnosis",
         "treatment_any",
+        "help_sought",
         "res_sum",
         *_sbi_subscale_columns(spec),
         "sbi_total_sum",
@@ -241,8 +284,8 @@ def compute_features(df: pd.DataFrame, spec: QuestionnaireSpec) -> pd.DataFrame:
     described in the module docstring.
     """
     phq9 = spec.scale(PHQ9_SCALE)
-    phq9_sum = scale_sum(df, phq9.columns)
-    gad7_sum = scale_sum(df, spec.scale(GAD7_SCALE).columns)
+    phq9_sum = scale_sum(df, phq9)
+    gad7_sum = scale_sum(df, spec.scale(GAD7_SCALE))
     phq9_cutoff = phq9_sum.ge(PHQ9_CUTOFF)
     gad7_cutoff = gad7_sum.ge(GAD7_CUTOFF)
     # Kleene OR: True | NA is True, False | NA is NA.
@@ -250,9 +293,10 @@ def compute_features(df: pd.DataFrame, spec: QuestionnaireSpec) -> pd.DataFrame:
 
     sbi = spec.scale(SBI_SCALE)
     sbi_subscales = {
-        sbi_subscale_column(sub.name): scale_sum(df, sub.columns)
+        sbi_subscale_column(sub.name): scale_sum(df, sbi, sub.columns)
         for sub in sbi.subscales
     }
+    diagnosis = yes_no(df, spec, DIAGNOSIS_QUESTION)
 
     features = {
         "phq9_sum": phq9_sum,
@@ -263,13 +307,15 @@ def compute_features(df: pd.DataFrame, spec: QuestionnaireSpec) -> pd.DataFrame:
         "gad7_cutoff": gad7_cutoff,
         "burdened": burdened,
         "symptom_category": symptom_category(phq9_sum, gad7_sum, burdened),
+        "burden_group": burden_group(burdened, diagnosis),
         "phq9_item9": _integer_column(df, phq9.columns[PHQ9_ITEM9_POSITION - 1]),
         "impairment": _integer_column(df, spec.question(IMPAIRMENT_QUESTION).code),
-        "diagnosis": yes_no(df, spec, DIAGNOSIS_QUESTION),
+        "diagnosis": diagnosis,
         "treatment_any": any_selected(df, spec, TREATMENT_QUESTION),
-        "res_sum": scale_sum(df, spec.scale(RES_SCALE).columns),
+        "help_sought": help_sought(df, spec),
+        "res_sum": scale_sum(df, spec.scale(RES_SCALE)),
         **sbi_subscales,
-        "sbi_total_sum": scale_sum(df, sbi.columns),
+        "sbi_total_sum": scale_sum(df, sbi),
     }
     return pd.DataFrame(features, index=df.index, columns=feature_columns(spec))
 
@@ -277,11 +323,41 @@ def compute_features(df: pd.DataFrame, spec: QuestionnaireSpec) -> pd.DataFrame:
 # --- building blocks ------------------------------------------------------------------
 
 
-def scale_sum(df: pd.DataFrame, columns: Sequence[str]) -> pd.Series:
-    """Row sum of the item columns; ``NA`` unless every item is present (D12)."""
-    items = pd.DataFrame(
-        {code: _integer_column(df, code) for code in columns}, index=df.index
-    )
+def scored_items(
+    df: pd.DataFrame, scale: Scale, columns: Sequence[str] | None = None
+) -> pd.DataFrame:
+    """The scored item columns of a scale, one column per item, ``Int64``.
+
+    The score of an item is its answer, or ``min + max - answer`` for an item listed
+    in ``scale.reverse``, plus ``scale.item_offset`` (ADR 0005 §2.5, §3.8). An empty
+    answer stays ``NA``. ``columns`` restricts the result to some items of the scale
+    (e.g. a subscale); the default is all items, in the order of the spec. Metrics
+    that need item scores (per-item means, reversed STIG items) use this function
+    instead of reading the raw answers.
+    """
+    codes = tuple(scale.columns if columns is None else columns)
+    outside = [code for code in codes if code not in scale.columns]
+    if outside:
+        raise ValueError(f"Columns outside scale {scale.name}: {outside}")
+    reversed_total = scale.min_value + scale.max_value
+    scored = {}
+    for code in codes:
+        answers = _integer_column(df, code)
+        if code in scale.reverse:
+            answers = reversed_total - answers
+        scored[code] = (answers + scale.item_offset).astype(pd.Int64Dtype())
+    return pd.DataFrame(scored, index=df.index, columns=list(codes))
+
+
+def scale_sum(
+    df: pd.DataFrame, scale: Scale, columns: Sequence[str] | None = None
+) -> pd.Series:
+    """Row sum of the scored items; ``NA`` unless every item is present (D12).
+
+    ``columns`` selects a subset of the scale's items (a subscale); see
+    :func:`scored_items` for the scoring.
+    """
+    items = scored_items(df, scale, columns)
     return items.sum(axis=1, skipna=False).astype(pd.Int64Dtype())
 
 
@@ -324,8 +400,45 @@ def symptom_category(
     return labels.astype(SYMPTOM_CATEGORY_DTYPE)
 
 
+def burden_group(burdened: pd.Series, diagnosis: pd.Series) -> pd.Series:
+    """The burden group of each respondent; ``NA`` unless both inputs are present.
+
+    ``nonburdened`` where ``burdened`` is ``False``, ``burdened_diagnosed`` where it is
+    ``True`` and ``diagnosis`` is ``True``, ``burdened_not_diagnosed`` where it is
+    ``True`` and ``diagnosis`` is ``False`` (``DIAGQ0`` no or prefer not to answer).
+    ``NA`` where ``burdened`` or ``diagnosis`` is ``NA``.
+    """
+    determined = burdened.notna() & diagnosis.notna()
+    burdened_now = burdened.fillna(False).astype(bool)
+    diagnosed = diagnosis.fillna(False).astype(bool)
+    labels = pd.Series(pd.NA, index=burdened.index, dtype=object)
+    labels[determined & ~burdened_now] = "nonburdened"
+    labels[determined & burdened_now & diagnosed] = "burdened_diagnosed"
+    labels[determined & burdened_now & ~diagnosed] = "burdened_not_diagnosed"
+    return labels.astype(BURDEN_GROUP_DTYPE)
+
+
+def help_sought(df: pd.DataFrame, spec: QuestionnaireSpec) -> pd.Series:
+    """Whether the respondent said they wanted help: ``HELPNEED`` is the yes code.
+
+    ``False`` for the no code and for "prefer not to answer", ``NA`` when empty. A
+    spec without ``HELPNEED`` (2026.1) or a file without the optional column did not
+    ask the question: ``NA`` for everyone, the column exists in every version.
+    """
+    try:
+        question = spec.question(HELP_NEED_QUESTION)
+    except KeyError:
+        return pd.Series(pd.NA, index=df.index, dtype=pd.BooleanDtype())
+    if question.code not in df.columns and not question.required:
+        return pd.Series(pd.NA, index=df.index, dtype=pd.BooleanDtype())
+    return yes_no(df, spec, HELP_NEED_QUESTION)
+
+
 def yes_no(df: pd.DataFrame, spec: QuestionnaireSpec, code: str) -> pd.Series:
-    """``True`` for the yes code, ``False`` for the other code, ``NA`` if empty."""
+    """``True`` for the yes code, ``False`` for any other code, ``NA`` if empty.
+
+    Other codes are the no code and, where the spec has one, "prefer not to answer".
+    """
     yes = spec.yes_code(code)
     return _string_column(df, code).eq(yes).astype(pd.BooleanDtype())
 

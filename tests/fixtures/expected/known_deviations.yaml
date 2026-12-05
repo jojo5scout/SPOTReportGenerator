@@ -299,3 +299,57 @@ deviations:
     new: 52
     task: R18
     reason: 'A filled "other" treatment counts as a treatment, so pupils whose only treatment is "other" now count as treated (ADR 0004).'
+  - dataset: synthetic_300
+    key: burnout.sbi.mean.exhaustion
+    legacy: 13.81
+    new: 17.81
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_300
+    key: burnout.sbi.mean.cynicism
+    legacy: 17.39
+    new: 22.386666666666667
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_300
+    key: burnout.sbi.mean.total
+    legacy: 31.2
+    new: 40.196666666666665
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_500
+    key: burnout.sbi.mean.exhaustion
+    legacy: 14.06
+    new: 18.058
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_500
+    key: burnout.sbi.mean.cynicism
+    legacy: 17.58
+    new: 22.582
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_500
+    key: burnout.sbi.mean.total
+    legacy: 31.64
+    new: 40.64
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_800
+    key: burnout.sbi.mean.exhaustion
+    legacy: 14.12
+    new: 18.11625
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_800
+    key: burnout.sbi.mean.cynicism
+    legacy: 17.42
+    new: 22.4225
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+  - dataset: synthetic_800
+    key: burnout.sbi.mean.total
+    legacy: 31.54
+    new: 40.53875
+    task: R56
+    reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
