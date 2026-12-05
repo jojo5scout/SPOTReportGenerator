@@ -30,8 +30,10 @@ structure, templates and texts.
   finished report to SPOT; SPOT forwards it to the school.
 - **Free-text answers.** The program ignores their content; it only uses whether the
   "other" text of `DIAGQ1` to `DIAGQ3` is filled (D14). The automation script writes
-  the free-text answers to a separate file that SPOT reviews manually. How reviewed answers are passed on
-  to schools is not decided yet (section 14).
+  the free-text answers to a separate file that SPOT reviews manually. For the wishes
+  question, SPOT's review produces a wishes file (categories, mentions, paraphrased
+  examples) that the report shows (section 8, ADR 0005); how other reviewed answers
+  are passed on to schools is not decided (section 14).
 - **The web dashboard.** It is a separate project that will read the same SQLite
   store (section 6).
 
@@ -291,7 +293,8 @@ SPOTReportGenerator/
 │   ├── questionnaire/
 │   │   ├── spec.py                 # typed access to a questionnaire version
 │   │   └── specs/
-│   │       └── 2026.1.yaml         # codes and scoring rules only, no item texts
+│   │       ├── 2026.1.yaml         # codes and scoring rules only, no item texts
+│   │       └── 2026.2.yaml         # planned (R54)
 │   ├── quality/                    # planned (section 4.1)
 │   ├── features.py                 # per-person derived variables
 │   ├── metrics/
@@ -300,8 +303,10 @@ SPOTReportGenerator/
 │   │   ├── domains.py              # DOMAINS tuple, default_registry(spec)
 │   │   ├── compute.py              # compute_metrics(): all domains, merged
 │   │   ├── stats.py                # small pure helpers, e.g. box plot whiskers
+│   │   ├── subgroups.py            # standard subgroup suffixes (planned, R57)
 │   │   └── <domain>.py             # demography, diagnoses, absences, symptoms,
-│   │                               # association, stigma, burnout, resilience
+│   │                               # association, stigma, burnout, resilience,
+│   │                               # help and wishes (planned, R57)
 │   ├── store/
 │   │   ├── schema.sql              # package data, run on a new database
 │   │   ├── snapshot.py             # Snapshot: MetricSet + wave metadata
@@ -310,6 +315,7 @@ SPOTReportGenerator/
 │   ├── present/
 │   │   ├── formatting.py           # shared number formatting (filters + charts)
 │   │   ├── privacy.py              # minimum group size rule
+│   │   ├── rules.py                # comparison rules A–D (planned, R69)
 │   │   ├── context.py              # MetricSet → template context
 │   │   └── charts/                 # matplotlib → SVG, shared style
 │   ├── render/
@@ -320,7 +326,7 @@ SPOTReportGenerator/
 │       ├── initial.py
 │       └── followup.py
 ├── tools/                          # repository tooling (data guard, name check hooks)
-├── templates/                      # PUBLIC: layout, macros, CSS design system, fonts
+├── templates/                      # PUBLIC: design.toml, css/, fonts/, macros/, base layout
 ├── examples/content-demo/          # PUBLIC: demo content pack with placeholder texts
 ├── tests/
 │   ├── fixtures/                   # synthetic datasets only (code headings)
@@ -449,7 +455,9 @@ duplicate ids and a `domain` that differs from the first id segment, and
 `MetricRegistry.check(metric_set)` verifies that every id is registered with the
 registered kind. `METRICS_VERSION` (an integer in `metrics/registry.py`, stored per
 wave) is bumped when numbers under an existing id become incomparable with earlier
-snapshots.
+snapshots. Planned (R57, ADR 0005 Q8): `MetricDefinition` also records
+`comparable_since`, the first questionnaire version whose numbers are comparable under
+the id, for ids whose questions changed meaning between versions.
 
 ### 6.2.1 Domain modules
 
@@ -522,10 +530,11 @@ with `burdened` `NA` or `False` are not part of it and not counted as missing. W
 group an empty item answer is `n_missing` (D12). The box plot of the previous report
 needs one more number per side, the whisker ends (the most extreme value within 1.5
 interquartile ranges of the box). These are chart geometry, not metrics: the chart
-computes them from the person-level values it may read (section 10) with
-`metrics.stats.box_whiskers`, a pure helper kept next to the other statistics
-conventions so that `present` can import it. `n`, median and quartiles of the box are
-fields of the `Summary`.
+would compute them from person-level values with `metrics.stats.box_whiskers`, a pure
+helper kept next to the other statistics conventions so that `present` can import it.
+`n`, median and quartiles of the box are fields of the `Summary`. Report v3 shows group
+means instead of box plots and builds charts from metrics only (section 10, ADR 0005),
+so no v3 chart uses the helper.
 
 Association (`association.*`) cross-tabulates the feature `symptom_category` with the
 diagnosis status, for all respondents and per school level. The status is a partition of
@@ -553,6 +562,86 @@ as missing. The previous report also counted a respondent with one score below i
 cut-off and the other missing as non-burdened; with complete symptom data both
 definitions agree. The reference value and the lines of the previous histogram are
 presentation.
+
+#### Report v3 additions (planned, roadmap R57–R68)
+
+Report v3 (ADR 0005) needs many more subgroups, a help-seeking domain and the wishes
+question. This subsection is the plan for questionnaire 2026.2; appendix A.1 of ADR 0005
+lists every id. Where it differs from the paragraphs above, it describes the state after
+stage 2 of M4/M5.
+
+**Subgroup suffixes.** A fourth id segment names the population. `metrics/subgroups.py`
+defines each suffix once (mask, and who counts as missing) and all domains use it:
+
+| Suffix | Population |
+|---|---|
+| `.w`, `.m`, `.d` | `DQSEX` code of the spec in lowercase |
+| `.gym1` … `.gym4` | `DQSTUFE` code in lowercase |
+| `.gym1_w` … `.gym4_d` | level × gender |
+| `.burdened`, `.nonburdened` | `burdened` is `True` / `False` |
+| `.diagnosed` | `DIAGQ0` is the yes code |
+| `.not_diagnosed_no` | `DIAGQ0` is the "no" code (not "prefer not to answer") |
+| `.burdened_diagnosed`, `.burdened_not_diagnosed` | feature `burden_group`; "not diagnosed" includes "prefer not to answer" (ADR 0005 §2.2) |
+| `.seekers`, `.seekers_burdened`, `.seekers_nonburdened`, `.seekers_diagnosed` | `HELPNEED` is the yes code, alone or within the burden or diagnosis group (help domain) |
+| `.all`, `.burdened_all`, `.burdened_diagnosed_all`, `.burdened_not_diagnosed_all` | the whole population or group, for help sources whose share is taken of everyone (help domain) |
+| `.depression_diagnosis`, `.anxiety_diagnosis` | the `DIAGQ1` option ticked (existing) |
+
+Ids keep three or four segments: a whole-group denominator is the suffix `<group>_all`,
+never a fifth segment (ADR 0005 §3.5).
+
+**Populations.** Respondents outside a subgroup are not part of it and not counted as
+missing; respondents whose membership cannot be determined (empty `DQSEX`, `DQSTUFE` or
+`DIAGQ0`, `burdened` `NA`) are not part of any subgroup defined by it; inside a subgroup,
+an empty answer to the measured question is `n_missing` (D12). Multi-select options
+count as not selected when empty, so shares of everyone in a group need no exception.
+Proposed definitions for the new group metrics (ADR 0005, Q11):
+
+- `symptoms.groups.<group>`: `k` = respondents in the group, `n` = respondents whose
+  `burden_group` is determined, `n_missing` = the others.
+- `symptoms.combined.only_phq9`, `.only_gad7`, `.both`: among respondents with both
+  scores.
+- `demography.gender.female.<group>`: `k` = `W` within the group, `n` = group members
+  who answered `DQSEX`.
+- `help.need.sought[.<sub>]` and `help.need.none.<group>`: `k` = yes or no code, `n` =
+  respondents who answered `HELPNEED`, including "prefer not to answer".
+- `absences.days.6plus.<group>`: `k` = `FEHLTAGQ1` in the spec's code group "6 days or
+  more", `n` = group members who answered `FEHLTAGQ0`; a "no" to `FEHLTAGQ0` counts as
+  fewer than 6 days. This uses the display condition of `FEHLTAGQ1` and is an explicit
+  exception to D12, like the diagnosed populations.
+
+**Help (`help.*`).** `HELPNEED` gives `help.need.distribution` (categories in spec order,
+"prefer not to answer" included) with burden and diagnosis subgroups,
+`help.need.sought` (yes code) with the crosstab subgroups, and `help.need.none.<group>`.
+`HELPALL` gives one `Proportion` per option, `help.source.<code>.<base>` (codes in
+lowercase, `other` for a filled `HELPALL[other]` if Q9 is accepted), and one per option
+group of the spec, `help.source_group.<group>.<base>` (respondents with at least one
+option of the group). Bases are the `seekers…` and `…all` suffixes above. "Nobody"
+(`NIEM`, the spec's none option) overrides every other option, including `other`, as in
+ADR 0004. `HELPALL` replaces `DIAGQ2`: the ids `diagnoses.help*` exist only for specs that
+have `DIAGQ2`.
+
+**Wishes (`wishes.*`).** `wishes.suggestion.reported` is the `Proportion` of the yes code
+of `ANGE1` among respondents who answered it. The free text `ANGE2` is never read; the
+categories shown in the report come from the wishes file (section 8).
+
+**Changes to existing domains with spec 2026.2:**
+
+- Demography: `demography.age.summary`, `demography.level_gender.distribution`
+  (categories `<level>_<gender>` in spec order), `demography.language.distribution`
+  from the spec's language column.
+- Diagnoses: `diagnoses.diagnosis.distribution` over the three `DIAGQ0` codes;
+  `diagnoses.treatment.any.diagnosed` from `treatment_any`; treatment options from the
+  spec (`notrn` instead of `not`).
+- Association: a fourth category `no_answer` in the `diagnosis_status` distributions
+  when `DIAGQ0` has a no-answer code; sums such as "diagnosed" (treated plus untreated)
+  are computed by the presentation, never stored as a category.
+- Absences: buckets from the spec; the questions changed meaning with 2026.2, recorded
+  as `comparable_since` in the registry (ADR 0005 Q8).
+- Stigma: items listed under `reverse` in the spec are scored `min + max − answer`
+  before every statistic (items 1 and 3).
+- Burnout: subscale and total summaries per subgroup and one `Summary` per item
+  (`burnout.sbi.item1` … in spec column order), on the 1–6 answer basis (ADR 0005 Q7).
+- Symptoms, resilience: subgroup ids only; definitions unchanged.
 
 ### 6.3 MetricSet and snapshot
 
@@ -715,28 +804,67 @@ infrastructure.
 
 | Location | Public | Contents |
 |---|---|---|
-| `templates/` | yes | base layout, page rules (`@page`), Jinja macros (table, figure, key-figure box, delta badge), CSS design system, bundled open-licence fonts |
-| `examples/content-demo/` | yes | minimal content pack with placeholder texts, used by tests, CI and anyone trying the project |
-| `content/` (gitignored) | no | real report templates and texts, item and answer labels, reference values with citations |
+| `templates/` | yes | base layout, page rules (`@page`), Jinja macros (tables, crosstab, figure, key-finding box, callout, numbering), CSS of the v3 design, `design.toml`, bundled open-licence fonts (Inter, Jost) |
+| `examples/content-demo/` | yes | content pack with placeholder texts, a fictitious school and wishes file, used by tests, CI and anyone trying the project |
+| `content/` (gitignored) | no | real chapter templates and texts, labels, reference values with citations, school and canton configurations, logo |
 
 The content directory is set via `SPOT_CONTENT_DIR` (default `./content`). Jinja looks
 up templates in the content pack first and falls back to `templates/`.
 
-The real content pack is a separate private repository. Its first version is built from
-the previous Word template and the previous program and is reviewed by Johannes before
-any report uses it (D15, roadmap R51).
+The real content pack is a separate private repository. For report v3 it is filled from
+the v3 template, not from the previous Word template, and reviewed by Johannes before any
+report uses it (D15 as amended by ADR 0005, roadmap R51). The template's Jinja expressions
+are kept; each chapter becomes an HTML template.
 
-Content pack structure:
+Content pack structure (v3; formats of the school configuration and the wishes file are
+proposals of ADR 0005, Q1 and Q2):
 
 ```
 content/
+├── pack.yaml               # SPOT contact, logo file, content pack version
 ├── reports/
-│   ├── initial/            # section templates of the initial report
-│   └── followup/           # section templates of the follow-up report
-├── labels.yaml             # answer and item labels (German)
-└── references.yaml         # reference values + citations → also used for the
-                            # references appendix
+│   ├── initial/            # one HTML template per chapter and appendix (v3)
+│   └── followup/           # section templates of the follow-up report (later)
+├── labels.yaml             # answer, item and group labels, wordings of comparison
+│                           # results and verbal share bands (German)
+├── references.yaml         # reference values, rows of table A1, citations and
+│                           # bibliography sections
+├── schools/<school_id>.yaml
+├── cantons/<canton>.yaml   # specialist services per canton
+└── assets/                 # logo, images
 ```
+
+**Public and private.** `templates/` holds only what is the same for every report and
+contains no report text: base layout, `@page` rules, macros, the CSS of the design,
+`design.toml` and the bundled fonts. Everything with words a reader sees (chapter texts,
+labels, table headings, variant sentences, contacts, the logo) is in the content pack.
+`examples/content-demo/` mirrors the structure with placeholder texts, a fictitious
+school and a fictitious wishes file, and is what CI renders.
+
+**School configuration** (`schools/<school_id>.yaml`, proposal). Keyed by the school id
+of the manifest, which stays the source of the school id and name. Stable fields: name
+with preposition for running text, canton, names of the school psychology and school
+social work services, the wording used for the school psychology service in the survey,
+their contacts, and an optional list of specialist services that replaces or extends the
+canton's list. Per wave (`waves.<label>`): enrolment per level and a description of how
+the survey was conducted. `build` stops with exit code 3 when the file or the wave entry
+is missing. Contacts are business contacts of school staff; they stay in the private
+repository.
+
+**Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
+conclusion (name, scope, contact), shared by all schools of a canton.
+
+**Wishes file** (proposal). SPOT's manual review of the `ANGE2` answers (D14) produces
+`wishes.yaml` per wave: schema version, number of persons with a text, number of
+mentions, and per category its key, number of mentions and paraphrased examples. Labels
+and explanations of the categories come from `labels.yaml` by key. The file is part of
+the input bundle (named in the manifest, archived with it; D13 amended), never contains
+original answers, and is validated against the number of yes answers to `ANGE1`. The
+program reads only this file, never the free text.
+
+**References.** `references.yaml` is the only source of reference values and citations
+used by the templates, table A1 and the bibliography. Reference values never appear in
+this repository, also not in tests (section 12).
 
 ### Instrument aliases
 
@@ -747,6 +875,8 @@ Some instruments are referred to inside this repository only by neutral aliases:
 | `RES` | resilience scale |
 | `STIG` | stigma questionnaire |
 
+This stays so for report v3, although the report itself now names them and the STIG
+questionnaire may be published: metric ids are a stored contract (ADR 0005 §3.4).
 Their real names, item texts and reference values appear only in the private content
 pack; the mapping is kept in the untracked `CLAUDE.local.md`, the forbidden terms in the
 untracked `.denylist.txt`. Pre-commit hooks reject these terms in tracked files and in
@@ -778,26 +908,55 @@ rules are not part of the scope; any change to the rules requires approval by SP
 
 ## 10. Presentation and rendering
 
+Planned for report v3 (roadmap M4/M5 stages 3 and 4, ADR 0005). The design made in
+Claude Design (print stylesheet and 34 example pages in the content pack) is the
+reference for classes, structure and look.
+
 - **Formatting**: all number formatting lives in `present/formatting.py`. Jinja filters
-  (`pct`, `number`, `delta`, …) and chart axis labels both call these functions.
-  Decimal separator is configurable, default `.` (as in previous reports). Rounding is
-  half-up, implemented with `decimal.Decimal` (Python's `round()` rounds half to even).
-- **Design tokens** (colours, font sizes, spacing) are defined once in
+  and macros and chart labels call these functions. Decimal separator is configurable,
+  default `.` (as in previous reports). Rounding is half-up, implemented with
+  `decimal.Decimal` (Python's `round()` and Jinja's `round` filter round half to even,
+  so templates never round themselves). Means are shown with one decimal, shares as
+  whole percentages, dates in German format.
+- **Display rules**: every value a reader sees passes `present/privacy.py` (minimum group
+  size, section 9; the small-number rule of ADR 0006 once accepted). Templates print
+  values only through macros; raw values (`count_raw`, `sd_raw`) are for conditions only.
+- **Comparison rules**: `present/rules.py` implements rules A to D of ADR 0005 §2.3 as
+  pure functions on metrics, with the thresholds as a frozen dataclass of public method
+  constants. A comparison returns `None` when a group is below 30 respondents, and the
+  template then leaves the sentence out. These rules decide wording, not visibility;
+  they are not privacy rules.
+- **Macros**: value macros (count, share, count with share, group cell with `n`, mean
+  with `n`, sums and free denominators), comparison sentences, text helpers (ranked
+  lists, level sentences, most frequent help source), `crosstab` (levels in rows,
+  gender in columns, totals last; a "diverse" column only from the minimum group size),
+  boxes and the bibliography. The list is in ADR 0005 appendix A.4. Report text is
+  never part of a macro in `templates/`; wordings come from the content pack.
+- **Figure and table numbers** are assigned in the template by key, not in chart
+  titles: main tables and figures in order of appearance, appendix E tables `E1` …,
+  appendix C and D tables with the fixed numbers A1 to A5. References may point
+  forward (e.g. to appendix E), so rendering makes a first pass that collects the keys
+  in order and a second pass that prints the numbers.
+- **Design tokens** (colours, font sizes, spacing, chart palette) are defined once in
   `templates/design.toml`. They are rendered into CSS custom properties and also read
-  by the chart style, so text and charts always match.
-- **Charts**: complex charts (box plots, histograms, scatter plots, UpSet-style
-  pattern charts) are matplotlib figures exported as SVG. The shared style is applied
-  with `matplotlib.rc_context` (no global state) and `svg.hashsalt` is fixed so that SVG
-  output is identical on every machine. Simple elements (stacked percentage bars,
-  key-figure boxes, change indicators) are built directly in HTML/CSS via macros.
-- Charts that need person-level values (e.g. the scatter plot of burnout and
-  resilience scores) receive read-only access to the derived feature table of the
-  current wave. These values are never persisted.
-- **Figure and table numbers** are assigned in the template, not in chart titles.
-- **PDF**: WeasyPrint with CSS Paged Media for page numbers, running headers, table of
-  contents with page numbers and controlled page breaks.
-- Fonts are bundled (open licence) so that the laptop and the server produce identical
-  output.
+  by the chart style, so text and charts always match. The CSS of the design uses these
+  properties and key-based ids (never ids that contain a table or chapter number); the
+  design's preview-only rules are not shipped.
+- **Charts** are built from metrics only: the `MetricSet` of the current wave, reference
+  values from `references.yaml`, the wishes file and design tokens; never from responses
+  or the feature table (ADR 0005 §3.10). They are matplotlib figures exported as SVG with
+  text as paths. The shared style is applied with `matplotlib.rc_context` (no global
+  state) and `svg.hashsalt` is fixed so that SVG output is identical on every machine.
+  Each chart applies the display rules to its labels and shows a group below the minimum
+  size as "–". Simple elements (key-finding boxes, callouts) are HTML/CSS.
+- **PDF**: WeasyPrint with CSS Paged Media: A4, margins 24 mm (top), 20 mm (sides) and
+  22 mm (bottom), a running header with the report title and school on the left and the
+  current chapter (`string-set`) on the right, a footer with "page X of Y", a cover page
+  without header and footer, a table of contents with page numbers (`target-counter`),
+  controlled page breaks. A draft marker on the cover appears only with `--draft` and in
+  the demo pack; `--report-date` fixes the report date for reproducible output.
+- **Fonts**: Inter (text) and Jost (headings) are bundled with their OFL licence texts
+  so that the laptop and the server produce identical output.
 
 ## 11. Command-line interface (draft)
 
@@ -882,7 +1041,7 @@ export (network) should be retried, not the report generation.
 | D12 | Empty cells are never an error or warning. Multi-select option empty = not selected (respondent stays in the denominator); any other question empty = not shown (respondent left out of that question's denominator). A scale score is computed only if all its items are present, otherwise it is missing for that respondent, silently. Display conditions are not modelled. This clean-data assumption holds until the quality stage exists (R48–R50) | Real exports contain only completed responses and the synthetic data reflect this; follow-up questions can legitimately be empty, even for every respondent. Keeping all handling of missing or inconsistent answers in one later stage avoids ad-hoc rules spread across validation and features |
 | D13 | Archived bundles are never overwritten; a new bundle for the same school and wave gets the next sequence number; the snapshot points to the latest | Every input that ever produced a report stays available and traceable |
 | D14 | Free-text answers go to a separate file written by the automation script for manual review by SPOT; this program keeps ignoring their content; required before the new generator replaces the old one. Amended 2026-11-11 (ADR 0004): for `DIAGQ1[other]` to `DIAGQ3[other]` the program uses whether the column is filled, which means the "other" option was chosen, never the text | The previous report contained free-text answers; they may identify students and need a human review before anything reaches a school |
-| D15 | The real content pack is a private repository, first filled from the previous Word template and program, reviewed by Johannes before use | Reuses the reviewed wording of the previous report; texts and reference values stay out of the public repository |
+| D15 | The real content pack is a private repository, reviewed by Johannes before use. First planned from the previous Word template and program; amended 2026-12-05 (ADR 0005): filled from the report v3 template | Texts and reference values stay out of the public repository; v3 replaces the previous report as the basis |
 
 Larger future decisions get their own ADR in `docs/decisions/`.
 
@@ -892,6 +1051,7 @@ Larger future decisions get their own ADR in `docs/decisions/`.
 - Statistical method for "relevant change" between waves (e.g. confidence intervals
   for differences of proportions, Welch test for means).
 - Free-text answers: how answers reviewed by SPOT are passed on to schools (format,
-  delivery). Extraction for the review is decided (D14).
+  delivery). Extraction for the review is decided (D14); for the wishes question the
+  report shows categories and paraphrased examples from the review (ADR 0005).
 - Response quality rules, including rules for missing or inconsistent answers
   (section 4.1).
