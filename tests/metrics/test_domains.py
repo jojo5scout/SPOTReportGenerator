@@ -42,7 +42,8 @@ def test_compute_metrics_matches_the_registry(version: str) -> None:
     assert set(metrics) == set(default_registry(spec))
 
 
-def test_help_and_wishes_are_registered_and_empty() -> None:
+def test_help_and_wishes_are_registered_and_wishes_is_empty() -> None:
+    # help has its metrics since R61 (tests/metrics/test_help.py).
     assert help in DOMAINS
     assert wishes in DOMAINS
     assert len(set(DOMAINS)) == len(DOMAINS)
@@ -50,6 +51,6 @@ def test_help_and_wishes_are_registered_and_empty() -> None:
         spec = load_spec(version)
         responses = read_responses(FIXTURE_DIR / FIXTURES[version], "csv", spec)
         features = compute_features(responses, spec)
-        for module in (help, wishes):
+        for module in (wishes,):
             assert module.definitions(spec) == ()
             assert module.compute(responses, features, spec) == MetricSet()
