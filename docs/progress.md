@@ -15,33 +15,42 @@ definition of the tasks; this file only records their state.
 
 `main` after #64: 1138 tests pass; ruff and format check clean.
 
-## Stage 2 of M4/M5 (metrics): in progress
+## Stage 2 of M4/M5 (metrics): done
 
-| Task | State | Branch / PR | Issue |
+| Task | State | PR | Issue |
 |---|---|---|---|
 | R57 Subgroups and new domains | done | #80 | #66 |
 | R81 Remove metrics the report does not use | done | #82 | #67 |
 | R58 Prototype baseline for questionnaire 2026.2 | done | #84 | #68 |
-| R59 Demography v3 | open | | #69 |
-| R60 Symptoms v3 | in progress | `feat/r60-symptoms-v3` | #70 |
-| R61 Help-seeking domain (`help`) | in progress | `feat/r61-help-domain` | #71 |
-| R62 Diagnoses v3 | open | | #72 |
-| R63 Association v3 | open | | #73 |
-| R64 Absences v3 | open | | #74 |
-| R65 Stigma v3 | in progress | `feat/r65-stigma-v3` | #75 |
-| R66 Burnout v3 | open | | #76 |
-| R67 Resilience v3 | open | | #77 |
-| R68 Wishes domain (`wishes`) | open | | #78 |
+| R59 Demography v3 | done | #90 | #69 |
+| R60 Symptoms v3 | done | #86 | #70 |
+| R61 Help-seeking domain (`help`) | done | #88 | #71 |
+| R62 Diagnoses v3 | done | #89 | #72 |
+| R63 Association v3 | done | #92 | #73 |
+| R64 Absences v3 | done | #94 | #74 |
+| R65 Stigma v3 | done | #87 | #75 |
+| R66 Burnout v3 | done | #91 | #76 |
+| R67 Resilience v3 | done | #93 | #77 |
+| R68 Wishes domain (`wishes`) | done | #95 | #78 |
 
 Also merged: #79 (small-school fixture with exactly one filled `HELPALL[other]`,
-63 responses; follow-up of R55 for R61).
+63 responses), progress updates #81, #83, #85, and the architecture follow-up of the
+domain tasks (this pull request).
 
-Order: R59–R68, at most three at a time (R65 and R66 not together): first R61, R65,
-R60; then R66 (after R65), R59, R62, R63, R64, R67, R68.
+`main` after #95: 1468 tests pass; ruff and format check clean. The registry has 314
+ids for spec 2026.2 and 235 for 2026.1; for 2026.2 they are exactly the ids of ADR 0005
+appendix A.1 and A.2 (checked by expanding the appendix). Legacy parity passes on the
+2026.1 fixtures; every new or changed id is compared with the prototype baseline where
+the prototype computes the same number. Recorded deviations: R65 (42, legacy: STIG items
+1 and 3 reversed) and R64 (12, prototype: absence buckets by burden group among those
+who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal).
 
-`main` after #82: 1172 tests pass; ruff and format check clean. R81 removed 29 ids
-(registry 2026.1: 48 ids, 2026.2: 47), `PatternCounts`, `top_patterns`, `metrics/stats.py`
-and 34 entries of `known_deviations.yaml`; the legacy expected files are unchanged.
+## Next: stage 3 (presentation foundation)
+
+Not started; no GitHub issues yet. Tasks R24, R25, R26, R69, R71 and R51 can start in
+parallel; R70 after R25, R26, R69; R27 after R24, R26; R28 after R24, R25, R26, R71; R29
+after R28 and R70. Needs from Johannes: approval of the test page (R24) and of the chart
+palette (R27) in their pull requests, review of the content pack files (R51, D15).
 
 ## Notes for the next session
 
@@ -53,6 +62,15 @@ and 34 entries of `known_deviations.yaml`; the legacy expected files are unchang
   `n` / `n_missing` (API in its module docstring and architecture §6.2.1);
   `MetricDefinition.comparable_since` exists (set on the absence ids by R64); the
   registry builds for both specs.
+- Domain modules R59–R68 each build `definitions` and `compute` from one plan per
+  spec; ids whose question a spec lacks are not registered for it (`help.*`,
+  `wishes.*`, `demography.language.distribution` and `absences.days.6plus.*` are 2026.2
+  only). There is no `help.source.other.<base>`: the group `other` consists of the
+  filled `HELPALL[other]` alone, so `help.source_group.other.<base>` carries it (the
+  template's table E1 lists options only for groups with more than one).
+- The template uses the shares of absence buckets over the whole burden group; it gets
+  them from the counts of `absences.days.distribution.<group>` and the `n` of
+  `absences.absence.reported.<group>` (`kp_of`), so no extra metric is needed.
 - R58: `tests/fixtures/expected/synthetic_2026_2_600.json` holds the prototype's numbers
   (1007 values, keys named like the A.1 ids); `tests.parity.expected_datasets()` lists
   the legacy files, `expected_datasets(generator=PROTOTYPE_GENERATOR)` the prototype
@@ -79,7 +97,18 @@ and 34 entries of `known_deviations.yaml`; the legacy expected files are unchang
 
 ## Open questions
 
-- None open at the moment. Answered on 2026-12-05: `help_sought` is `NA` for 2026.1
-  (D12); spec keys `item_offset` and `optional_metadata` confirmed; small-school fixture
-  with one filled `HELPALL[other]` (#79); R58 runs the prototype scripts on the original
-  600-response source in the synthetic data folder.
+- `comparable_since` beyond the absence ids: ADR 0005 §3.8 names only the absence ids.
+  With 2026.2, `DIAGQ0` gained "prefer not to answer" (2026.1 respondents had to choose
+  yes or no or skip) and `DIAGQ3` asks about current treatment with changed options.
+  Should `comparable_since: "2026.2"` also be set on the ids that depend on them
+  (`diagnoses.diagnosis.distribution`, `diagnoses.treatment.*`,
+  `association.*.diagnosis_status`, and the `burden_group`-based groups such as
+  `symptoms.groups.*`)? Not set until decided; it matters only for the follow-up
+  comparison engine (R46).
+- The content pack's list of template variables names more subgroups than ADR 0005
+  appendix A.1 (e.g. crosstabs for all STIG items, SBI subscales by gender, every help
+  option for every base). The template itself uses only the A.1 ids (checked against
+  its `crosstab` calls and loops), so the list could be brought in line with A.1 in R51.
+- R58 extended `tests/parity.py` (`expected_datasets` filters by the generator named in
+  a file's header), so that the legacy parity tests do not pick up the prototype file.
+  Accepted by the orchestrator; listed here for Johannes.

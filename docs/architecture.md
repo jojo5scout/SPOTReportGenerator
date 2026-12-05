@@ -391,7 +391,7 @@ SPOTReportGenerator/
 │   │   ├── subgroups.py            # subgroup suffixes: membership, n / n_missing
 │   │   └── <domain>.py             # demography, diagnoses, absences, symptoms,
 │   │                               # association, stigma, burnout, resilience,
-│   │                               # help, wishes (the last two empty until R61, R68)
+│   │                               # help, wishes
 │   ├── store/
 │   │   ├── schema.sql              # package data, run on a new database
 │   │   ├── snapshot.py             # Snapshot: MetricSet + wave metadata
@@ -614,13 +614,12 @@ definitions agree.
 #### Report v3 additions (roadmap R57–R68)
 
 Report v3 (ADR 0005) needs many more subgroups, a help-seeking domain and the wishes
-question. This subsection is the plan for questionnaire 2026.2; appendix A.1 of ADR 0005
-lists every id. Where it differs from the paragraphs above, it describes the state after
-stage 2 of M4/M5. Only metrics that the template, its figures or its appendix use exist:
-a subgroup is computed only where the report shows it (ADR 0005 §3.15). Implemented so
-far (R57): the subgroup suffixes and population helpers below, the domain modules
-`metrics/help.py` and `metrics/wishes.py` (listed in `DOMAINS`, still without metrics)
-and `comparable_since` (section 6.2); the metrics themselves are planned (R59–R68).
+question. This subsection describes them as implemented in stage 2 of M4/M5 (roadmap
+R57–R68); appendix A.1 of ADR 0005 lists every id. Where it differs from the paragraphs
+above, it takes precedence. Only metrics that the template, its figures or its appendix
+use exist: a subgroup is computed only where the report shows it (ADR 0005 §3.15). Each
+id is registered for every spec whose questions it needs (2026.1 too, unless noted);
+an id whose question is missing from a spec is neither registered nor computed for it.
 
 **Subgroup suffixes.** A fourth id segment names the population. `metrics/subgroups.py`
 defines each suffix once (mask, and who counts as missing) and all domains use it:
@@ -695,37 +694,65 @@ Definitions of the new group metrics (ADR 0005, Q11):
 "prefer not to answer" included) with burden and diagnosis subgroups,
 `help.need.sought` (yes code) with the crosstab subgroups, and `help.need.none.<group>`.
 `HELPALL` gives one `Proportion` per option, `help.source.<code>.<base>` (codes in
-lowercase, `other` for a filled `HELPALL[other]`, D14 as amended by ADR 0005), and one per option
-group of the spec, `help.source_group.<group>.<base>` (respondents with at least one
-option of the group). Bases are the `seekers…` and `…all` suffixes above. "Nobody"
+lowercase), and one per option group of the spec, `help.source_group.<group>.<base>`
+(respondents with at least one option of the group). A filled `HELPALL[other]` counts as
+the source `other` (D14 as amended by ADR 0005); the group `other` consists of it alone,
+so its numbers are `help.source_group.other.<base>` and there is no
+`help.source.other.<base>`. Bases are the `seekers…` and `…all` suffixes above, in the
+combinations of ADR 0005 appendix A.1 only. The domain exists only for specs with
+`HELPNEED` and `HELPALL` (2026.2). "Nobody"
 (`NIEM`, the spec's none option) overrides every other option, including `other`, as in
 ADR 0004. A ticked "other" without text cannot be seen in the export, so the counts of
 `other` are lower bounds (known limitation, ADR 0005 §3.7). `HELPALL` replaces `DIAGQ2`.
 
 **Wishes (`wishes.*`).** `wishes.suggestion.reported` is the `Proportion` of the yes code
-of `ANGE1` among respondents who answered it. The free text `ANGE2` is never read; the
-categories shown in the report come from the wishes file (section 8).
+of `ANGE1` among respondents who answered it, for specs with `ANGE1` (2026.2). The free
+text `ANGE2` is never read, not even whether it is filled; the categories shown in the
+report come from the wishes file (section 8).
 
-**Changes to existing domains with spec 2026.2:**
+**Changes to the existing domains (report v3):**
 
-- Demography: `demography.age.summary`, `demography.level_gender.distribution`
-  (categories `<level>_<gender>` in spec order), `demography.language.distribution`
-  from the spec's language column.
-- Diagnoses: `diagnoses.diagnosis.distribution` over the three `DIAGQ0` codes
-  (replacing `diagnoses.diagnosis.reported`);
-  `diagnoses.treatment.any.diagnosed` from `treatment_any`; treatment options from the
-  spec (`notrn` instead of `not`).
-- Association: a fourth category `no_answer` in the `diagnosis_status` distributions
-  when `DIAGQ0` has a no-answer code; sums such as "diagnosed" (treated plus untreated)
-  are computed by the presentation, never stored as a category.
-- Absences: buckets from the spec; the questions changed meaning with 2026.2, recorded
-  as `comparable_since` in the registry (ADR 0005 §3.8).
-- Stigma: items listed under `reverse` in the spec are scored `min + max − answer`
-  before every statistic (items 1 and 3).
-- Burnout: subscale and total summaries per subgroup and one `Summary` per item
-  (`burnout.sbi.item1` … in spec column order), on the 1–6 answer basis; spec 2026.1
-  adds 1 per item (ADR 0005 §3.8).
-- Symptoms, resilience: subgroup ids only; definitions unchanged.
+- Demography: `demography.age.summary` (`DQAGE`), `demography.level_gender.distribution`
+  (categories `<level>_<gender>` with the spec's codes, levels outer, both in spec
+  order; an empty level or gender is `n_missing`), `demography.language.distribution`
+  from the spec's language column (only for specs with a `language` entry, 2026.2), and
+  `demography.gender.female.burdened_not_diagnosed` (the female code `W` is a constant
+  of the module, `FEMALE_CODE`).
+- Symptoms: cut-offs by gender (`.w .m`) and by diagnosis option
+  (`symptoms.phq9.cutoff10.depression_diagnosis`,
+  `symptoms.gad7.cutoff10.anxiety_diagnosis`), `symptoms.combined.burdened.<sub>` (crosstab
+  set, `.diagnosed`, `.not_diagnosed_no`), `symptoms.combined.{only_phq9,only_gad7,both}`,
+  `symptoms.groups.{burdened_diagnosed,burdened_not_diagnosed}` and
+  `symptoms.groups.burdened_not_diagnosed.<sub>` (`.w .m`, levels, level × `W`/`M`),
+  impairment by burden (`.burdened .nonburdened`) and by burden group (`cutoff2` only),
+  and `symptoms.phq9_item9.cutoff1`. Definitions of the existing ids are unchanged.
+- Diagnoses: `diagnoses.diagnosis.distribution` over the `DIAGQ0` codes in spec order
+  (replacing `diagnoses.diagnosis.reported`); `diagnoses.treatment.any.diagnosed` from
+  `treatment_any`, with the population and `n_missing` of the other treatment ids;
+  treatment and type options from the spec (`notrn` instead of `not` in 2026.2).
+- Association: for a spec whose `DIAGQ0` has a no-answer code, the `diagnosis_status`
+  distributions have a fourth category: `diagnosed_treated`, `diagnosed_untreated`,
+  `not_diagnosed` (the "no" code only), `no_answer`
+  (`association.status_categories(spec)`); 2026.1 keeps three. Sums such as "diagnosed"
+  (treated plus untreated) are computed by the presentation, never stored.
+- Absences: `absences.absence.reported.<sub>` (crosstab set, `.burdened .nonburdened
+  .burdened_diagnosed .burdened_not_diagnosed`), `absences.days.distribution.{burdened,
+  nonburdened}` (buckets from the spec, among members who answered `FEHLTAGQ1`) and
+  `absences.days.6plus.burdened_not_diagnosed` (only for specs with the code group
+  `6plus`, 2026.2; population above). Every absence id has `comparable_since` `2026.2`
+  (the questions changed meaning, ADR 0005 §3.8).
+- Stigma: item scores come from `features.scored_items`, so the items under `reverse`
+  (1 and 3) are scored `min + max − answer` before every statistic; new
+  `stigma.stig.itemN.nonburdened` for all five items and `stigma.stig.{item1,item5}.<sub>`
+  for the crosstab set.
+- Burnout: `burnout.sbi.{exhaustion,cynicism,total}` on the scored 1–6 basis (spec 2026.1
+  adds 1 per item, ADR 0005 §3.8); subscales by level and burden
+  (`.gymN .burdened .nonburdened`), the total for the crosstab set and burden; one
+  `Summary` per item (`burnout.sbi.item1` … `item9`, spec column order, scored items).
+  A sum or item that could not be computed is `n_missing` within its group.
+- Resilience: `resilience.res.total.<sub>` for the crosstab set; inside a subgroup a
+  respondent without a sum (in 2026.2 the English version, where `RES` is empty) is
+  `n_missing`.
 
 **Removed metrics.** Roadmap R81 (ADR 0005 §3.15) deleted the metrics the report does
 not use, together with the `PatternCounts` type, `top_patterns` and the box-whisker
