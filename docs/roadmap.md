@@ -157,8 +157,8 @@ The initial report follows the report v3 template (ADR 0005). M4 (presentation
 foundation) and M5 (initial report) are planned together in five stages, worked on in
 order; tasks inside a stage may run in parallel where noted. The tasks R24 to R29, R38,
 R39 and R51 keep their ids with a v3 scope; R30 to R37 are replaced (see the end of this
-milestone). Questions Q0 to Q15 of ADR 0005 §4 are referenced where a task depends on
-the answer; until answered, the task follows the proposal there.
+milestone); the new tasks are R53 to R81. ADR 0005 and ADR 0006 are accepted; the
+answers Q0 to Q15 of ADR 0005 §4 are referenced where a task follows one of them.
 
 **Parallel work.** Two tasks may run at the same time only if they change no file in
 common. These files count as shared, so a task that changes one of them runs alone:
@@ -177,15 +177,17 @@ architecture updated where the task deviates from it.
 - `questionnaire/spec.py`: optional `no_answer_code` next to `yes_code` (yes code then
   one of three codes); `reverse` columns in a scale; optional metadata columns; a
   `language` entry naming an analysed metadata column and its codes; code `groups` in
-  multi-select and single-choice questions; an item offset per scale if Q7 is accepted.
+  multi-select and single-choice questions; an item offset per scale (Q7).
   Validation checks the language codes like single-choice codes (ADR 0005 §3.6).
 - **Done when:** each extension is accepted and each malformed variant rejected in unit
   tests with hand-made mappings; spec 2026.1 loads unchanged.
-- **Depends on:** ADR 0005 (Q7 for the offset). **Parallel:** no (spec).
+- **Depends on:** ADR 0005. **Parallel:** no (spec).
 
 #### R54 Spec 2026.2 and adjustments to 2026.1
-- `specs/2026.2.yaml` as in ADR 0005 appendix A.3; spec 2026.1 gets the STIG `reverse`
-  (Q6) and the SBI offset (Q7). Codes and scoring rules only.
+- `specs/2026.2.yaml` as in ADR 0005 appendix A.3, which follows the corrected survey
+  structure of 2026-12-05 (date-stamped; `startdate` and `datestamp` are optional
+  metadata that no metric reads); spec 2026.1 gets the STIG `reverse` (Q6) and the SBI
+  offset (Q7). Codes and scoring rules only.
 - **Done when:** both specs load; tests check the codes, ranges, groups and reversed
   columns of A.3; `available_versions()` lists both.
 - **Depends on:** R53. **Parallel:** no (spec).
@@ -195,7 +197,9 @@ architecture updated where the task deviates from it.
   `CLAUDE.local.md`, checks that headings are codes of spec 2026.2 and cells are codes
   or values within the spec, replaces every filled free-text cell (`HELPALL[other]`,
   `DIAGQ1[other]`, `DIAGQ3[other]`, `ANGE2`) by one short neutral token, so fill
-  counts stay, and writes the fixture. The source file is never copied as is (Q4).
+  counts stay, and writes the fixture. The source file is never copied as is. The
+  600-response source is the fully synthetic dataset of the design's example pages
+  (Q4); the token replacement applies to it all the same.
 - A 600-response fixture and a small-school fixture derived from it deterministically:
   fewer than 10 respondents in some level × gender cells, a "diverse" group below 10,
   cells with 0 and with 1 to 4 respondents, "prefer not to answer" answers.
@@ -204,7 +208,7 @@ architecture updated where the task deviates from it.
   the spec without findings.
 - **Done when:** the fixtures are committed, load through the production readers and
   validate; the import tool has a `--check` mode and a unit test on a hand-made file.
-- **Depends on:** R54, Q4. **Parallel:** with R56.
+- **Depends on:** R54. **Parallel:** with R56.
 
 #### R56 Features for 2026.2
 - `features.py`: `diagnosis` stays "`DIAGQ0` is yes" (`False` for no and for "prefer not
@@ -223,8 +227,9 @@ Every metric task: the ids of ADR 0005 appendix A.1 for its domain are registere
 computed (for 2026.1 too where the inputs exist), with the populations of architecture
 §6.2.1; each new id has a unit test on a hand-made DataFrame, including subgroups and
 `n_missing`; legacy parity on the 2026.1 fixtures passes or the deviation is recorded
-in `known_deviations.yaml`; if R58 is done, the numbers on the 600-response fixture
-match the prototype baseline or the difference is documented.
+in `known_deviations.yaml`; the numbers on the 600-response fixture match the prototype
+baseline of R58 or the difference is documented. Only metrics that the template, its
+figures or its appendix use are added (ADR 0005 §3.15).
 
 #### R57 Subgroups and new domains
 - `metrics/subgroups.py`: the standard subgroup suffixes and populations of
@@ -236,72 +241,92 @@ match the prototype baseline or the difference is documented.
   `burdened` and `DIAGQ0`; the registry for both specs builds.
 - **Depends on:** R56. **Parallel:** no (domains, registry).
 
-#### R58 Prototype baseline for questionnaire 2026.2 (only if Q12 is accepted)
+#### R81 Remove metrics the report does not use
+- Delete the ids listed in ADR 0005 §3.15 with their code, registry entries and tests;
+  then `PatternCounts`, `top_patterns` and `metrics.stats.box_whiskers`, which lose their
+  last user (store schema and store tests included). Deleted, not commented out; no
+  migration (no snapshot stored yet).
+- Parity tests of removed ids are deleted and their entries in `known_deviations.yaml`
+  removed; the legacy expected files stay as generated. ADR 0003 is already marked as
+  superseded.
+- **Done when:** none of the removed ids, types or helpers appears in `src/` or `tests/`;
+  the registry for spec 2026.1 builds; the remaining legacy parity checks pass.
+- **Depends on:** R57. **Parallel:** with R58 only; runs before R59–R68 (registry,
+  domain modules, `known_deviations.yaml`).
+
+#### R58 Prototype baseline for questionnaire 2026.2
 - `tools/prototype_baseline.py`, like `tools/legacy_baseline.py`: runs the prototype
-  scripts read-only on the 600-response fixture and writes their data-derived numbers
-  (counts, shares, means, SDs) to `tests/fixtures/expected/`; never reference values,
-  texts or free-text results. Not run in CI.
-- **Done when:** the expected file exists and `tests/parity.py` can compare with it.
-- **Depends on:** R55. **Parallel:** with R59–R68.
+  scripts read-only on the 600-response fixture and writes their numbers to
+  `tests/fixtures/expected/` (ADR 0005 §3.18). Only values computed from the data
+  (counts, shares, means, SDs); nothing from `wish_mentions()` or any other assignment of
+  free texts; no reference values from the prototype's configuration; keys use the
+  aliases only. Not run in CI.
+- **Done when:** the expected file exists, passes the name check, and `tests/parity.py`
+  can compare with it.
+- **Depends on:** R55. **Parallel:** with R81, R59–R68.
 
 #### R59 Demography v3
 - `demography.age.summary`, `demography.level_gender.distribution`,
   `demography.language.distribution`, `demography.gender.female.burdened_not_diagnosed`.
-- **Depends on:** R57. **Parallel:** with R58, R60–R68.
+- **Depends on:** R81. **Parallel:** with R58, R60–R68.
 
 #### R60 Symptoms v3
 - Cut-offs by gender and diagnosis option, `symptoms.combined.burdened.<sub>`,
   `only_phq9` / `only_gad7` / `both`, `symptoms.groups.*` with subgroups, impairment by
   burden and diagnosis group, `symptoms.phq9_item9.cutoff1`.
-- **Depends on:** R57. **Parallel:** with R58, R59, R61–R68.
+- **Depends on:** R81. **Parallel:** with R58, R59, R61–R68.
 
 #### R61 Help-seeking domain (`help`)
 - `help.need.*` (distribution, sought, none) and `help.source.*` / `help.source_group.*`
   for all bases of §6.2.1, option groups from the spec, `NIEM` overriding the other
-  sources, a filled `HELPALL[other]` as the source `other` (Q9). Ids renamed as in
-  Q10.
-- **Depends on:** R57, Q9, Q10. **Parallel:** with R58–R60, R62–R68.
+  sources, a filled `HELPALL[other]` as the source `other` (Q9, D14 as amended by ADR
+  0005 §3.7). Known limitation, documented in the metric's docstring and in architecture
+  §6.2.1: a tick at "other" without text next to other sources is not stored, so counts
+  of `other` are lower bounds. Ids renamed as in ADR 0005 §3.5 (Q10).
+- **Depends on:** R81. **Parallel:** with R58–R60, R62–R68.
 
 #### R62 Diagnoses v3
 - `diagnoses.diagnosis.distribution`, `diagnoses.treatment.any.diagnosed`, treatment
   options from the spec (`notrn` for 2026.2), `diagnoses.help*` only for specs with
   `DIAGQ2`.
-- **Depends on:** R57. **Parallel:** with R58–R61, R63–R68.
+- **Depends on:** R81. **Parallel:** with R58–R61, R63–R68.
 
 #### R63 Association v3
 - Category `no_answer` in `association.*.diagnosis_status` for specs with a no-answer
   code in `DIAGQ0` (ADR 0005 §3.9).
-- **Depends on:** R57. **Parallel:** with R58–R62, R64–R68.
+- **Depends on:** R81. **Parallel:** with R58–R62, R64–R68.
 
 #### R64 Absences v3
 - `absences.absence.reported.<sub>`, `absences.days.distribution.{burdened,nonburdened}`,
-  `absences.days.6plus.burdened_not_diagnosed` (population Q11); buckets from the spec.
-- **Depends on:** R57, Q11. **Parallel:** with R58–R63, R65–R68.
+  `absences.days.6plus.burdened_not_diagnosed` (population as in Q11); buckets from the
+  spec.
+- **Depends on:** R81. **Parallel:** with R58–R63, R65–R68.
 
 #### R65 Stigma v3
 - Reverse scoring of items 1 and 3 from the spec before every statistic; subgroups
   `.nonburdened` and the crosstab set.
-- **Depends on:** R57, Q6. **Parallel:** with R58–R64, R66–R68, except R66
+- **Depends on:** R81. **Parallel:** with R58–R64, R66–R68, except R66
   (`known_deviations.yaml`).
 
 #### R66 Burnout v3
 - SBI on the 1–6 basis (Q7), subgroups of all three scales (crosstab set and burden
   groups), item summaries `burnout.sbi.item1` to `item9`.
-- **Depends on:** R57, Q7. **Parallel:** with R58–R64, R67, R68, except R65.
+- **Depends on:** R81. **Parallel:** with R58–R64, R67, R68, except R65.
 
 #### R67 Resilience v3
 - `resilience.res.total.<sub>` (crosstab set).
-- **Depends on:** R57. **Parallel:** with R58–R66, R68.
+- **Depends on:** R81. **Parallel:** with R58–R66, R68.
 
 #### R68 Wishes domain (`wishes`)
 - `wishes.suggestion.reported` from `ANGE1`. The free text `ANGE2` is never read.
-- **Depends on:** R57. **Parallel:** with R58–R67.
+- **Depends on:** R81. **Parallel:** with R58–R67.
 
 ### Stage 3: Presentation foundation
 
 #### R24 Design tokens, CSS and page layout
-- `templates/design.toml` with the colours, font sizes and spacing of the design's
-  `report.css` and the chart palette (Q13), rendered into CSS custom properties;
+- `templates/design.toml` with the colours, font sizes and spacing derived from the
+  design's `report.css`, rendered into CSS custom properties; every colour of the report,
+  charts included, comes from it (Q13; the chart palette is added in R27);
   `templates/css/` with the design's rules (without the canvas block, key-based ids,
   style for `.grouprow`); `@page` A4 with margins 24 / 20 / 22 mm, running header and
   footer with page numbers, cover page without them; Inter and Jost bundled under
@@ -310,7 +335,7 @@ match the prototype baseline or the difference is documented.
   box, data table, crosstab, figure and callout renders without WeasyPrint warnings;
   both fonts are embedded in the PDF; Johannes approved the test page in the pull
   request.
-- **Depends on:** Q13. **Parallel:** with R25, R26, R69, R71, R51.
+- **Depends on:** –. **Parallel:** with R25, R26, R69, R71, R51.
 
 #### R25 Formatting, Jinja environment and numbering
 - `present/formatting.py` (half-up rounding via `Decimal`, configurable decimal
@@ -325,11 +350,10 @@ match the prototype baseline or the difference is documented.
 #### R26 Privacy layer
 - `present/privacy.py`: rule 1 of architecture §9 unchanged (minimum group size 10,
   configuration rejects lower values, no report below 10 respondents, exit code 4) and
-  the small-number rule of ADR 0006. Starts only after ADR 0006 is accepted; the same
-  pull request (or a docs pull request before it) updates architecture §9 and D9.
+  the small-number rule of ADR 0006 (architecture §9 rule 2, already updated).
 - **Done when:** tests cover shown and hidden groups, the whole-school threshold, and
   counts 0, 1, 4, 5 and a share that rounds to 0.
-- **Depends on:** Q0 (ADR 0006 accepted). **Parallel:** with R24, R25, R69, R71, R51.
+- **Depends on:** –. **Parallel:** with R24, R25, R69, R71, R51.
 
 #### R69 Comparison rules A to D
 - `present/rules.py`: thresholds of ADR 0005 §2.3 as a frozen dataclass, `cmp_share`,
@@ -349,30 +373,41 @@ match the prototype baseline or the difference is documented.
 - **Depends on:** R25, R26, R69. **Parallel:** with R27, R71, R51.
 
 #### R71 Report inputs
-- Loaders with validation for the school and canton configuration (Q1), the wishes file
-  (Q2), `labels.yaml` and `references.yaml`; demo versions with placeholders in
-  `examples/content-demo/`. Errors name the file and the field, never a value from the
-  wishes file.
+- Loaders with validation for the school configuration (Q1, with the optional
+  `cover_photo` of ADR 0005 §3.16; a missing entry or file means cover variant A), the
+  canton configuration, the wishes file of the input bundle (Q2, ADR 0005 §3.17),
+  `labels.yaml` and `references.yaml`; demo versions with placeholders in
+  `examples/content-demo/` (no photo). Errors name the file and the field, never a value
+  from the wishes file.
 - **Done when:** valid demo inputs load; each malformed variant gives a clear error;
-  the wishes file is checked against the number of yes answers to `ANGE1`.
-- **Depends on:** Q1, Q2. **Parallel:** with R24, R25, R26, R69, R70, R51.
+  the wishes file is checked against the number of yes answers to `ANGE1`; a school
+  configuration with and without a photo resolves to variant B and A.
+- **Depends on:** –. **Parallel:** with R24, R25, R26, R69, R70, R51.
 
 #### R27 Chart style and chart helpers
 - `present/charts/style.py`: style from `design.toml` via `matplotlib.rc_context`, fixed
   `svg.hashsalt`, text as paths; helpers for the chart types of the design (grouped
   bars, stacked 100 % bars, dot and dumbbell panels with reference lines, bubble rows,
   horizontal bars) that apply rule 1 and ADR 0006 to labels.
+- Proposes the chart palette in `design.toml`, derived from `report.css` (the
+  prototype's colours were placeholders): series colours, girls and boys, with and
+  without elevated burden, reference lines; legible in greyscale print.
 - **Done when:** each helper renders inside the test page with matching fonts and
-  colours; the same input gives byte-identical SVGs.
+  colours; the same input gives byte-identical SVGs; Johannes approved the palette on
+  the test page in the pull request.
 - **Depends on:** R24, R26. **Parallel:** with R70, R71, R51.
 
 #### R28 PDF pipeline, `build` and demo content pack
 - `render/pdf.py`, `spot-report build` end to end (bundle or single file), outputs and
   exit codes of architecture §11, `result.json`, archive and store as in ADR 0004,
-  `--report-date` for reproducible output, `--draft` (Q15), refusal of questionnaire
-  versions before 2026.2 (Q5); `examples/content-demo/` with one placeholder chapter.
-- **Done when:** CI renders the demo report from a 2026.2 fixture without warnings;
-  exit codes 3, 4 and 5 are tested.
+  `--report-date` for reproducible output, `--draft` (Q15: draft marker on the cover,
+  placeholder in chapter 8), the optional `wishes.yaml` of the bundle and exit code 3
+  when `ANGE1` has yes answers, no wishes file is given and `--draft` is not set (ADR 0005
+  §3.17), refusal of questionnaire versions before 2026.2 (Q5); `examples/content-demo/`
+  with one placeholder chapter.
+- **Done when:** CI renders the demo report from a 2026.2 fixture without warnings, as
+  draft and as final report; exit codes 3, 4 and 5 are tested, including the missing
+  wishes file.
 - **Depends on:** R24, R25, R26, R71. **Parallel:** with R27, R70, R51.
 
 #### R29 Report definition and context
@@ -395,8 +430,9 @@ match the prototype baseline or the difference is documented.
 - Nothing from the content pack is copied into this repository.
 - **Done when:** the files load with the loaders of R71, and Johannes has reviewed them.
   Until then no report uses them (D15).
-- **Depends on:** Q1, Q2 (formats); loaders of R71 for the check. **Parallel:** with
-  every stage 3 task.
+- Each school with a cover photo gets `schools/<school_id>/cover.jpg` and the
+  `cover_photo` entry; photos stay in the private repository.
+- **Depends on:** loaders of R71 for the check. **Parallel:** with every stage 3 task.
 
 ### Stage 4: Figures and chapter templates
 
@@ -406,7 +442,9 @@ classes and structure of the design pages; render tests with constructed metric 
 every text variant (each comparison result including `None`, small-number branches);
 the chapter renders with real content locally from the 600-response fixture and with
 placeholders in CI without warnings. Figures are built from metrics only (ADR 0005
-appendix A.2).
+appendix A.2). Errors of the template are corrected while writing the chapter templates
+(ADR 0005 §3.19); each task lists those it corrects, and the pull request names every
+correction.
 
 #### R72 Figures 1, 2 and 5
 - Grouped bars by level and gender (figure 1), stacked bars of help-seeking by group
@@ -421,38 +459,62 @@ appendix A.2).
 #### R74 Figures 3 and 8
 - Bubble rows of help sources by burden group (figure 3); bars of wish categories from
   the wishes file (figure 8).
+- Template corrections (also for R72): the template's lists of metrics behind figures 2
+  and 3 lack two ids (ADR 0005 appendix A.2); the figures use the complete set.
 - **Depends on:** R27, R61, R71. **Parallel:** with R72, R73, R75–R80, R39.
 
 #### R75 Cover, table of contents and chapters 1 to 3
-- Cover (variant per Q3), core results on one page with the selection note, introduction,
-  participation and demography (participation rate per level, level × gender table).
+- Cover in both variants in `templates/`: B with the school's photo, A without; the
+  generator picks A when the photo is missing (Q3, ADR 0005 §3.16); the demo pack shows
+  A. Core results on one page with the selection note, introduction, participation and
+  demography (participation rate per level, level × gender table).
+- Template corrections: `demography.level_gender.count` becomes
+  `demography.level_gender.distribution` (ADR 0005 §3.5); the Jinja `round` in the core
+  results is replaced by formatting filters; the `date` filter it uses is added to the
+  macro list.
 - **Depends on:** R29, R59, R60, R61, R64, R65, R67. **Parallel:** with R72–R74,
   R76–R80, R39.
 
 #### R76 Chapter 4
 - Psychological burden: PHQ-9, GAD-7, combined groups with figure 1 and the group
   profile table, impairment, PHQ-9 item 9 with the support box.
+- Template corrections: the severity categories of table 3 use the codes of the
+  metrics, not score ranges written as keys; the help-source ids of table 4 and its
+  text variable follow the renames of ADR 0005 §3.5
+  (`help.source_group.school.burdened_diagnosed_all` / `_not_diagnosed_all`).
 - **Depends on:** R29, R60, R61, R64, R72. **Parallel:** with R72–R75, R77–R80, R39.
 
 #### R77 Chapter 5
 - Help-seeking, help sources, diagnoses and treatment, stigma; figures 2, 3 and 4.
+- Template corrections: the association sum in section 5.3 adds the categories of the
+  partition including `no_answer` correctly (ADR 0005 §3.9); counts go through the
+  small-number filter; the `lt5` filter it uses is added to the macro list.
 - **Depends on:** R29, R61, R62, R63, R65, R72, R73, R74. **Parallel:** with R72–R76,
   R78–R80, R39.
 
 #### R78 Chapters 6 and 7
 - Absences with figure 5, school burnout with figure 6 and reference comparison,
   resilience with figure 7 and reference comparison.
+- Template corrections: the Jinja `round` of the reference comparisons is replaced by
+  formatting filters; the case "difference 0.0" of the two comparison sentences that the
+  template notes as not handled gets its own variant.
 - **Depends on:** R29, R64, R66, R67, R72, R73. **Parallel:** with R72–R77, R79, R80,
   R39.
 
 #### R79 Chapters 8 and 9
 - Wishes from the wishes file with figure 8 and its table; conclusion, support
-  contacts and specialist services from the school and canton configuration.
+  contacts and specialist services from the school and canton configuration. In a draft
+  (`--draft` without wishes file) chapter 8 shows the placeholder.
+- Template corrections: the persons with text and the number of mentions are printed
+  raw in the template; they go through the small-number filter (ADR 0006 item 4).
 - **Depends on:** R29, R68, R71, R74. **Parallel:** with R72–R78, R80, R39.
 
 #### R80 Appendices A, B, D and E
 - Methods (including the comparison and small-number rules), instruments, item-level
   tables A2 to A5, appendix E tables E1 to E11 with `crosstab`.
+- Template corrections: raw counts in A4, A5 and E3 go through the small-number filter;
+  the association sum of E3 as in R77; the `help_label` filter it uses is added to the
+  macro list.
 - **Depends on:** R29, stage 2. **Parallel:** with R72–R79, R39.
 
 #### R39 References appendix (appendices C and F)
@@ -466,8 +528,8 @@ appendix A.2).
 #### R38 Full pass against the design pages
 - Render the complete report from the 600-response fixture with the reviewed content
   pack and compare it page by page with the 34 design pages: layout, page breaks,
-  numbering (tables 1–12, figures 1–8, A1–A5, E1–E11), cross-references, figures; if
-  the fixture is the dataset of the example pages (Q4), the numbers too.
+  numbering (tables 1–12, figures 1–8, A1–A5, E1–E11), cross-references, figures, and
+  the numbers (the fixture is the dataset of the example pages, Q4).
 - **Done when:** the differences are fixed or accepted, and Johannes approved the
   report.
 - **Depends on:** stage 4.
@@ -502,8 +564,10 @@ SPOT separately (R52).
 - Export as CSV instead of XLS; write an input bundle with `manifest.json` (school and
   wave from the registry, fieldwork dates from `startdate`/`expires`, counts from
   `get_summary`).
-- The fieldwork dates must come from these API calls: the survey is not date-stamped,
-  so the responses carry no usable start or submit times (ADR 0004).
+- The fieldwork dates come from these API calls. Surveys before 2026-12-05 are not
+  date-stamped, so their responses carry no usable start or submit times (ADR 0004);
+  the corrected 2026 survey is date-stamped, but the generator never reads those
+  columns (ADR 0005 §3.6).
 - Expired survey without registry entry: one error e-mail, then skipped silently
   (state flag), no daily repetition.
 - **Done when:** for a registered test survey (`TEST_SID`), the script writes a bundle
@@ -515,19 +579,23 @@ SPOT separately (R52).
   this must work before the new generator replaces the old one.
 - The file never goes to `spot-report`, into a log or into any repository. Its format
   and how it reaches SPOT are decided in this task.
-- Report v3 (ADR 0005, Q2): SPOT's review of the `ANGE2` answers produces the wishes
-  file (categories, mentions, paraphrased examples) that `build` reads; the raw
+- Report v3 (ADR 0005 §3.17, architecture §2.1): the cron run builds the draft report
+  (`build --draft`) and the free-text file and sends both to SPOT; the report does not
+  go to the school automatically. SPOT reviews the `ANGE2` answers and writes
+  `wishes.yaml` (categories, mentions, paraphrased examples) into the bundle; the raw
   free-text file itself never reaches `build`.
 - **Done when:** for a registered test survey (`TEST_SID`), the script produces the
-  free-text file next to the bundle and SPOT receives it.
+  draft and the free-text file next to the bundle and SPOT receives both.
 
 ### R42 Calling the new generator
 - Depends on R52: the switch to the new generator happens only once free-text answers
   reach SPOT separately.
-- Call `spot-report build <bundle> --out <dir>`; read `result.json`.
-- If ADR 0005 Q2 is answered as proposed, `build` runs after SPOT has added the wishes
-  file to the bundle, not directly at survey expiry; the script's flow changes
-  accordingly.
+- Two steps (architecture §2.1): at survey expiry the cron run calls
+  `spot-report build <bundle> --out <dir> --draft` and sends the draft with the
+  free-text file to SPOT (R52). After SPOT has added `wishes.yaml` to the bundle, a
+  second call without `--draft` (started by SPOT, e.g. with `FORCE_SID`) builds the
+  final report; SPOT sends it to the school. Read `result.json` after each call; exit
+  code 3 for a missing wishes file is expected only if `--draft` was forgotten.
 - Set `SPOT_ARCHIVE_DIR` and `SPOT_STORE` explicitly for the call instead of relying on
   the cron environment (ADR 0004).
 - Retry only the LimeSurvey export, not the generator; exit codes 3 and 4 are final and
@@ -535,8 +603,9 @@ SPOT separately (R52).
 - Attach the PDF with MIME type `application/pdf`.
 - Switch between old and new generator with one setting, so the old one can stay
   active until R38 is approved.
-- **Done when:** a test survey produces a PDF e-mail via the new generator; switching
-  back to the old generator works.
+- **Done when:** a test survey produces the draft e-mail to SPOT via the new generator,
+  and the final report is built after a wishes file is added; switching back to the old
+  generator works.
 
 ### R43 Script robustness
 - Timestamps on every log line.

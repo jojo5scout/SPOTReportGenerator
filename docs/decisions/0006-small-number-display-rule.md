@@ -1,7 +1,6 @@
 # 0006 Small-number display rule
 
-Status: proposed (draft for approval by Johannes for SPOT; nothing is implemented until
-this record is accepted)
+Status: accepted (2026-12-05, Johannes for SPOT)
 
 ## Context
 
@@ -13,12 +12,12 @@ suppression rules on the program's own initiative.
 The report v3 template (private content pack) adds a display rule for small counts.
 Johannes decided it for SPOT in November 2026 (open points of 2026-11-27); the
 template's methods appendix states it and gives its purpose. It is a change to the
-privacy rules in the sense of §9, so it is recorded here and needs explicit acceptance
-before architecture §9 is updated and before any code for it is written (roadmap R26).
+privacy rules in the sense of §9, so it is recorded here and was accepted before architecture §9 was updated and before
+any code for it is written (roadmap R26).
 
 The rule only hides values; it never shows anything the previous rules would hide.
 
-## Decision (proposed)
+## Decision
 
 The existing rules stay unchanged, in particular rule 1 (minimum group size 10 valid
 answers for a subgroup; no report below 10 respondents for the whole school). A new
@@ -43,8 +42,10 @@ The rule applies wherever a count reaches the reader:
    makes sense with the exact number is left out. Ranked lists in the text (most
    frequent diagnoses, wish categories, school levels named one by one) include only
    entries with at least 5 respondents or mentions.
-3. **Charts.** Labels follow the table above. Whether a mark (bar segment, bubble) for a
-   count of 1 to 4 is drawn at its true size is open (see below).
+3. **Charts.** Labels follow the table above. In stacked 100 % bars a segment of 1 to 4
+   respondents is drawn at its true width with the label `<5`, so the bar still adds up
+   to 100 %; other charts (grouped bars, bubbles) leave such marks out and show only the
+   label.
 4. **Wishes (manual review of free texts).** The number of mentions of a category
    follows the table above; paraphrased examples are shown only for categories with at
    least 5 mentions.
@@ -70,11 +71,9 @@ Scope and limits:
   The rule is applied at presentation only, implemented once in `present/privacy.py`
   and used by the formatting functions, text macros and charts.
 
-Open point for the approval: stacked 100 % bars (help-seeking and absence charts of the
-v3 design) draw a segment of 1 to 4 respondents at its true width with the label `<5`,
-so the bar still adds up to 100 %; the grouped bar and bubble charts leave such marks
-out. Proposal: keep the true width in stacked bars (consistent with "no protection
-against recalculation") and leave marks out elsewhere, as in the design.
+The chart rule (item 3) was the open point of the draft; it was accepted as proposed:
+true width in stacked bars is consistent with "no protection against recalculation",
+and the other charts follow the design.
 
 ## Alternatives
 
@@ -89,9 +88,8 @@ against recalculation") and leave marks out elsewhere, as in the design.
 
 ## Consequences
 
-- After acceptance: architecture §9 (new rule) and D9 (wording "rules of the reviewed
-  report plus the small-number rule of ADR 0006") are updated in a docs pull request,
-  then roadmap R26 implements the rule in `present/privacy.py` with tests for 0, 1, 4,
+- Architecture §9 (new rule 2) and D9 are updated with ADR 0005's pull request; roadmap
+  R26 implements the rule in `present/privacy.py` with tests for 0, 1, 4,
   5, a share rounding to 0 and a table footnote.
 - Every macro and chart helper that displays a count must go through `present/privacy.py`;
   templates never print raw counts (`count_raw` is for conditions only).

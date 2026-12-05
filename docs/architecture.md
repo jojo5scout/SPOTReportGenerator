@@ -26,8 +26,9 @@ structure, templates and texts.
 - **Talking to LimeSurvey.** The program never calls the LimeSurvey API. The
   automation script on the server (section 2) detects finished surveys, exports the
   responses and calls this program with an input bundle (section 3).
-- **Delivering reports.** The program writes files. The automation script e-mails the
-  finished report to SPOT; SPOT forwards it to the school.
+- **Delivering reports.** The program writes files. The automation script e-mails a
+  draft report to SPOT; after the review of the free texts SPOT builds the final report
+  and forwards it to the school (section 2.1).
 - **Free-text answers.** The program ignores their content; it only uses whether the
   "other" text of `DIAGQ1` to `DIAGQ3` is filled (D14). The automation script writes
   the free-text answers to a separate file that SPOT reviews manually. For the wishes
@@ -50,7 +51,7 @@ structure, templates and texts.
    report PDF   result.json   snapshot in SQLite   archived bundle   run log
                          │
                          ▼
-        automation script e-mails the PDF to SPOT
+        automation script e-mails the draft PDF and the free-text file to SPOT
 ```
 
 The program is a command-line tool. It runs on a developer laptop during development
@@ -69,12 +70,29 @@ contains server-specific configuration). Its current behaviour:
   (`export_responses`, headings `code`, responses `short`).
 - Writes the free-text answers of the survey to a separate file for manual review by
   SPOT (planned, roadmap R52, D14). This program never uses their content.
-- Calls the report generator, then e-mails the report to SPOT, and sends an error
-  e-mail on failure.
+- Calls the report generator with `--draft`, then e-mails the draft report and the
+  free-text file to SPOT, and sends an error e-mail on failure.
 - `TEST_SID=<id>` processes a single survey for testing.
 
 One LimeSurvey survey corresponds to exactly one school and one wave. The changes the
 script needs for this program are tracked in milestone M7 of the roadmap.
+
+**Draft and final report** (ADR 0005 §3.17). A report never goes to a school straight
+from the automated run:
+
+1. The cron run builds a **draft** (`build --draft`): all chapters except the wishes,
+   which show a placeholder, and a draft marker on the cover. It archives the bundle and
+   stores the snapshot like any run.
+2. SPOT reviews the free-text file, assigns the wishes answers to categories and writes
+   `wishes.yaml` (section 8): numbers of mentions and paraphrased examples, never
+   original answers.
+3. SPOT adds `wishes.yaml` to the bundle (named in the manifest) and runs `build`
+   without `--draft`. This **final** report is archived as the next sequence number of
+   the wave (D13), replaces the wave's snapshot (same numbers) and is the one SPOT
+   forwards to the school.
+
+`build` without `--draft` stops with exit code 3 when `ANGE1` has yes answers and the
+bundle has no wishes file.
 
 ### 2.2 Survey registry
 
@@ -106,7 +124,8 @@ The cron script hands over a directory, the **input bundle**:
 ```
 bundle/
 ├── manifest.json
-└── responses.csv        # or responses.xlsx
+├── responses.csv        # or responses.xlsx
+└── wishes.yaml          # optional; added by SPOT for the final report (section 2.1)
 ```
 
 `manifest.json` (schema version 1, draft):
@@ -134,10 +153,11 @@ Where the values come from:
 | `survey.limesurvey_id` | LimeSurvey survey id |
 | `responses.counts` (optional) | LimeSurvey `get_summary`: completed and incomplete responses, for the methods section |
 
-The survey is not date-stamped, so the responses carry no usable timestamps
-(`startdate` and `datestamp` are empty, `submitdate` holds no real time). The fieldwork
-dates therefore come only from the survey properties via the LimeSurvey API, never from
-the responses (ADR 0004).
+The survey of questionnaire 2026.1 is not date-stamped, so its responses carry no usable
+timestamps (`startdate` and `datestamp` are empty, `submitdate` holds no real time). The
+survey of 2026.2 is date-stamped since 2026-12-05, but the program still never reads
+response timestamps: the fieldwork dates come only from the survey properties via the
+LimeSurvey API (ADR 0004, ADR 0005 §3.6).
 
 `fieldwork_end` is required: it defines the order of waves (section 7). Optional
 `responses.counts`:
@@ -145,6 +165,13 @@ the responses (ADR 0004).
 ```json
 "responses": { "file": "responses.csv", "format": "csv",
                "counts": { "completed": 287, "incomplete": 41 } }
+```
+
+Optional `wishes` (planned, ADR 0005 §3.17; a manifest field added without a schema
+version change, because older manifests stay valid):
+
+```json
+"wishes": { "file": "wishes.yaml" }
 ```
 
 Rules for the responses file:
@@ -211,8 +238,9 @@ points to the latest copy, the one its snapshot was computed from. This makes it
 possible to recompute snapshots later when a metric definition changes. There is no
 retention limit for archived bundles.
 
-Only `manifest.json` and the responses file named in it are copied, byte for byte;
-other files next to them (e.g. the free-text file, D14) are never archived. The copy is
+Only `manifest.json` and the files named in it (responses and, if present, the wishes
+file) are copied, byte for byte; other files next to them (e.g. the free-text file,
+D14) are never archived. The copy is
 written to a hidden temporary directory and renamed to the next free number, so an
 interrupted run leaves no incomplete `<seq>/` and concurrent runs cannot take the same
 number. The next number is the highest all-digit directory name plus one (gaps and other
@@ -386,7 +414,8 @@ class PatternCounts:       # respondents per combination of selected options
 ```
 
 `PatternCounts` is for multi-select questions whose combinations matter (help sources,
-ADR 0003). A combination is a tuple of option codes in option order; the empty
+ADR 0003). Report v3 has no metric of this kind; roadmap R81 removes it together with the
+`DIAGQ2` metrics (ADR 0005 §3.15). A combination is a tuple of option codes in option order; the empty
 combination `()` ("none of the options") is stored like any other, so `n`, the sum of
 the counts, is the number of respondents counted. Combinations are listed fewer
 options first, then by option order, so equal metrics give identical JSON.
@@ -455,7 +484,7 @@ duplicate ids and a `domain` that differs from the first id segment, and
 `MetricRegistry.check(metric_set)` verifies that every id is registered with the
 registered kind. `METRICS_VERSION` (an integer in `metrics/registry.py`, stored per
 wave) is bumped when numbers under an existing id become incomparable with earlier
-snapshots. Planned (R57, ADR 0005 Q8): `MetricDefinition` also records
+snapshots. Planned (R57, ADR 0005 §3.8): `MetricDefinition` also records
 `comparable_since`, the first questionnaire version whose numbers are comparable under
 the id, for ids whose questions changed meaning between versions.
 
@@ -568,7 +597,8 @@ presentation.
 Report v3 (ADR 0005) needs many more subgroups, a help-seeking domain and the wishes
 question. This subsection is the plan for questionnaire 2026.2; appendix A.1 of ADR 0005
 lists every id. Where it differs from the paragraphs above, it describes the state after
-stage 2 of M4/M5.
+stage 2 of M4/M5. Only metrics that the template, its figures or its appendix use exist:
+a subgroup is computed only where the report shows it (ADR 0005 §3.15).
 
 **Subgroup suffixes.** A fourth id segment names the population. `metrics/subgroups.py`
 defines each suffix once (mask, and who counts as missing) and all domains use it:
@@ -594,7 +624,7 @@ missing; respondents whose membership cannot be determined (empty `DQSEX`, `DQST
 `DIAGQ0`, `burdened` `NA`) are not part of any subgroup defined by it; inside a subgroup,
 an empty answer to the measured question is `n_missing` (D12). Multi-select options
 count as not selected when empty, so shares of everyone in a group need no exception.
-Proposed definitions for the new group metrics (ADR 0005, Q11):
+Definitions of the new group metrics (ADR 0005, Q11):
 
 - `symptoms.groups.<group>`: `k` = respondents in the group, `n` = respondents whose
   `burden_group` is determined, `n_missing` = the others.
@@ -613,12 +643,12 @@ Proposed definitions for the new group metrics (ADR 0005, Q11):
 "prefer not to answer" included) with burden and diagnosis subgroups,
 `help.need.sought` (yes code) with the crosstab subgroups, and `help.need.none.<group>`.
 `HELPALL` gives one `Proportion` per option, `help.source.<code>.<base>` (codes in
-lowercase, `other` for a filled `HELPALL[other]` if Q9 is accepted), and one per option
+lowercase, `other` for a filled `HELPALL[other]`, D14 as amended by ADR 0005), and one per option
 group of the spec, `help.source_group.<group>.<base>` (respondents with at least one
 option of the group). Bases are the `seekers…` and `…all` suffixes above. "Nobody"
 (`NIEM`, the spec's none option) overrides every other option, including `other`, as in
-ADR 0004. `HELPALL` replaces `DIAGQ2`: the ids `diagnoses.help*` exist only for specs that
-have `DIAGQ2`.
+ADR 0004. A ticked "other" without text cannot be seen in the export, so the counts of
+`other` are lower bounds (known limitation, ADR 0005 §3.7). `HELPALL` replaces `DIAGQ2`.
 
 **Wishes (`wishes.*`).** `wishes.suggestion.reported` is the `Proportion` of the yes code
 of `ANGE1` among respondents who answered it. The free text `ANGE2` is never read; the
@@ -629,19 +659,27 @@ categories shown in the report come from the wishes file (section 8).
 - Demography: `demography.age.summary`, `demography.level_gender.distribution`
   (categories `<level>_<gender>` in spec order), `demography.language.distribution`
   from the spec's language column.
-- Diagnoses: `diagnoses.diagnosis.distribution` over the three `DIAGQ0` codes;
+- Diagnoses: `diagnoses.diagnosis.distribution` over the three `DIAGQ0` codes
+  (replacing `diagnoses.diagnosis.reported`);
   `diagnoses.treatment.any.diagnosed` from `treatment_any`; treatment options from the
   spec (`notrn` instead of `not`).
 - Association: a fourth category `no_answer` in the `diagnosis_status` distributions
   when `DIAGQ0` has a no-answer code; sums such as "diagnosed" (treated plus untreated)
   are computed by the presentation, never stored as a category.
 - Absences: buckets from the spec; the questions changed meaning with 2026.2, recorded
-  as `comparable_since` in the registry (ADR 0005 Q8).
+  as `comparable_since` in the registry (ADR 0005 §3.8).
 - Stigma: items listed under `reverse` in the spec are scored `min + max − answer`
   before every statistic (items 1 and 3).
 - Burnout: subscale and total summaries per subgroup and one `Summary` per item
-  (`burnout.sbi.item1` … in spec column order), on the 1–6 answer basis (ADR 0005 Q7).
+  (`burnout.sbi.item1` … in spec column order), on the 1–6 answer basis; spec 2026.1
+  adds 1 per item (ADR 0005 §3.8).
 - Symptoms, resilience: subgroup ids only; definitions unchanged.
+
+**Removed metrics** (roadmap R81, ADR 0005 §3.15): `demography.age.distribution`,
+`diagnoses.diagnosis.reported`, all `diagnoses.help*` ids, the two severity
+distributions by diagnosis option, the per-level `association.*.diagnosis_status.<level>`
+distributions and `resilience.res.histogram`. The paragraphs above that describe them
+are deleted with the code.
 
 ### 6.3 MetricSet and snapshot
 
@@ -816,8 +854,7 @@ the v3 template, not from the previous Word template, and reviewed by Johannes b
 report uses it (D15 as amended by ADR 0005, roadmap R51). The template's Jinja expressions
 are kept; each chapter becomes an HTML template.
 
-Content pack structure (v3; formats of the school configuration and the wishes file are
-proposals of ADR 0005, Q1 and Q2):
+Content pack structure (v3, ADR 0005 §4):
 
 ```
 content/
@@ -829,7 +866,10 @@ content/
 │                           # results and verbal share bands (German)
 ├── references.yaml         # reference values, rows of table A1, citations and
 │                           # bibliography sections
-├── schools/<school_id>.yaml
+├── schools/
+│   ├── <school_id>.yaml    # school configuration
+│   └── <school_id>/
+│       └── cover.jpg       # optional cover photo of the school
 ├── cantons/<canton>.yaml   # specialist services per canton
 └── assets/                 # logo, images
 ```
@@ -837,16 +877,18 @@ content/
 **Public and private.** `templates/` holds only what is the same for every report and
 contains no report text: base layout, `@page` rules, macros, the CSS of the design,
 `design.toml` and the bundled fonts. Everything with words a reader sees (chapter texts,
-labels, table headings, variant sentences, contacts, the logo) is in the content pack.
+labels, table headings, variant sentences, contacts, the logo) and every photo is in the
+content pack; photos never enter the public repository.
 `examples/content-demo/` mirrors the structure with placeholder texts, a fictitious
 school and a fictitious wishes file, and is what CI renders.
 
-**School configuration** (`schools/<school_id>.yaml`, proposal). Keyed by the school id
+**School configuration** (`schools/<school_id>.yaml`). Keyed by the school id
 of the manifest, which stays the source of the school id and name. Stable fields: name
 with preposition for running text, canton, names of the school psychology and school
 social work services, the wording used for the school psychology service in the survey,
 their contacts, and an optional list of specialist services that replaces or extends the
-canton's list. Per wave (`waves.<label>`): enrolment per level and a description of how
+canton's list, and optionally the cover photo (`cover_photo: cover.jpg`, a file in
+`schools/<school_id>/`). Per wave (`waves.<label>`): enrolment per level and a description of how
 the survey was conducted. `build` stops with exit code 3 when the file or the wave entry
 is missing. Contacts are business contacts of school staff; they stay in the private
 repository.
@@ -854,13 +896,14 @@ repository.
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
 conclusion (name, scope, contact), shared by all schools of a canton.
 
-**Wishes file** (proposal). SPOT's manual review of the `ANGE2` answers (D14) produces
+**Wishes file**. SPOT's manual review of the `ANGE2` answers (D14) produces
 `wishes.yaml` per wave: schema version, number of persons with a text, number of
 mentions, and per category its key, number of mentions and paraphrased examples. Labels
 and explanations of the categories come from `labels.yaml` by key. The file is part of
 the input bundle (named in the manifest, archived with it; D13 amended), never contains
 original answers, and is validated against the number of yes answers to `ANGE1`. The
-program reads only this file, never the free text.
+program reads only this file, never the free text. It is written after the draft report
+(section 2.1).
 
 **References.** `references.yaml` is the only source of reference values and citations
 used by the templates, table A1 and the bibliography. Reference values never appear in
@@ -890,20 +933,34 @@ scoring rules only.
 
 The data are anonymous survey responses of minors about their mental health. The
 privacy rules of the previous report were reviewed by the responsible authority without
-objections. **This program implements exactly those rules.** Additional suppression
-rules are not part of the scope; any change to the rules requires approval by SPOT.
+objections. **This program implements exactly those rules plus the small-number display
+rule that SPOT decided for report v3 (rule 2, ADR 0006).** Other suppression rules are
+not part of the scope; any change to the rules requires approval by SPOT.
 
 1. **Minimum group size.** A subgroup is only shown if it has at least
    `min_group_size` valid answers (10, as in the reviewed report). Values below 10 are
    rejected by the configuration. Below 10 answers for the whole school, no report is
    produced. The rule is implemented once in `present/privacy.py` and used by every
    section.
-2. **No real data in the repository.** Only synthetic datasets in `tests/fixtures/`,
+2. **Small counts** (ADR 0006). For a group that may be shown under rule 1, every
+   number of respondents the report displays follows one rule: 0 is shown as `0`; 1 to
+   4 as `<5` without a share; from 5 the number, and its share rounded half-up, where a
+   share that rounds to 0 is shown as `<1 %`. In running text a count of 1 to 4 is never
+   written as a number (word form, alternative sentence or no sentence); ranked lists
+   name only entries with at least 5; wish examples appear only for categories with at
+   least 5 mentions; a table with a `<5` gets a footnote. In stacked 100 % bars a segment
+   of 1 to 4 keeps its true width with the label `<5`; other charts leave such marks out.
+   The rule serves readability: totals and neighbouring cells are not suppressed in
+   addition, and the participation rate per level is shown even below 5 participants.
+   Means, SDs and medians follow rule 1 only. Metrics and snapshots keep exact counts;
+   the rule is implemented once in `present/privacy.py` and used by formatting, macros
+   and charts.
+3. **No real data in the repository.** Only synthetic datasets in `tests/fixtures/`,
    exported with code headings. A data guard rejects data files elsewhere, both as a
    pre-commit hook and in CI.
-3. **Logs and validation messages** contain counts, column codes and file names, never
+4. **Logs and validation messages** contain counts, column codes and file names, never
    response values or free text.
-4. **Secrets** (server paths, credentials of the cron script) are never in the
+5. **Secrets** (server paths, credentials of the cron script) are never in the
    repository.
 
 ## 10. Presentation and rendering
@@ -938,7 +995,9 @@ reference for classes, structure and look.
   forward (e.g. to appendix E), so rendering makes a first pass that collects the keys
   in order and a second pass that prints the numbers.
 - **Design tokens** (colours, font sizes, spacing, chart palette) are defined once in
-  `templates/design.toml`. They are rendered into CSS custom properties and also read
+  `templates/design.toml`, derived from the design's `report.css`; every colour, also
+  in charts, comes from there (the chart palette is proposed in roadmap R27 and approved
+  on the test page). They are rendered into CSS custom properties and also read
   by the chart style, so text and charts always match. The CSS of the design uses these
   properties and key-based ids (never ids that contain a table or chapter number); the
   design's preview-only rules are not shipped.
@@ -949,6 +1008,10 @@ reference for classes, structure and look.
   state) and `svg.hashsalt` is fixed so that SVG output is identical on every machine.
   Each chart applies the display rules to its labels and shows a group below the minimum
   size as "–". Simple elements (key-finding boxes, callouts) are HTML/CSS.
+- **Cover**: two variants in `templates/`. Variant B shows the school's photo from the
+  content pack (`schools/<school_id>/cover.jpg`, named in the school configuration);
+  without an entry or file the cover falls back to variant A without photo. The demo
+  pack uses variant A.
 - **PDF**: WeasyPrint with CSS Paged Media: A4, margins 24 mm (top), 20 mm (sides) and
   22 mm (bottom), a running header with the report title and school on the left and the
   current chapter (`string-set`) on the right, a footer with "page X of Y", a cover page
@@ -1011,6 +1074,10 @@ export (network) should be retried, not the report generation.
 
 - **Unit tests** per metric on small hand-made DataFrames with known results.
 - **Fixture tests** on the synthetic datasets in `tests/fixtures/`.
+- **Prototype baseline** (planned, R58): for the 600-response 2026.2 fixture, the numbers
+  of the v3 prototype scripts are stored once in `tests/fixtures/expected/` and compared
+  like legacy parity; only values computed from the data, nothing from free texts, no
+  reference values, keys with aliases only (ADR 0005 §3.18).
 - **Legacy parity tests**: for every fixture, the numbers computed by the previous
   program are stored once as JSON in `tests/fixtures/expected/`. Only numbers computed
   from the data are stored, never reference values from literature. The new metrics must
@@ -1035,12 +1102,12 @@ export (network) should be retried, not the report generation.
 | D6 | Private content pack; neutral aliases for some instruments | No instrument content in the public repository |
 | D7 | AGPL-3.0 | Improvements by others stay open |
 | D8 | Python 3.12, uv, ruff, pytest, Conventional Commits | Current standard tooling, clean history |
-| D9 | Privacy rules exactly as in the reviewed report | Reviewed by the responsible authority; changes only with SPOT approval |
+| D9 | Privacy rules exactly as in the reviewed report, plus the small-number display rule decided by SPOT on 2026-12-05 (ADR 0006) | Reviewed by the responsible authority; changes only with SPOT approval; the added rule only hides values |
 | D10 | Input bundles are archived by this program | Snapshots can be recomputed when metric definitions change; one owner for the archive |
 | D11 | Survey registry maps LimeSurvey surveys to school and wave | LimeSurvey has no notion of schools; follow-up reports need a stable school id |
 | D12 | Empty cells are never an error or warning. Multi-select option empty = not selected (respondent stays in the denominator); any other question empty = not shown (respondent left out of that question's denominator). A scale score is computed only if all its items are present, otherwise it is missing for that respondent, silently. Display conditions are not modelled. This clean-data assumption holds until the quality stage exists (R48–R50) | Real exports contain only completed responses and the synthetic data reflect this; follow-up questions can legitimately be empty, even for every respondent. Keeping all handling of missing or inconsistent answers in one later stage avoids ad-hoc rules spread across validation and features |
-| D13 | Archived bundles are never overwritten; a new bundle for the same school and wave gets the next sequence number; the snapshot points to the latest | Every input that ever produced a report stays available and traceable |
-| D14 | Free-text answers go to a separate file written by the automation script for manual review by SPOT; this program keeps ignoring their content; required before the new generator replaces the old one. Amended 2026-11-11 (ADR 0004): for `DIAGQ1[other]` to `DIAGQ3[other]` the program uses whether the column is filled, which means the "other" option was chosen, never the text | The previous report contained free-text answers; they may identify students and need a human review before anything reaches a school |
+| D13 | Archived bundles are never overwritten; a new bundle for the same school and wave gets the next sequence number; the snapshot points to the latest. Amended 2026-12-05 (ADR 0005): the wishes file named in the manifest is archived with the bundle | Every input that ever produced a report stays available and traceable |
+| D14 | Free-text answers go to a separate file written by the automation script for manual review by SPOT; this program keeps ignoring their content; required before the new generator replaces the old one. Amended 2026-11-11 (ADR 0004): for `DIAGQ1[other]` to `DIAGQ3[other]` the program uses whether the column is filled, which means the "other" option was chosen, never the text. Amended 2026-12-05 (ADR 0005): the same for `HELPALL[other]`; for report v3 the reviewed wishes reach the report only through the wishes file | The previous report contained free-text answers; they may identify students and need a human review before anything reaches a school |
 | D15 | The real content pack is a private repository, reviewed by Johannes before use. First planned from the previous Word template and program; amended 2026-12-05 (ADR 0005): filled from the report v3 template | Texts and reference values stay out of the public repository; v3 replaces the previous report as the basis |
 
 Larger future decisions get their own ADR in `docs/decisions/`.

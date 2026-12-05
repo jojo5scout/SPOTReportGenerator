@@ -1,6 +1,7 @@
 # 0003 Multi-select pattern counts
 
-Status: accepted (R15)
+Status: accepted (R15); superseded by ADR 0005 §3.15: report v3 drops the help-pattern
+chart and `DIAGQ2`, so roadmap R81 removes `PatternCounts` and `top_patterns`.
 
 ## Context
 
