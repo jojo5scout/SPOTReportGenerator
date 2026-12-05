@@ -244,12 +244,15 @@ figures or its appendix use are added (ADR 0005 §3.15).
 #### R81 Remove metrics the report does not use
 - Delete the ids listed in ADR 0005 §3.15 with their code, registry entries and tests;
   then `PatternCounts`, `top_patterns` and `metrics.stats.box_whiskers`, which lose their
-  last user (store schema and store tests included). Deleted, not commented out; no
-  migration (no snapshot stored yet).
+  last user (the `pattern_counts` kind in the store schema comment and the store tests
+  included). Deleted, not commented out; no migration (no snapshot stored yet). Where it
+  is unclear whether code is still needed, it is commented out with a comment that says
+  why, and the pull request lists those places.
 - Parity tests of removed ids are deleted and their entries in `known_deviations.yaml`
   removed; the legacy expected files stay as generated. ADR 0003 is already marked as
   superseded.
-- **Done when:** none of the removed ids, types or helpers appears in `src/` or `tests/`;
+- **Done when:** none of the removed ids, types or helpers appears in `src/` or `tests/`
+  outside such marked comments;
   the registry for spec 2026.1 builds; the remaining legacy parity checks pass.
 - **Depends on:** R57. **Parallel:** with R58 only; runs before R59–R68 (registry,
   domain modules, `known_deviations.yaml`).
@@ -578,24 +581,30 @@ SPOT separately (R52).
   for manual review by SPOT (architecture D14). The previous report contained them, so
   this must work before the new generator replaces the old one.
 - The file never goes to `spot-report`, into a log or into any repository. Its format
-  and how it reaches SPOT are decided in this task.
-- Report v3 (ADR 0005 §3.17, architecture §2.1): the cron run builds the draft report
-  (`build --draft`) and the free-text file and sends both to SPOT; the report does not
-  go to the school automatically. SPOT reviews the `ANGE2` answers and writes
-  `wishes.yaml` (categories, mentions, paraphrased examples) into the bundle; the raw
-  free-text file itself never reaches `build`.
+  is decided in this task; it reaches SPOT by e-mail together with the draft report
+  (R42).
+- Report v3 (ADR 0005 §3.17, architecture §2.1): SPOT reviews the `ANGE2` answers and
+  writes `wishes.yaml` (categories, mentions, paraphrased examples), which SPOT copies
+  into the bundle on the server (`scp`); the raw free-text file itself never reaches
+  `build`.
 - **Done when:** for a registered test survey (`TEST_SID`), the script produces the
-  draft and the free-text file next to the bundle and SPOT receives both.
+  free-text file next to the bundle and e-mails it to SPOT with the draft.
 
 ### R42 Calling the new generator
 - Depends on R52: the switch to the new generator happens only once free-text answers
   reach SPOT separately.
-- Two steps (architecture §2.1): at survey expiry the cron run calls
-  `spot-report build <bundle> --out <dir> --draft` and sends the draft with the
-  free-text file to SPOT (R52). After SPOT has added `wishes.yaml` to the bundle, a
-  second call without `--draft` (started by SPOT, e.g. with `FORCE_SID`) builds the
-  final report; SPOT sends it to the school. Read `result.json` after each call; exit
-  code 3 for a missing wishes file is expected only if `--draft` was forgotten.
+- Two runs (architecture §2.1):
+  1. At survey expiry the cron run calls `spot-report build <bundle> --out <dir>
+     --draft` and e-mails the draft and the free-text file (R52) to SPOT only.
+  2. After SPOT has copied `wishes.yaml` into the bundle, SPOT starts the final run by
+     hand with a command of the automation script, `--final <SID>` (internally like
+     `FORCE_SID`, R43): it calls `build` without `--draft` on the existing bundle,
+     without a new export, and e-mails the final report to SPOT only.
+- The script never reads incoming e-mails. The report never goes to the school from the
+  script: SPOT forwards it. Sending it to the school directly may become an option
+  later; it is not part of R42.
+- Read `result.json` after each call. Exit code 3 for a missing wishes file in the
+  final run produces an error e-mail that names the missing file.
 - Set `SPOT_ARCHIVE_DIR` and `SPOT_STORE` explicitly for the call instead of relying on
   the cron environment (ADR 0004).
 - Retry only the LimeSurvey export, not the generator; exit codes 3 and 4 are final and
@@ -603,9 +612,10 @@ SPOT separately (R52).
 - Attach the PDF with MIME type `application/pdf`.
 - Switch between old and new generator with one setting, so the old one can stay
   active until R38 is approved.
-- **Done when:** a test survey produces the draft e-mail to SPOT via the new generator,
-  and the final report is built after a wishes file is added; switching back to the old
-  generator works.
+- **Done when:** for a test survey the cron run e-mails draft and free-text file to
+  SPOT; after a wishes file is copied into the bundle, `--final <SID>` e-mails the
+  final report to SPOT; `--final` without wishes file reports exit code 3; switching
+  back to the old generator works.
 
 ### R43 Script robustness
 - Timestamps on every log line.

@@ -71,7 +71,9 @@ contains server-specific configuration). Its current behaviour:
 - Writes the free-text answers of the survey to a separate file for manual review by
   SPOT (planned, roadmap R52, D14). This program never uses their content.
 - Calls the report generator with `--draft`, then e-mails the draft report and the
-  free-text file to SPOT, and sends an error e-mail on failure.
+  free-text file to SPOT only, and sends an error e-mail on failure (planned, R42).
+- `--final <SID>`, started by hand, builds the final report of one survey from its
+  existing bundle (planned, R42).
 - `TEST_SID=<id>` processes a single survey for testing.
 
 One LimeSurvey survey corresponds to exactly one school and one wave. The changes the
@@ -86,10 +88,15 @@ from the automated run:
 2. SPOT reviews the free-text file, assigns the wishes answers to categories and writes
    `wishes.yaml` (section 8): numbers of mentions and paraphrased examples, never
    original answers.
-3. SPOT adds `wishes.yaml` to the bundle (named in the manifest) and runs `build`
-   without `--draft`. This **final** report is archived as the next sequence number of
-   the wave (D13), replaces the wave's snapshot (same numbers) and is the one SPOT
-   forwards to the school.
+3. SPOT copies `wishes.yaml` into the bundle on the server (`scp`; named in the
+   manifest) and starts the final run by hand with the automation script's
+   `--final <SID>`, which calls `build` without `--draft` on the existing bundle. This
+   **final** report is archived as the next sequence number of the wave (D13), replaces
+   the wave's snapshot (same numbers) and is e-mailed to SPOT only; SPOT forwards it to
+   the school.
+
+The script never reads incoming e-mails and never sends a report to a school. Direct
+delivery to the school may become an option later.
 
 `build` without `--draft` stops with exit code 3 when `ANGE1` has yes answers and the
 bundle has no wishes file.

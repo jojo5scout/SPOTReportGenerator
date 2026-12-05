@@ -266,7 +266,9 @@ examples from SPOT's review appear in chapter 8; examples only from 5 mentions
 
 Only metrics that the template, its figures or its appendix use are kept. The others are
 deleted, not commented out: archived bundles and `recompute` (R50) can restore them, and
-no snapshot has been stored yet, so no migration is needed. Removed in roadmap R81:
+no snapshot has been stored yet, so no migration is needed. Where it is unclear whether
+a piece of code is still needed, it is commented out instead, with a comment that says
+why it was kept and which decision removes it for good. Removed in roadmap R81:
 
 | Id | Reason |
 |---|---|
@@ -280,7 +282,8 @@ no snapshot has been stored yet, so no migration is needed. Removed in roadmap R
 | `resilience.res.histogram` | the RES figure shows group means |
 
 With these ids, `PatternCounts`, `top_patterns` (ADR 0003) and `metrics.stats.box_whiskers`
-lose their last user; R81 removes them too, and ADR 0003 is marked as superseded for the
+lose their last user; R81 removes them too (with the `pattern_counts` kind in the
+store schema comment), and ADR 0003 is marked as superseded for the
 type. Parity tests of removed ids are deleted and their entries in
 `known_deviations.yaml` removed; the legacy expected files stay as generated. The new ids
 of appendix A.1 are limited in the same way: only the subgroups the template, figures and
@@ -298,8 +301,11 @@ never in the public repository; the demo pack uses variant A.
 
 The report no longer reaches the school directly from the automated run. The cron job
 produces a draft report and the free-text file (R52); SPOT reviews the free texts and
-writes `wishes.yaml`; then the final report is built from the bundle with the wishes
-file. `wishes.yaml` (schema version, persons with text, mentions in total, categories
+writes `wishes.yaml` and copies it into the bundle on the server; SPOT then starts the
+final run by hand (`--final <SID>` of the automation script, roadmap R42). Draft and
+final report are e-mailed to SPOT only; SPOT forwards the final report to the school.
+The script reads no incoming e-mails; direct delivery to schools may become an option
+later. `wishes.yaml` (schema version, persons with text, mentions in total, categories
 with key, mentions, paraphrased examples) is an optional file of the input bundle, named
 in the manifest and archived with it (D13 amended). `build` stops (exit code 3) when
 `ANGE1` has yes answers and no wishes file is given, unless `--draft` is set; a draft
