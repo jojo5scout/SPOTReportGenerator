@@ -132,7 +132,8 @@ def test_complete_response_by_hand(caplog: pytest.LogCaptureFixture) -> None:
         **dict(zip(GAD7, [0, 1, 1, 0, 2, 0, 0], strict=True)),
         # RES: 4+3+2+1+0+4+3+2+1+0 = 20
         **dict(zip(RES, [4, 3, 2, 1, 0, 4, 3, 2, 1, 0], strict=True)),
-        # SBI exhaustion 5+4+3+2 = 14, cynicism 1+0+1+0+1 = 3, total 17
+        # SBI answers (0-5): exhaustion 5+4+3+2 = 14, cynicism 1+0+1+0+1 = 3, total 17;
+        # scored on the 1-6 basis (item offset 1): 14+4 = 18, 3+5 = 8, 17+9 = 26
         **dict(zip(EXHAUSTION, [5, 4, 3, 2], strict=True)),
         **dict(zip(CYNICISM, [1, 0, 1, 0, 1], strict=True)),
         "SIPHQ": 2,
@@ -151,14 +152,16 @@ def test_complete_response_by_hand(caplog: pytest.LogCaptureFixture) -> None:
         "gad7_cutoff": False,
         "burdened": True,
         "symptom_category": "severe",
+        "burden_group": "burdened_diagnosed",
         "phq9_item9": 1,
         "impairment": 2,
         "diagnosis": True,
         "treatment_any": True,
+        "help_sought": None,
         "res_sum": 20,
-        "sbi_exhaustion_sum": 14,
-        "sbi_cynicism_sum": 3,
-        "sbi_total_sum": 17,
+        "sbi_exhaustion_sum": 18,
+        "sbi_cynicism_sum": 8,
+        "sbi_total_sum": 26,
     }
 
 
@@ -256,7 +259,14 @@ def test_gad7_severity_and_cutoff_at_band_boundaries(
 EMPTY_ITEM_CASES = [
     (
         PHQ9[3],
-        {"phq9_sum", "phq9_severity", "phq9_cutoff", "burdened", "symptom_category"},
+        {
+            "phq9_sum",
+            "phq9_severity",
+            "phq9_cutoff",
+            "burdened",
+            "symptom_category",
+            "burden_group",
+        },
     ),
     (
         PHQ9[8],
@@ -266,6 +276,7 @@ EMPTY_ITEM_CASES = [
             "phq9_cutoff",
             "burdened",
             "symptom_category",
+            "burden_group",
             "phq9_item9",
         },
     ),
@@ -284,7 +295,9 @@ def test_one_empty_item_makes_only_that_score_missing(
     with silent(caplog):
         features = compute_features(responses(complete | {empty: None}), SPEC)
     row = features.iloc[0]
-    assert {column for column, value in row.items() if pd.isna(value)} == missing
+    # help_sought is NA for everyone in spec 2026.1 (HELPNEED was not asked).
+    got = {column for column, value in row.items() if pd.isna(value)}
+    assert got - {"help_sought"} == missing
 
 
 def test_one_empty_item_does_not_affect_other_respondents() -> None:
@@ -527,9 +540,16 @@ def test_fixture_features(path: Path, caplog: pytest.LogCaptureFixture) -> None:
     assert missing == {}
     assert not features["treatment_any"].isna().any()
 
-    ranges = {"phq9_sum": 27, "gad7_sum": 21, "res_sum": 40, "sbi_total_sum": 45}
-    for column, maximum in ranges.items():
-        assert features[column].between(0, maximum).all(), column
+    assert features["help_sought"].isna().all()  # spec 2026.1 has no HELPNEED
+    # SBI is scored 1-6 in spec 2026.1 (item offset 1): total 9-54.
+    ranges = {
+        "phq9_sum": (0, 27),
+        "gad7_sum": (0, 21),
+        "res_sum": (0, 40),
+        "sbi_total_sum": (9, 54),
+    }
+    for column, (minimum, maximum) in ranges.items():
+        assert features[column].between(minimum, maximum).all(), column
 
 
 @pytest.mark.parametrize(
