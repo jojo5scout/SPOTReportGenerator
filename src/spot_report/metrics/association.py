@@ -29,7 +29,12 @@ A partition of the respondents by ``DIAGQ0`` and the feature ``treatment_any``:
 
 * ``diagnosed_treated``: diagnosis reported and at least one treatment option ticked;
 * ``diagnosed_untreated``: diagnosis reported and no treatment option ticked;
-* ``not_diagnosed``: no diagnosis reported.
+* ``not_diagnosed``: ``DIAGQ0`` is the "no" code;
+* ``no_answer``: ``DIAGQ0`` is the "prefer not to answer" code. Only for a spec whose
+  ``DIAGQ0`` has a ``no_answer_code`` (2026.2); the categories of such a spec are the
+  four above in this order, those of 2026.1 the first three (ADR 0005 §3.9). The
+  presentation's helper category ``diagnosed`` (treated plus untreated) is a sum, not
+  stored.
 
 An empty ``DIAGQ0`` (D12: not shown) belongs to none of them and is counted in
 ``n_missing``. The previous program's counts follow from the partition:
@@ -62,7 +67,8 @@ In the ids ``<category>`` is ``mildnone``, ``medium`` or ``severe``.
     ``mildnone medium severe``.
 ``association.<category>.diagnosis_status``
     ``Distribution`` of the diagnosis status among the respondents of the category,
-    categories ``diagnosed_treated diagnosed_untreated not_diagnosed``.
+    categories ``diagnosed_treated diagnosed_untreated not_diagnosed`` and, for a spec
+    with a no-answer code in ``DIAGQ0``, ``no_answer`` (:func:`status_categories`).
 
 Shares are derived by the presentation stage. Nothing is suppressed here.
 """
@@ -80,13 +86,21 @@ from spot_report.features import (
     SYMPTOM_CATEGORIES,
     TREATMENT_QUESTION,
 )
+from spot_report.metrics import subgroups
 from spot_report.metrics.registry import MetricDefinition
 from spot_report.metrics.types import Distribution, Metric, MetricSet
 
 if TYPE_CHECKING:
     from spot_report.questionnaire import QuestionnaireSpec
 
-__all__ = ["STATUS_CATEGORIES", "category_id", "compute", "definitions"]
+__all__ = [
+    "NO_ANSWER",
+    "STATUS_CATEGORIES",
+    "category_id",
+    "compute",
+    "definitions",
+    "status_categories",
+]
 
 DOMAIN = "association"
 SINCE = "2026.1"
@@ -94,15 +108,27 @@ SINCE = "2026.1"
 CATEGORY_ID = "association.symptoms.category"
 
 #: Diagnosis status, a partition of the respondents with a known ``DIAGQ0``. Stored as
-#: ``Distribution`` categories; never rename them.
+#: ``Distribution`` categories; never rename them. ``STATUS_CATEGORIES`` is the set of
+#: a spec without a no-answer code; see :func:`status_categories`.
 DIAGNOSED_TREATED = "diagnosed_treated"
 DIAGNOSED_UNTREATED = "diagnosed_untreated"
 NOT_DIAGNOSED = "not_diagnosed"
+NO_ANSWER = "no_answer"
 STATUS_CATEGORIES: tuple[str, ...] = (
     DIAGNOSED_TREATED,
     DIAGNOSED_UNTREATED,
     NOT_DIAGNOSED,
 )
+
+
+def status_categories(spec: QuestionnaireSpec) -> tuple[str, ...]:
+    """The diagnosis status categories of ``spec``, in storage order.
+
+    ``no_answer`` is the fourth one when ``DIAGQ0`` has a no-answer code.
+    """
+    if spec.no_answer_code(DIAGNOSIS_QUESTION) is None:
+        return STATUS_CATEGORIES
+    return (*STATUS_CATEGORIES, NO_ANSWER)
 
 
 def category_id(category: str) -> str:
@@ -139,29 +165,44 @@ def compute(
 ) -> MetricSet:
     """The association metrics of one wave; see the module docstring for the ids."""
     category = features["symptom_category"].astype(object)
-    status = _diagnosis_status(features)
+    categories = status_categories(spec)
+    status = _diagnosis_status(responses, features, spec)
 
     metrics: dict[str, Metric] = {
         CATEGORY_ID: _distribution(category, SYMPTOM_CATEGORIES)
     }
     for name in SYMPTOM_CATEGORIES:
         in_category = category.eq(name).fillna(False).astype(bool)
-        metrics[category_id(name)] = _distribution(
-            status[in_category], STATUS_CATEGORIES
-        )
+        metrics[category_id(name)] = _distribution(status[in_category], categories)
     return MetricSet(metrics)
 
 
-def _diagnosis_status(features: pd.DataFrame) -> pd.Series:
-    """Diagnosis status per respondent as text; ``NA`` where ``DIAGQ0`` is empty."""
-    diagnosis = features["diagnosis"]
+def _diagnosis_status(
+    responses: pd.DataFrame, features: pd.DataFrame, spec: QuestionnaireSpec
+) -> pd.Series:
+    """Diagnosis status per respondent as text; ``NA`` where ``DIAGQ0`` is empty.
+
+    "No" and "prefer not to answer" come from the answer code itself, because the
+    feature ``diagnosis`` is ``False`` for both.
+    """
+    diagnosed = subgroups.members(responses, features, spec, subgroups.DIAGNOSED)
+    refused = _no_answer(responses, spec)
+    answered = responses[DIAGNOSIS_QUESTION].notna()
     treated = features["treatment_any"].fillna(False).astype(bool)
-    diagnosed = diagnosis.fillna(False).astype(bool)
     status = pd.Series(pd.NA, index=features.index, dtype=object)
-    status[diagnosis.notna()] = NOT_DIAGNOSED
+    status[answered] = NOT_DIAGNOSED
     status[diagnosed] = DIAGNOSED_UNTREATED
     status[diagnosed & treated] = DIAGNOSED_TREATED
+    status[refused] = NO_ANSWER
     return status
+
+
+def _no_answer(responses: pd.DataFrame, spec: QuestionnaireSpec) -> pd.Series:
+    """Respondents whose ``DIAGQ0`` is the no-answer code (nobody without one)."""
+    code = spec.no_answer_code(DIAGNOSIS_QUESTION)
+    if code is None:
+        return pd.Series(False, index=responses.index, dtype=bool)
+    return responses[DIAGNOSIS_QUESTION].eq(code).fillna(False).astype(bool)
 
 
 def _distribution(values: pd.Series, categories: tuple[str, ...]) -> Distribution:
