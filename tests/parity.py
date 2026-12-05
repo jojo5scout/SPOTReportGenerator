@@ -1,8 +1,10 @@
 """Legacy parity checks for the metric domains (roadmap R13, ADR 0002).
 
 ``tests/fixtures/expected/<dataset>.json`` holds the numbers the previous program
-computed from each synthetic fixture (written by ``tools/legacy_baseline.py``). Domain
-tests compare their own unrounded results with them::
+computed from each synthetic fixture (written by ``tools/legacy_baseline.py``), and
+``synthetic_2026_2_600.json`` the numbers of the report v3 prototype on the 2026.2
+fixture (written by ``tools/prototype_baseline.py``, roadmap R58); both are read and
+compared the same way. Domain tests compare their own unrounded results with them::
 
     from tests.parity import assert_parity
 
@@ -53,6 +55,8 @@ __all__ = [
     "EXPECTED_DIR",
     "FLOAT_TOLERANCE",
     "KNOWN_DEVIATIONS_FILE",
+    "LEGACY_GENERATOR",
+    "PROTOTYPE_GENERATOR",
     "ExpectedFormatError",
     "ExpectedValue",
     "ExpectedValues",
@@ -70,6 +74,9 @@ __all__ = [
 EXPECTED_DIR = Path(__file__).parent / "fixtures" / "expected"
 KNOWN_DEVIATIONS_FILE = EXPECTED_DIR / "known_deviations.yaml"
 SCHEMA_VERSION = 1
+#: ``generator`` in the header of the legacy and of the prototype baseline files.
+LEGACY_GENERATOR = "tools/legacy_baseline.py"
+PROTOTYPE_GENERATOR = "tools/prototype_baseline.py"
 #: Relative tolerance (and absolute below 1) for unrounded legacy values.
 FLOAT_TOLERANCE = 1e-9
 
@@ -209,9 +216,30 @@ class ExpectedValues(Mapping[str, ExpectedValue]):
         return {k: v for k, v in self.values.items() if k.startswith(start)}
 
 
-def expected_datasets(expected_dir: Path = EXPECTED_DIR) -> tuple[str, ...]:
-    """The datasets that have an expected-values file."""
-    return tuple(sorted(p.stem for p in expected_dir.glob("*.json")))
+def expected_datasets(
+    expected_dir: Path = EXPECTED_DIR, *, generator: str = LEGACY_GENERATOR
+) -> tuple[str, ...]:
+    """The datasets whose expected-values file was written by ``generator``.
+
+    The default, the legacy baseline, keeps the legacy parity tests to the 2026.1
+    fixtures; ``PROTOTYPE_GENERATOR`` gives the prototype baseline of 2026.2.
+    """
+    return tuple(
+        sorted(
+            p.stem for p in expected_dir.glob("*.json") if _generator(p) == generator
+        )
+    )
+
+
+def _generator(path: Path) -> str:
+    """The ``generator`` named in a file's header (legacy files before it: legacy)."""
+    header = json.loads(path.read_text(encoding="utf-8")).get("header", {})
+    generator = (
+        header.get("generator", LEGACY_GENERATOR)
+        if isinstance(header, Mapping)
+        else LEGACY_GENERATOR
+    )
+    return str(generator)
 
 
 def load_expected(dataset: str, expected_dir: Path = EXPECTED_DIR) -> ExpectedValues:

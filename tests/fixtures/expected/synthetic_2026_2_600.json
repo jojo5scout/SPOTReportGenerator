@@ -1,0 +1,5415 @@
+{
+  "header": {
+    "dataset": "synthetic_2026_2_600",
+    "environment": "Python 3.12.16, pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2",
+    "excluded": {
+      "PHQ-9 and GAD-7 sum mean and SD": "not a metric (ADR 0005 appendix A.1)",
+      "PHQ-9, GAD-7 and RES item means and SDs": "not metrics (ADR 0005 appendix A.1)",
+      "SBI mean per item of a scale and share of mean agreement 4 or more": "not metrics",
+      "STIG answer distributions": "not metrics (ADR 0005 appendix A.1)",
+      "absence day buckets as share of all respondents": "not the denominator of a metric",
+      "age bins": "age classes merged by the prototype's display threshold; the age distribution is not a metric (ADR 0005 §3.15)",
+      "burdened share among respondents with absences": "not a metric",
+      "effect sizes and differences to reference values": "use reference values or are not metrics (ADR 0005 §3.18)",
+      "free-text fill counts and wish categories": "free texts are not used (ADR 0005 §3.18, D14)",
+      "help answers of burdened respondents with diagnosis answer no": "population is not a subgroup of architecture section 6.2.1",
+      "help source SCHU among all diagnosed": "population is not a base of the help domain",
+      "medium symptom category without diagnosis": "not a metric",
+      "number of help sources per seeker": "not a metric",
+      "treatment other without medication or therapy": "not a metric",
+      "whole school as a share of all respondents": "always 100 %, not a metric"
+    },
+    "generated_by": "prototype scripts, content pack commit ad1273c",
+    "generator": "tools/prototype_baseline.py",
+    "input": "the synthetic source CSV the fixture was imported from; equal to the fixture except for the free-text cells (checked)",
+    "prototype_sha256": {
+      "compute_numbers.py": "334f83aa9268e274",
+      "make_charts.py": "b7874bdc7fada5b0"
+    },
+    "rounding": {
+      "count": "exact integer",
+      "percent": "value: percentage of numerator/denominator rounded half-up (decimal.Decimal) to `decimals`; unrounded: exact percentage; denominator 0: value 0, unrounded null",
+      "statistic": "value: unrounded rounded half-up (decimal.Decimal of the shortest representation) to `decimals`, as the prototype shows it; value null: undefined"
+    },
+    "schema_version": 1,
+    "source": "synthetic_2026_2_600.csv"
+  },
+  "values": {
+    "absences.absence.reported.burdened.k": {
+      "kind": "count",
+      "value": 84
+    },
+    "absences.absence.reported.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "absences.absence.reported.burdened.pct": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 84,
+      "unrounded": 56.75675675675676,
+      "value": 57
+    },
+    "absences.absence.reported.gym1.k": {
+      "kind": "count",
+      "value": 36
+    },
+    "absences.absence.reported.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "absences.absence.reported.gym1.pct": {
+      "decimals": 0,
+      "denominator": 166,
+      "kind": "percent",
+      "numerator": 36,
+      "unrounded": 21.686746987951807,
+      "value": 22
+    },
+    "absences.absence.reported.gym1_m.k": {
+      "kind": "count",
+      "value": 11
+    },
+    "absences.absence.reported.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "absences.absence.reported.gym1_m.pct": {
+      "decimals": 0,
+      "denominator": 79,
+      "kind": "percent",
+      "numerator": 11,
+      "unrounded": 13.924050632911392,
+      "value": 14
+    },
+    "absences.absence.reported.gym1_w.k": {
+      "kind": "count",
+      "value": 25
+    },
+    "absences.absence.reported.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "absences.absence.reported.gym1_w.pct": {
+      "decimals": 0,
+      "denominator": 86,
+      "kind": "percent",
+      "numerator": 25,
+      "unrounded": 29.069767441860463,
+      "value": 29
+    },
+    "absences.absence.reported.gym2.k": {
+      "kind": "count",
+      "value": 26
+    },
+    "absences.absence.reported.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "absences.absence.reported.gym2.pct": {
+      "decimals": 0,
+      "denominator": 157,
+      "kind": "percent",
+      "numerator": 26,
+      "unrounded": 16.56050955414013,
+      "value": 17
+    },
+    "absences.absence.reported.gym2_m.k": {
+      "kind": "count",
+      "value": 1
+    },
+    "absences.absence.reported.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "absences.absence.reported.gym2_m.pct": {
+      "decimals": 0,
+      "denominator": 59,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 1.694915254237288,
+      "value": 2
+    },
+    "absences.absence.reported.gym2_w.k": {
+      "kind": "count",
+      "value": 24
+    },
+    "absences.absence.reported.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "absences.absence.reported.gym2_w.pct": {
+      "decimals": 0,
+      "denominator": 97,
+      "kind": "percent",
+      "numerator": 24,
+      "unrounded": 24.742268041237114,
+      "value": 25
+    },
+    "absences.absence.reported.gym3.k": {
+      "kind": "count",
+      "value": 28
+    },
+    "absences.absence.reported.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "absences.absence.reported.gym3.pct": {
+      "decimals": 0,
+      "denominator": 156,
+      "kind": "percent",
+      "numerator": 28,
+      "unrounded": 17.94871794871795,
+      "value": 18
+    },
+    "absences.absence.reported.gym3_m.k": {
+      "kind": "count",
+      "value": 10
+    },
+    "absences.absence.reported.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "absences.absence.reported.gym3_m.pct": {
+      "decimals": 0,
+      "denominator": 78,
+      "kind": "percent",
+      "numerator": 10,
+      "unrounded": 12.820512820512821,
+      "value": 13
+    },
+    "absences.absence.reported.gym3_w.k": {
+      "kind": "count",
+      "value": 18
+    },
+    "absences.absence.reported.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "absences.absence.reported.gym3_w.pct": {
+      "decimals": 0,
+      "denominator": 76,
+      "kind": "percent",
+      "numerator": 18,
+      "unrounded": 23.68421052631579,
+      "value": 24
+    },
+    "absences.absence.reported.gym4.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "absences.absence.reported.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "absences.absence.reported.gym4.pct": {
+      "decimals": 0,
+      "denominator": 121,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 26.446280991735538,
+      "value": 26
+    },
+    "absences.absence.reported.gym4_m.k": {
+      "kind": "count",
+      "value": 6
+    },
+    "absences.absence.reported.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "absences.absence.reported.gym4_m.pct": {
+      "decimals": 0,
+      "denominator": 46,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 13.043478260869565,
+      "value": 13
+    },
+    "absences.absence.reported.gym4_w.k": {
+      "kind": "count",
+      "value": 26
+    },
+    "absences.absence.reported.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "absences.absence.reported.gym4_w.pct": {
+      "decimals": 0,
+      "denominator": 73,
+      "kind": "percent",
+      "numerator": 26,
+      "unrounded": 35.61643835616438,
+      "value": 36
+    },
+    "absences.absence.reported.k": {
+      "kind": "count",
+      "value": 122
+    },
+    "absences.absence.reported.m.k": {
+      "kind": "count",
+      "value": 28
+    },
+    "absences.absence.reported.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "absences.absence.reported.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 28,
+      "unrounded": 10.687022900763358,
+      "value": 11
+    },
+    "absences.absence.reported.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "absences.absence.reported.nonburdened.k": {
+      "kind": "count",
+      "value": 38
+    },
+    "absences.absence.reported.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "absences.absence.reported.nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 38,
+      "unrounded": 8.4070796460177,
+      "value": 8
+    },
+    "absences.absence.reported.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 122,
+      "unrounded": 20.333333333333332,
+      "value": 20
+    },
+    "absences.absence.reported.w.k": {
+      "kind": "count",
+      "value": 93
+    },
+    "absences.absence.reported.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "absences.absence.reported.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 93,
+      "unrounded": 28.012048192771083,
+      "value": 28
+    },
+    "absences.days.6plus.burdened.k": {
+      "kind": "count",
+      "value": 52
+    },
+    "absences.days.6plus.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "absences.days.6plus.burdened.pct": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 52,
+      "unrounded": 35.13513513513514,
+      "value": 35
+    },
+    "absences.days.6plus.k": {
+      "kind": "count",
+      "value": 60
+    },
+    "absences.days.6plus.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "absences.days.6plus.nonburdened.k": {
+      "kind": "count",
+      "value": 8
+    },
+    "absences.days.6plus.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "absences.days.6plus.nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 8,
+      "unrounded": 1.7699115044247788,
+      "value": 2
+    },
+    "absences.days.6plus.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 60,
+      "unrounded": 10.0,
+      "value": 10
+    },
+    "absences.days.distribution.burdened.count.FE01": {
+      "kind": "count",
+      "value": 15
+    },
+    "absences.days.distribution.burdened.count.FE03": {
+      "kind": "count",
+      "value": 17
+    },
+    "absences.days.distribution.burdened.count.FE06": {
+      "kind": "count",
+      "value": 19
+    },
+    "absences.days.distribution.burdened.count.FE11": {
+      "kind": "count",
+      "value": 10
+    },
+    "absences.days.distribution.burdened.count.FE20": {
+      "kind": "count",
+      "value": 23
+    },
+    "absences.days.distribution.burdened.count.none": {
+      "kind": "count",
+      "value": 64
+    },
+    "absences.days.distribution.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "absences.days.distribution.burdened.pct.FE01": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 15,
+      "unrounded": 10.135135135135135,
+      "value": 10
+    },
+    "absences.days.distribution.burdened.pct.FE03": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 17,
+      "unrounded": 11.486486486486486,
+      "value": 11
+    },
+    "absences.days.distribution.burdened.pct.FE06": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 12.837837837837839,
+      "value": 13
+    },
+    "absences.days.distribution.burdened.pct.FE11": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 10,
+      "unrounded": 6.756756756756757,
+      "value": 7
+    },
+    "absences.days.distribution.burdened.pct.FE20": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 23,
+      "unrounded": 15.54054054054054,
+      "value": 16
+    },
+    "absences.days.distribution.burdened.pct.none": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 64,
+      "unrounded": 43.24324324324324,
+      "value": 43
+    },
+    "absences.days.distribution.count.FE01": {
+      "kind": "count",
+      "value": 38
+    },
+    "absences.days.distribution.count.FE03": {
+      "kind": "count",
+      "value": 24
+    },
+    "absences.days.distribution.count.FE06": {
+      "kind": "count",
+      "value": 21
+    },
+    "absences.days.distribution.count.FE11": {
+      "kind": "count",
+      "value": 12
+    },
+    "absences.days.distribution.count.FE20": {
+      "kind": "count",
+      "value": 27
+    },
+    "absences.days.distribution.n": {
+      "kind": "count",
+      "value": 122
+    },
+    "absences.days.distribution.nonburdened.count.FE01": {
+      "kind": "count",
+      "value": 23
+    },
+    "absences.days.distribution.nonburdened.count.FE03": {
+      "kind": "count",
+      "value": 7
+    },
+    "absences.days.distribution.nonburdened.count.FE06": {
+      "kind": "count",
+      "value": 2
+    },
+    "absences.days.distribution.nonburdened.count.FE11": {
+      "kind": "count",
+      "value": 2
+    },
+    "absences.days.distribution.nonburdened.count.FE20": {
+      "kind": "count",
+      "value": 4
+    },
+    "absences.days.distribution.nonburdened.count.none": {
+      "kind": "count",
+      "value": 414
+    },
+    "absences.days.distribution.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "absences.days.distribution.nonburdened.pct.FE01": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 23,
+      "unrounded": 5.088495575221239,
+      "value": 5
+    },
+    "absences.days.distribution.nonburdened.pct.FE03": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 7,
+      "unrounded": 1.5486725663716814,
+      "value": 2
+    },
+    "absences.days.distribution.nonburdened.pct.FE06": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.4424778761061947,
+      "value": 0
+    },
+    "absences.days.distribution.nonburdened.pct.FE11": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.4424778761061947,
+      "value": 0
+    },
+    "absences.days.distribution.nonburdened.pct.FE20": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 0.8849557522123894,
+      "value": 1
+    },
+    "absences.days.distribution.nonburdened.pct.none": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 414,
+      "unrounded": 91.59292035398231,
+      "value": 92
+    },
+    "absences.days.distribution.pct.FE01": {
+      "decimals": 0,
+      "denominator": 122,
+      "kind": "percent",
+      "numerator": 38,
+      "unrounded": 31.147540983606557,
+      "value": 31
+    },
+    "absences.days.distribution.pct.FE03": {
+      "decimals": 0,
+      "denominator": 122,
+      "kind": "percent",
+      "numerator": 24,
+      "unrounded": 19.672131147540984,
+      "value": 20
+    },
+    "absences.days.distribution.pct.FE06": {
+      "decimals": 0,
+      "denominator": 122,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 17.21311475409836,
+      "value": 17
+    },
+    "absences.days.distribution.pct.FE11": {
+      "decimals": 0,
+      "denominator": 122,
+      "kind": "percent",
+      "numerator": 12,
+      "unrounded": 9.836065573770492,
+      "value": 10
+    },
+    "absences.days.distribution.pct.FE20": {
+      "decimals": 0,
+      "denominator": 122,
+      "kind": "percent",
+      "numerator": 27,
+      "unrounded": 22.131147540983605,
+      "value": 22
+    },
+    "association.medium.diagnosis_status.count.diagnosed_treated": {
+      "kind": "count",
+      "value": 11
+    },
+    "association.medium.diagnosis_status.count.diagnosed_untreated": {
+      "kind": "count",
+      "value": 3
+    },
+    "association.medium.diagnosis_status.count.no_answer": {
+      "kind": "count",
+      "value": 4
+    },
+    "association.medium.diagnosis_status.count.not_diagnosed": {
+      "kind": "count",
+      "value": 147
+    },
+    "association.medium.diagnosis_status.n": {
+      "kind": "count",
+      "value": 165
+    },
+    "association.mildnone.diagnosis_status.count.diagnosed_treated": {
+      "kind": "count",
+      "value": 2
+    },
+    "association.mildnone.diagnosis_status.count.diagnosed_untreated": {
+      "kind": "count",
+      "value": 4
+    },
+    "association.mildnone.diagnosis_status.count.no_answer": {
+      "kind": "count",
+      "value": 9
+    },
+    "association.mildnone.diagnosis_status.count.not_diagnosed": {
+      "kind": "count",
+      "value": 272
+    },
+    "association.mildnone.diagnosis_status.n": {
+      "kind": "count",
+      "value": 287
+    },
+    "association.severe.diagnosis_status.count.diagnosed_treated": {
+      "kind": "count",
+      "value": 47
+    },
+    "association.severe.diagnosis_status.count.diagnosed_untreated": {
+      "kind": "count",
+      "value": 10
+    },
+    "association.severe.diagnosis_status.count.no_answer": {
+      "kind": "count",
+      "value": 4
+    },
+    "association.severe.diagnosis_status.count.not_diagnosed": {
+      "kind": "count",
+      "value": 87
+    },
+    "association.severe.diagnosis_status.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "association.symptoms.category.count.medium": {
+      "kind": "count",
+      "value": 165
+    },
+    "association.symptoms.category.count.mildnone": {
+      "kind": "count",
+      "value": 287
+    },
+    "association.symptoms.category.count.severe": {
+      "kind": "count",
+      "value": 148
+    },
+    "association.symptoms.category.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "association.symptoms.category.pct.medium": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 165,
+      "unrounded": 27.5,
+      "value": 28
+    },
+    "association.symptoms.category.pct.mildnone": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 287,
+      "unrounded": 47.833333333333336,
+      "value": 48
+    },
+    "association.symptoms.category.pct.severe": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 148,
+      "unrounded": 24.666666666666668,
+      "value": 25
+    },
+    "burnout.sbi.cynicism.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 19.5,
+      "value": 19.5
+    },
+    "burnout.sbi.cynicism.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "burnout.sbi.cynicism.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.451807228915662,
+      "value": 16.5
+    },
+    "burnout.sbi.cynicism.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "burnout.sbi.cynicism.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.012658227848101,
+      "value": 15.0
+    },
+    "burnout.sbi.cynicism.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "burnout.sbi.cynicism.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 17.732558139534884,
+      "value": 17.7
+    },
+    "burnout.sbi.cynicism.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "burnout.sbi.cynicism.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.159235668789808,
+      "value": 16.2
+    },
+    "burnout.sbi.cynicism.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "burnout.sbi.cynicism.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.796610169491526,
+      "value": 15.8
+    },
+    "burnout.sbi.cynicism.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "burnout.sbi.cynicism.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.4020618556701,
+      "value": 16.4
+    },
+    "burnout.sbi.cynicism.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "burnout.sbi.cynicism.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.66025641025641,
+      "value": 16.7
+    },
+    "burnout.sbi.cynicism.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "burnout.sbi.cynicism.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.17948717948718,
+      "value": 16.2
+    },
+    "burnout.sbi.cynicism.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "burnout.sbi.cynicism.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 17.17105263157895,
+      "value": 17.2
+    },
+    "burnout.sbi.cynicism.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "burnout.sbi.cynicism.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.892561983471074,
+      "value": 15.9
+    },
+    "burnout.sbi.cynicism.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "burnout.sbi.cynicism.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 14.021739130434783,
+      "value": 14.0
+    },
+    "burnout.sbi.cynicism.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "burnout.sbi.cynicism.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.986301369863014,
+      "value": 17.0
+    },
+    "burnout.sbi.cynicism.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "burnout.sbi.cynicism.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.36259541984733,
+      "value": 15.4
+    },
+    "burnout.sbi.cynicism.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "burnout.sbi.cynicism.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.316666666666666,
+      "value": 16.3
+    },
+    "burnout.sbi.cynicism.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 16.0,
+      "value": 16
+    },
+    "burnout.sbi.cynicism.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.cynicism.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.274336283185841,
+      "value": 15.3
+    },
+    "burnout.sbi.cynicism.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "burnout.sbi.cynicism.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.133440092463224,
+      "value": 6.1
+    },
+    "burnout.sbi.cynicism.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 17.051204819277107,
+      "value": 17.1
+    },
+    "burnout.sbi.cynicism.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "burnout.sbi.exhaustion.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 18.87162162162162,
+      "value": 18.9
+    },
+    "burnout.sbi.exhaustion.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "burnout.sbi.exhaustion.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.102409638554217,
+      "value": 15.1
+    },
+    "burnout.sbi.exhaustion.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "burnout.sbi.exhaustion.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 13.632911392405063,
+      "value": 13.6
+    },
+    "burnout.sbi.exhaustion.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "burnout.sbi.exhaustion.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.406976744186046,
+      "value": 16.4
+    },
+    "burnout.sbi.exhaustion.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "burnout.sbi.exhaustion.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 14.178343949044587,
+      "value": 14.2
+    },
+    "burnout.sbi.exhaustion.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "burnout.sbi.exhaustion.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 13.23728813559322,
+      "value": 13.2
+    },
+    "burnout.sbi.exhaustion.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "burnout.sbi.exhaustion.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 14.690721649484535,
+      "value": 14.7
+    },
+    "burnout.sbi.exhaustion.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "burnout.sbi.exhaustion.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.775641025641026,
+      "value": 15.8
+    },
+    "burnout.sbi.exhaustion.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "burnout.sbi.exhaustion.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.551282051282051,
+      "value": 15.6
+    },
+    "burnout.sbi.exhaustion.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "burnout.sbi.exhaustion.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.013157894736842,
+      "value": 16.0
+    },
+    "burnout.sbi.exhaustion.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "burnout.sbi.exhaustion.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.553719008264462,
+      "value": 15.6
+    },
+    "burnout.sbi.exhaustion.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "burnout.sbi.exhaustion.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 13.73913043478261,
+      "value": 13.7
+    },
+    "burnout.sbi.exhaustion.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "burnout.sbi.exhaustion.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 16.561643835616437,
+      "value": 16.6
+    },
+    "burnout.sbi.exhaustion.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "burnout.sbi.exhaustion.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 14.133587786259541,
+      "value": 14.1
+    },
+    "burnout.sbi.exhaustion.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "burnout.sbi.exhaustion.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.126666666666667,
+      "value": 15.1
+    },
+    "burnout.sbi.exhaustion.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 15.0,
+      "value": 15
+    },
+    "burnout.sbi.exhaustion.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.exhaustion.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 13.900442477876107,
+      "value": 13.9
+    },
+    "burnout.sbi.exhaustion.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "burnout.sbi.exhaustion.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.100390068773659,
+      "value": 5.1
+    },
+    "burnout.sbi.exhaustion.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 15.849397590361447,
+      "value": 15.8
+    },
+    "burnout.sbi.exhaustion.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "burnout.sbi.item1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.77,
+      "value": 3.8
+    },
+    "burnout.sbi.item1.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item1.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.5920608540310985,
+      "value": 1.6
+    },
+    "burnout.sbi.item2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.2583333333333333,
+      "value": 3.3
+    },
+    "burnout.sbi.item2.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item2.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.629731244337597,
+      "value": 1.6
+    },
+    "burnout.sbi.item3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.29,
+      "value": 3.3
+    },
+    "burnout.sbi.item3.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item3.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.6923376370560124,
+      "value": 1.7
+    },
+    "burnout.sbi.item4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.9483333333333333,
+      "value": 3.9
+    },
+    "burnout.sbi.item4.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item4.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.5662329642764514,
+      "value": 1.6
+    },
+    "burnout.sbi.item5.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.388333333333333,
+      "value": 3.4
+    },
+    "burnout.sbi.item5.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item5.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.5816763435192116,
+      "value": 1.6
+    },
+    "burnout.sbi.item6.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.05,
+      "value": 3.1
+    },
+    "burnout.sbi.item6.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item6.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.6589414731545695,
+      "value": 1.7
+    },
+    "burnout.sbi.item7.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.67,
+      "value": 3.7
+    },
+    "burnout.sbi.item7.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item7.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.593318687750369,
+      "value": 1.6
+    },
+    "burnout.sbi.item8.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.33,
+      "value": 3.3
+    },
+    "burnout.sbi.item8.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item8.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.7134740506362134,
+      "value": 1.7
+    },
+    "burnout.sbi.item9.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.7383333333333333,
+      "value": 3.7
+    },
+    "burnout.sbi.item9.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.item9.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.6363557036507494,
+      "value": 1.6
+    },
+    "burnout.sbi.total.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 38.37162162162162,
+      "value": 38.4
+    },
+    "burnout.sbi.total.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "burnout.sbi.total.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 31.55421686746988,
+      "value": 31.6
+    },
+    "burnout.sbi.total.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "burnout.sbi.total.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 28.645569620253166,
+      "value": 28.6
+    },
+    "burnout.sbi.total.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "burnout.sbi.total.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 34.13953488372093,
+      "value": 34.1
+    },
+    "burnout.sbi.total.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "burnout.sbi.total.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 30.337579617834393,
+      "value": 30.3
+    },
+    "burnout.sbi.total.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "burnout.sbi.total.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 29.033898305084747,
+      "value": 29.0
+    },
+    "burnout.sbi.total.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "burnout.sbi.total.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 31.09278350515464,
+      "value": 31.1
+    },
+    "burnout.sbi.total.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "burnout.sbi.total.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 32.43589743589744,
+      "value": 32.4
+    },
+    "burnout.sbi.total.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "burnout.sbi.total.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 31.73076923076923,
+      "value": 31.7
+    },
+    "burnout.sbi.total.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "burnout.sbi.total.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 33.18421052631579,
+      "value": 33.2
+    },
+    "burnout.sbi.total.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "burnout.sbi.total.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 31.446280991735538,
+      "value": 31.4
+    },
+    "burnout.sbi.total.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "burnout.sbi.total.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 27.76086956521739,
+      "value": 27.8
+    },
+    "burnout.sbi.total.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "burnout.sbi.total.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 33.54794520547945,
+      "value": 33.5
+    },
+    "burnout.sbi.total.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "burnout.sbi.total.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 29.49618320610687,
+      "value": 29.5
+    },
+    "burnout.sbi.total.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "burnout.sbi.total.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 31.44333333333333,
+      "value": 31.4
+    },
+    "burnout.sbi.total.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 31.0,
+      "value": 31
+    },
+    "burnout.sbi.total.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "burnout.sbi.total.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 29.174778761061948,
+      "value": 29.2
+    },
+    "burnout.sbi.total.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "burnout.sbi.total.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 9.972756992206229,
+      "value": 10.0
+    },
+    "burnout.sbi.total.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 32.90060240963855,
+      "value": 32.9
+    },
+    "burnout.sbi.total.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "demography.age.summary.max": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 22.0,
+      "value": 22
+    },
+    "demography.age.summary.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 17.013333333333332,
+      "value": 17.0
+    },
+    "demography.age.summary.median": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 17.0,
+      "value": 17.0
+    },
+    "demography.age.summary.min": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 13.0,
+      "value": 13
+    },
+    "demography.gender.distribution.count.D": {
+      "kind": "count",
+      "value": 6
+    },
+    "demography.gender.distribution.count.M": {
+      "kind": "count",
+      "value": 262
+    },
+    "demography.gender.distribution.count.W": {
+      "kind": "count",
+      "value": 332
+    },
+    "demography.gender.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "demography.gender.distribution.pct.D": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 1.0,
+      "value": 1
+    },
+    "demography.gender.distribution.pct.M": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 262,
+      "unrounded": 43.666666666666664,
+      "value": 44
+    },
+    "demography.gender.distribution.pct.W": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 332,
+      "unrounded": 55.333333333333336,
+      "value": 55
+    },
+    "demography.language.distribution.count.de": {
+      "kind": "count",
+      "value": 576
+    },
+    "demography.language.distribution.count.en": {
+      "kind": "count",
+      "value": 24
+    },
+    "demography.level.distribution.count.Gym1": {
+      "kind": "count",
+      "value": 166
+    },
+    "demography.level.distribution.count.Gym2": {
+      "kind": "count",
+      "value": 157
+    },
+    "demography.level.distribution.count.Gym3": {
+      "kind": "count",
+      "value": 156
+    },
+    "demography.level.distribution.count.Gym4": {
+      "kind": "count",
+      "value": 121
+    },
+    "demography.level.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "demography.level.distribution.pct.Gym1": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 166,
+      "unrounded": 27.666666666666668,
+      "value": 28
+    },
+    "demography.level.distribution.pct.Gym2": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 157,
+      "unrounded": 26.166666666666668,
+      "value": 26
+    },
+    "demography.level.distribution.pct.Gym3": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 156,
+      "unrounded": 26.0,
+      "value": 26
+    },
+    "demography.level.distribution.pct.Gym4": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 121,
+      "unrounded": 20.166666666666668,
+      "value": 20
+    },
+    "demography.level_gender.distribution.count.Gym1_D": {
+      "kind": "count",
+      "value": 1
+    },
+    "demography.level_gender.distribution.count.Gym1_M": {
+      "kind": "count",
+      "value": 79
+    },
+    "demography.level_gender.distribution.count.Gym1_W": {
+      "kind": "count",
+      "value": 86
+    },
+    "demography.level_gender.distribution.count.Gym2_D": {
+      "kind": "count",
+      "value": 1
+    },
+    "demography.level_gender.distribution.count.Gym2_M": {
+      "kind": "count",
+      "value": 59
+    },
+    "demography.level_gender.distribution.count.Gym2_W": {
+      "kind": "count",
+      "value": 97
+    },
+    "demography.level_gender.distribution.count.Gym3_D": {
+      "kind": "count",
+      "value": 2
+    },
+    "demography.level_gender.distribution.count.Gym3_M": {
+      "kind": "count",
+      "value": 78
+    },
+    "demography.level_gender.distribution.count.Gym3_W": {
+      "kind": "count",
+      "value": 76
+    },
+    "demography.level_gender.distribution.count.Gym4_D": {
+      "kind": "count",
+      "value": 2
+    },
+    "demography.level_gender.distribution.count.Gym4_M": {
+      "kind": "count",
+      "value": 46
+    },
+    "demography.level_gender.distribution.count.Gym4_W": {
+      "kind": "count",
+      "value": 73
+    },
+    "demography.level_gender.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "demography.level_gender.distribution.pct.Gym1_D": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 0.16666666666666666,
+      "value": 0
+    },
+    "demography.level_gender.distribution.pct.Gym1_M": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 79,
+      "unrounded": 13.166666666666666,
+      "value": 13
+    },
+    "demography.level_gender.distribution.pct.Gym1_W": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 86,
+      "unrounded": 14.333333333333334,
+      "value": 14
+    },
+    "demography.level_gender.distribution.pct.Gym2_D": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 0.16666666666666666,
+      "value": 0
+    },
+    "demography.level_gender.distribution.pct.Gym2_M": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 59,
+      "unrounded": 9.833333333333334,
+      "value": 10
+    },
+    "demography.level_gender.distribution.pct.Gym2_W": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 97,
+      "unrounded": 16.166666666666668,
+      "value": 16
+    },
+    "demography.level_gender.distribution.pct.Gym3_D": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.3333333333333333,
+      "value": 0
+    },
+    "demography.level_gender.distribution.pct.Gym3_M": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 78,
+      "unrounded": 13.0,
+      "value": 13
+    },
+    "demography.level_gender.distribution.pct.Gym3_W": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 76,
+      "unrounded": 12.666666666666666,
+      "value": 13
+    },
+    "demography.level_gender.distribution.pct.Gym4_D": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.3333333333333333,
+      "value": 0
+    },
+    "demography.level_gender.distribution.pct.Gym4_M": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 46,
+      "unrounded": 7.666666666666667,
+      "value": 8
+    },
+    "demography.level_gender.distribution.pct.Gym4_W": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 73,
+      "unrounded": 12.166666666666666,
+      "value": 12
+    },
+    "demography.respondents.count": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.diagnosis.distribution.count.Ja": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.diagnosis.distribution.count.NOANS": {
+      "kind": "count",
+      "value": 17
+    },
+    "diagnoses.diagnosis.distribution.count.Nein": {
+      "kind": "count",
+      "value": 506
+    },
+    "diagnoses.diagnosis.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.diagnosis.distribution.pct.Ja": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 77,
+      "unrounded": 12.833333333333334,
+      "value": 13
+    },
+    "diagnoses.diagnosis.distribution.pct.NOANS": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 17,
+      "unrounded": 2.8333333333333335,
+      "value": 3
+    },
+    "diagnoses.diagnosis.distribution.pct.Nein": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 506,
+      "unrounded": 84.33333333333333,
+      "value": 84
+    },
+    "diagnoses.treatment.any.diagnosed.k": {
+      "kind": "count",
+      "value": 60
+    },
+    "diagnoses.treatment.any.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.treatment.any.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 60,
+      "unrounded": 77.92207792207792,
+      "value": 78
+    },
+    "diagnoses.treatment.medi.diagnosed.k": {
+      "kind": "count",
+      "value": 23
+    },
+    "diagnoses.treatment.medi.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.treatment.medi.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 23,
+      "unrounded": 29.87012987012987,
+      "value": 30
+    },
+    "diagnoses.treatment.notrn.diagnosed.k": {
+      "kind": "count",
+      "value": 17
+    },
+    "diagnoses.treatment.notrn.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.treatment.notrn.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 17,
+      "unrounded": 22.07792207792208,
+      "value": 22
+    },
+    "diagnoses.treatment.other.diagnosed.k": {
+      "kind": "count",
+      "value": 4
+    },
+    "diagnoses.treatment.other.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.treatment.other.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 5.194805194805195,
+      "value": 5
+    },
+    "diagnoses.treatment.ther.diagnosed.k": {
+      "kind": "count",
+      "value": 55
+    },
+    "diagnoses.treatment.ther.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "diagnoses.treatment.ther.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 55,
+      "unrounded": 71.42857142857143,
+      "value": 71
+    },
+    "diagnoses.type.adhs.k": {
+      "kind": "count",
+      "value": 21
+    },
+    "diagnoses.type.adhs.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.adhs.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 3.5,
+      "value": 4
+    },
+    "diagnoses.type.angs.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "diagnoses.type.angs.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.angs.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 5.333333333333333,
+      "value": 5
+    },
+    "diagnoses.type.bipo.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "diagnoses.type.bipo.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.bipo.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.3333333333333333,
+      "value": 0
+    },
+    "diagnoses.type.bord.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "diagnoses.type.bord.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.bord.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 0.3333333333333333,
+      "value": 0
+    },
+    "diagnoses.type.depr.k": {
+      "kind": "count",
+      "value": 45
+    },
+    "diagnoses.type.depr.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.depr.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 45,
+      "unrounded": 7.5,
+      "value": 8
+    },
+    "diagnoses.type.esst.k": {
+      "kind": "count",
+      "value": 10
+    },
+    "diagnoses.type.esst.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.esst.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 10,
+      "unrounded": 1.6666666666666667,
+      "value": 2
+    },
+    "diagnoses.type.other.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "diagnoses.type.other.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.other.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 0.8333333333333334,
+      "value": 1
+    },
+    "diagnoses.type.psyc.k": {
+      "kind": "count",
+      "value": 1
+    },
+    "diagnoses.type.psyc.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.psyc.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 0.16666666666666666,
+      "value": 0
+    },
+    "diagnoses.type.ptbs.k": {
+      "kind": "count",
+      "value": 7
+    },
+    "diagnoses.type.ptbs.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "diagnoses.type.ptbs.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 7,
+      "unrounded": 1.1666666666666667,
+      "value": 1
+    },
+    "help.need.distribution.burdened.count.HJA": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.need.distribution.burdened.count.HNEIN": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.need.distribution.burdened.count.HNOAN": {
+      "kind": "count",
+      "value": 8
+    },
+    "help.need.distribution.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "help.need.distribution.burdened.pct.HJA": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 87,
+      "unrounded": 58.78378378378378,
+      "value": 59
+    },
+    "help.need.distribution.burdened.pct.HNEIN": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 53,
+      "unrounded": 35.810810810810814,
+      "value": 36
+    },
+    "help.need.distribution.burdened.pct.HNOAN": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 8,
+      "unrounded": 5.405405405405405,
+      "value": 5
+    },
+    "help.need.distribution.burdened_diagnosed.count.HJA": {
+      "kind": "count",
+      "value": 43
+    },
+    "help.need.distribution.burdened_diagnosed.count.HNEIN": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.need.distribution.burdened_diagnosed.count.HNOAN": {
+      "kind": "count",
+      "value": 1
+    },
+    "help.need.distribution.burdened_diagnosed.n": {
+      "kind": "count",
+      "value": 57
+    },
+    "help.need.distribution.burdened_diagnosed.pct.HJA": {
+      "decimals": 0,
+      "denominator": 57,
+      "kind": "percent",
+      "numerator": 43,
+      "unrounded": 75.43859649122807,
+      "value": 75
+    },
+    "help.need.distribution.burdened_diagnosed.pct.HNEIN": {
+      "decimals": 0,
+      "denominator": 57,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 22.80701754385965,
+      "value": 23
+    },
+    "help.need.distribution.burdened_diagnosed.pct.HNOAN": {
+      "decimals": 0,
+      "denominator": 57,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 1.7543859649122806,
+      "value": 2
+    },
+    "help.need.distribution.burdened_not_diagnosed.count.HJA": {
+      "kind": "count",
+      "value": 44
+    },
+    "help.need.distribution.burdened_not_diagnosed.count.HNEIN": {
+      "kind": "count",
+      "value": 40
+    },
+    "help.need.distribution.burdened_not_diagnosed.count.HNOAN": {
+      "kind": "count",
+      "value": 7
+    },
+    "help.need.distribution.burdened_not_diagnosed.n": {
+      "kind": "count",
+      "value": 91
+    },
+    "help.need.distribution.burdened_not_diagnosed.pct.HJA": {
+      "decimals": 0,
+      "denominator": 91,
+      "kind": "percent",
+      "numerator": 44,
+      "unrounded": 48.35164835164835,
+      "value": 48
+    },
+    "help.need.distribution.burdened_not_diagnosed.pct.HNEIN": {
+      "decimals": 0,
+      "denominator": 91,
+      "kind": "percent",
+      "numerator": 40,
+      "unrounded": 43.956043956043956,
+      "value": 44
+    },
+    "help.need.distribution.burdened_not_diagnosed.pct.HNOAN": {
+      "decimals": 0,
+      "denominator": 91,
+      "kind": "percent",
+      "numerator": 7,
+      "unrounded": 7.6923076923076925,
+      "value": 8
+    },
+    "help.need.distribution.count.HJA": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.need.distribution.count.HNEIN": {
+      "kind": "count",
+      "value": 409
+    },
+    "help.need.distribution.count.HNOAN": {
+      "kind": "count",
+      "value": 21
+    },
+    "help.need.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "help.need.distribution.nonburdened.count.HJA": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.need.distribution.nonburdened.count.HNEIN": {
+      "kind": "count",
+      "value": 356
+    },
+    "help.need.distribution.nonburdened.count.HNOAN": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.need.distribution.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "help.need.distribution.nonburdened.pct.HJA": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 83,
+      "unrounded": 18.36283185840708,
+      "value": 18
+    },
+    "help.need.distribution.nonburdened.pct.HNEIN": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 356,
+      "unrounded": 78.76106194690266,
+      "value": 79
+    },
+    "help.need.distribution.nonburdened.pct.HNOAN": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 2.8761061946902653,
+      "value": 3
+    },
+    "help.need.distribution.pct.HJA": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 170,
+      "unrounded": 28.333333333333332,
+      "value": 28
+    },
+    "help.need.distribution.pct.HNEIN": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 409,
+      "unrounded": 68.16666666666667,
+      "value": 68
+    },
+    "help.need.distribution.pct.HNOAN": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 3.5,
+      "value": 4
+    },
+    "help.need.none.burdened_not_diagnosed.k": {
+      "kind": "count",
+      "value": 40
+    },
+    "help.need.none.burdened_not_diagnosed.n": {
+      "kind": "count",
+      "value": 91
+    },
+    "help.need.none.burdened_not_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 91,
+      "kind": "percent",
+      "numerator": 40,
+      "unrounded": 43.956043956043956,
+      "value": 44
+    },
+    "help.need.sought.burdened_not_diagnosed.k": {
+      "kind": "count",
+      "value": 44
+    },
+    "help.need.sought.burdened_not_diagnosed.n": {
+      "kind": "count",
+      "value": 91
+    },
+    "help.need.sought.burdened_not_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 91,
+      "kind": "percent",
+      "numerator": 44,
+      "unrounded": 48.35164835164835,
+      "value": 48
+    },
+    "help.need.sought.diagnosed.k": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.need.sought.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "help.need.sought.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 53,
+      "unrounded": 68.83116883116882,
+      "value": 69
+    },
+    "help.need.sought.gym1.k": {
+      "kind": "count",
+      "value": 45
+    },
+    "help.need.sought.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "help.need.sought.gym1.pct": {
+      "decimals": 0,
+      "denominator": 166,
+      "kind": "percent",
+      "numerator": 45,
+      "unrounded": 27.10843373493976,
+      "value": 27
+    },
+    "help.need.sought.gym1_m.k": {
+      "kind": "count",
+      "value": 14
+    },
+    "help.need.sought.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "help.need.sought.gym1_m.pct": {
+      "decimals": 0,
+      "denominator": 79,
+      "kind": "percent",
+      "numerator": 14,
+      "unrounded": 17.72151898734177,
+      "value": 18
+    },
+    "help.need.sought.gym1_w.k": {
+      "kind": "count",
+      "value": 31
+    },
+    "help.need.sought.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "help.need.sought.gym1_w.pct": {
+      "decimals": 0,
+      "denominator": 86,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 36.04651162790697,
+      "value": 36
+    },
+    "help.need.sought.gym2.k": {
+      "kind": "count",
+      "value": 43
+    },
+    "help.need.sought.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "help.need.sought.gym2.pct": {
+      "decimals": 0,
+      "denominator": 157,
+      "kind": "percent",
+      "numerator": 43,
+      "unrounded": 27.388535031847134,
+      "value": 27
+    },
+    "help.need.sought.gym2_m.k": {
+      "kind": "count",
+      "value": 11
+    },
+    "help.need.sought.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "help.need.sought.gym2_m.pct": {
+      "decimals": 0,
+      "denominator": 59,
+      "kind": "percent",
+      "numerator": 11,
+      "unrounded": 18.64406779661017,
+      "value": 19
+    },
+    "help.need.sought.gym2_w.k": {
+      "kind": "count",
+      "value": 31
+    },
+    "help.need.sought.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "help.need.sought.gym2_w.pct": {
+      "decimals": 0,
+      "denominator": 97,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 31.95876288659794,
+      "value": 32
+    },
+    "help.need.sought.gym3.k": {
+      "kind": "count",
+      "value": 41
+    },
+    "help.need.sought.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "help.need.sought.gym3.pct": {
+      "decimals": 0,
+      "denominator": 156,
+      "kind": "percent",
+      "numerator": 41,
+      "unrounded": 26.28205128205128,
+      "value": 26
+    },
+    "help.need.sought.gym3_m.k": {
+      "kind": "count",
+      "value": 18
+    },
+    "help.need.sought.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "help.need.sought.gym3_m.pct": {
+      "decimals": 0,
+      "denominator": 78,
+      "kind": "percent",
+      "numerator": 18,
+      "unrounded": 23.076923076923077,
+      "value": 23
+    },
+    "help.need.sought.gym3_w.k": {
+      "kind": "count",
+      "value": 23
+    },
+    "help.need.sought.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "help.need.sought.gym3_w.pct": {
+      "decimals": 0,
+      "denominator": 76,
+      "kind": "percent",
+      "numerator": 23,
+      "unrounded": 30.263157894736842,
+      "value": 30
+    },
+    "help.need.sought.gym4.k": {
+      "kind": "count",
+      "value": 41
+    },
+    "help.need.sought.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "help.need.sought.gym4.pct": {
+      "decimals": 0,
+      "denominator": 121,
+      "kind": "percent",
+      "numerator": 41,
+      "unrounded": 33.88429752066116,
+      "value": 34
+    },
+    "help.need.sought.gym4_m.k": {
+      "kind": "count",
+      "value": 9
+    },
+    "help.need.sought.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "help.need.sought.gym4_m.pct": {
+      "decimals": 0,
+      "denominator": 46,
+      "kind": "percent",
+      "numerator": 9,
+      "unrounded": 19.565217391304348,
+      "value": 20
+    },
+    "help.need.sought.gym4_w.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "help.need.sought.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "help.need.sought.gym4_w.pct": {
+      "decimals": 0,
+      "denominator": 73,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 43.83561643835616,
+      "value": 44
+    },
+    "help.need.sought.k": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.need.sought.m.k": {
+      "kind": "count",
+      "value": 52
+    },
+    "help.need.sought.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "help.need.sought.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 52,
+      "unrounded": 19.84732824427481,
+      "value": 20
+    },
+    "help.need.sought.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "help.need.sought.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 170,
+      "unrounded": 28.333333333333332,
+      "value": 28
+    },
+    "help.need.sought.w.k": {
+      "kind": "count",
+      "value": 117
+    },
+    "help.need.sought.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "help.need.sought.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 117,
+      "unrounded": 35.24096385542169,
+      "value": 35
+    },
+    "help.source.bera.seekers.k": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.source.bera.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.bera.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 7.647058823529412,
+      "value": 8
+    },
+    "help.source.bera.seekers_burdened.k": {
+      "kind": "count",
+      "value": 8
+    },
+    "help.source.bera.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.bera.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 8,
+      "unrounded": 9.195402298850574,
+      "value": 9
+    },
+    "help.source.bera.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 3
+    },
+    "help.source.bera.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.bera.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 3,
+      "unrounded": 5.660377358490566,
+      "value": 6
+    },
+    "help.source.bera.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source.bera.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.bera.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 6.024096385542169,
+      "value": 6
+    },
+    "help.source.fami.seekers.k": {
+      "kind": "count",
+      "value": 94
+    },
+    "help.source.fami.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.fami.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 94,
+      "unrounded": 55.294117647058826,
+      "value": 55
+    },
+    "help.source.fami.seekers_burdened.k": {
+      "kind": "count",
+      "value": 44
+    },
+    "help.source.fami.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.fami.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 44,
+      "unrounded": 50.57471264367816,
+      "value": 51
+    },
+    "help.source.fami.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 26
+    },
+    "help.source.fami.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.fami.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 26,
+      "unrounded": 49.056603773584904,
+      "value": 49
+    },
+    "help.source.fami.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 50
+    },
+    "help.source.fami.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.fami.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 50,
+      "unrounded": 60.24096385542169,
+      "value": 60
+    },
+    "help.source.freu.seekers.k": {
+      "kind": "count",
+      "value": 99
+    },
+    "help.source.freu.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.freu.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 99,
+      "unrounded": 58.23529411764706,
+      "value": 58
+    },
+    "help.source.freu.seekers_burdened.k": {
+      "kind": "count",
+      "value": 52
+    },
+    "help.source.freu.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.freu.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 52,
+      "unrounded": 59.770114942528735,
+      "value": 60
+    },
+    "help.source.freu.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 29
+    },
+    "help.source.freu.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.freu.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 29,
+      "unrounded": 54.716981132075475,
+      "value": 55
+    },
+    "help.source.freu.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 47
+    },
+    "help.source.freu.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.freu.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 47,
+      "unrounded": 56.626506024096386,
+      "value": 57
+    },
+    "help.source.haus.seekers.k": {
+      "kind": "count",
+      "value": 26
+    },
+    "help.source.haus.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.haus.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 26,
+      "unrounded": 15.294117647058824,
+      "value": 15
+    },
+    "help.source.haus.seekers_burdened.k": {
+      "kind": "count",
+      "value": 19
+    },
+    "help.source.haus.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.haus.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 21.839080459770116,
+      "value": 22
+    },
+    "help.source.haus.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 12
+    },
+    "help.source.haus.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.haus.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 12,
+      "unrounded": 22.641509433962263,
+      "value": 23
+    },
+    "help.source.haus.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 7
+    },
+    "help.source.haus.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.haus.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 7,
+      "unrounded": 8.433734939759036,
+      "value": 8
+    },
+    "help.source.lehr.seekers.k": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.source.lehr.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.lehr.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 7.647058823529412,
+      "value": 8
+    },
+    "help.source.lehr.seekers_burdened.k": {
+      "kind": "count",
+      "value": 7
+    },
+    "help.source.lehr.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.lehr.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 7,
+      "unrounded": 8.045977011494253,
+      "value": 8
+    },
+    "help.source.lehr.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 4
+    },
+    "help.source.lehr.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.lehr.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 7.547169811320755,
+      "value": 8
+    },
+    "help.source.lehr.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 6
+    },
+    "help.source.lehr.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.lehr.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 7.228915662650603,
+      "value": 7
+    },
+    "help.source.niem.seekers.k": {
+      "kind": "count",
+      "value": 10
+    },
+    "help.source.niem.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.niem.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 10,
+      "unrounded": 5.882352941176471,
+      "value": 6
+    },
+    "help.source.niem.seekers_burdened.k": {
+      "kind": "count",
+      "value": 6
+    },
+    "help.source.niem.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.niem.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 6.896551724137931,
+      "value": 7
+    },
+    "help.source.niem.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source.niem.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.niem.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 9.433962264150944,
+      "value": 9
+    },
+    "help.source.niem.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 4
+    },
+    "help.source.niem.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.niem.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 4.819277108433735,
+      "value": 5
+    },
+    "help.source.psya.seekers.k": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.source.psya.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.psya.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 7.647058823529412,
+      "value": 8
+    },
+    "help.source.psya.seekers_burdened.k": {
+      "kind": "count",
+      "value": 13
+    },
+    "help.source.psya.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.psya.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 14.942528735632184,
+      "value": 15
+    },
+    "help.source.psya.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 8
+    },
+    "help.source.psya.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.psya.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 8,
+      "unrounded": 15.09433962264151,
+      "value": 15
+    },
+    "help.source.psya.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 0
+    },
+    "help.source.psya.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.psya.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 0,
+      "unrounded": 0.0,
+      "value": 0
+    },
+    "help.source.psyo.seekers.k": {
+      "kind": "count",
+      "value": 43
+    },
+    "help.source.psyo.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.psyo.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 43,
+      "unrounded": 25.294117647058822,
+      "value": 25
+    },
+    "help.source.psyo.seekers_burdened.k": {
+      "kind": "count",
+      "value": 38
+    },
+    "help.source.psyo.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.psyo.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 38,
+      "unrounded": 43.67816091954023,
+      "value": 44
+    },
+    "help.source.psyo.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 27
+    },
+    "help.source.psyo.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.psyo.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 27,
+      "unrounded": 50.943396226415096,
+      "value": 51
+    },
+    "help.source.psyo.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source.psyo.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.psyo.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 6.024096385542169,
+      "value": 6
+    },
+    "help.source.schu.burdened_all.k": {
+      "kind": "count",
+      "value": 14
+    },
+    "help.source.schu.burdened_all.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "help.source.schu.burdened_all.pct": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 14,
+      "unrounded": 9.45945945945946,
+      "value": 9
+    },
+    "help.source.schu.seekers.k": {
+      "kind": "count",
+      "value": 18
+    },
+    "help.source.schu.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.schu.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 18,
+      "unrounded": 10.588235294117647,
+      "value": 11
+    },
+    "help.source.schu.seekers_burdened.k": {
+      "kind": "count",
+      "value": 14
+    },
+    "help.source.schu.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.schu.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 14,
+      "unrounded": 16.091954022988507,
+      "value": 16
+    },
+    "help.source.schu.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 11
+    },
+    "help.source.schu.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.schu.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 11,
+      "unrounded": 20.754716981132077,
+      "value": 21
+    },
+    "help.source.schu.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 4
+    },
+    "help.source.schu.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.schu.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 4.819277108433735,
+      "value": 5
+    },
+    "help.source.sozi.seekers.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source.sozi.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source.sozi.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 2.9411764705882355,
+      "value": 3
+    },
+    "help.source.sozi.seekers_burdened.k": {
+      "kind": "count",
+      "value": 0
+    },
+    "help.source.sozi.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source.sozi.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 0,
+      "unrounded": 0.0,
+      "value": 0
+    },
+    "help.source.sozi.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 0
+    },
+    "help.source.sozi.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source.sozi.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 0,
+      "unrounded": 0.0,
+      "value": 0
+    },
+    "help.source.sozi.seekers_nonburdened.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source.sozi.seekers_nonburdened.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "help.source.sozi.seekers_nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 83,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 6.024096385542169,
+      "value": 6
+    },
+    "help.source_group.nobody.seekers.k": {
+      "kind": "count",
+      "value": 10
+    },
+    "help.source_group.nobody.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source_group.nobody.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 10,
+      "unrounded": 5.882352941176471,
+      "value": 6
+    },
+    "help.source_group.nobody.seekers_burdened.k": {
+      "kind": "count",
+      "value": 6
+    },
+    "help.source_group.nobody.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source_group.nobody.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 6.896551724137931,
+      "value": 7
+    },
+    "help.source_group.nobody.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "help.source_group.nobody.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source_group.nobody.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 9.433962264150944,
+      "value": 9
+    },
+    "help.source_group.other.seekers.k": {
+      "kind": "count",
+      "value": 4
+    },
+    "help.source_group.other.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source_group.other.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 4,
+      "unrounded": 2.3529411764705883,
+      "value": 2
+    },
+    "help.source_group.other.seekers_burdened.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "help.source_group.other.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source_group.other.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 2.2988505747126435,
+      "value": 2
+    },
+    "help.source_group.other.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "help.source_group.other.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source_group.other.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 3.7735849056603774,
+      "value": 4
+    },
+    "help.source_group.private.seekers.k": {
+      "kind": "count",
+      "value": 141
+    },
+    "help.source_group.private.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source_group.private.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 141,
+      "unrounded": 82.94117647058823,
+      "value": 83
+    },
+    "help.source_group.private.seekers_burdened.k": {
+      "kind": "count",
+      "value": 69
+    },
+    "help.source_group.private.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source_group.private.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 69,
+      "unrounded": 79.3103448275862,
+      "value": 79
+    },
+    "help.source_group.private.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 41
+    },
+    "help.source_group.private.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source_group.private.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 41,
+      "unrounded": 77.35849056603773,
+      "value": 77
+    },
+    "help.source_group.professional.seekers.k": {
+      "kind": "count",
+      "value": 73
+    },
+    "help.source_group.professional.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source_group.professional.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 73,
+      "unrounded": 42.94117647058823,
+      "value": 43
+    },
+    "help.source_group.professional.seekers_burdened.k": {
+      "kind": "count",
+      "value": 58
+    },
+    "help.source_group.professional.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source_group.professional.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 58,
+      "unrounded": 66.66666666666667,
+      "value": 67
+    },
+    "help.source_group.professional.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 36
+    },
+    "help.source_group.professional.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source_group.professional.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 36,
+      "unrounded": 67.9245283018868,
+      "value": 68
+    },
+    "help.source_group.school.all.k": {
+      "kind": "count",
+      "value": 34
+    },
+    "help.source_group.school.all.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "help.source_group.school.all.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 34,
+      "unrounded": 5.666666666666667,
+      "value": 6
+    },
+    "help.source_group.school.burdened_all.k": {
+      "kind": "count",
+      "value": 21
+    },
+    "help.source_group.school.burdened_all.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "help.source_group.school.burdened_all.pct": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 14.18918918918919,
+      "value": 14
+    },
+    "help.source_group.school.seekers.k": {
+      "kind": "count",
+      "value": 34
+    },
+    "help.source_group.school.seekers.n": {
+      "kind": "count",
+      "value": 170
+    },
+    "help.source_group.school.seekers.pct": {
+      "decimals": 0,
+      "denominator": 170,
+      "kind": "percent",
+      "numerator": 34,
+      "unrounded": 20.0,
+      "value": 20
+    },
+    "help.source_group.school.seekers_burdened.k": {
+      "kind": "count",
+      "value": 21
+    },
+    "help.source_group.school.seekers_burdened.n": {
+      "kind": "count",
+      "value": 87
+    },
+    "help.source_group.school.seekers_burdened.pct": {
+      "decimals": 0,
+      "denominator": 87,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 24.137931034482758,
+      "value": 24
+    },
+    "help.source_group.school.seekers_diagnosed.k": {
+      "kind": "count",
+      "value": 15
+    },
+    "help.source_group.school.seekers_diagnosed.n": {
+      "kind": "count",
+      "value": 53
+    },
+    "help.source_group.school.seekers_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 53,
+      "kind": "percent",
+      "numerator": 15,
+      "unrounded": 28.30188679245283,
+      "value": 28
+    },
+    "resilience.res.total.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 19.39568345323741,
+      "value": 19.4
+    },
+    "resilience.res.total.burdened.n": {
+      "kind": "count",
+      "value": 139
+    },
+    "resilience.res.total.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 7.553306891721091,
+      "value": 7.6
+    },
+    "resilience.res.total.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 25.157232704402517,
+      "value": 25.2
+    },
+    "resilience.res.total.gym1.n": {
+      "kind": "count",
+      "value": 159
+    },
+    "resilience.res.total.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 25.706666666666667,
+      "value": 25.7
+    },
+    "resilience.res.total.gym1_m.n": {
+      "kind": "count",
+      "value": 75
+    },
+    "resilience.res.total.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 24.542168674698797,
+      "value": 24.5
+    },
+    "resilience.res.total.gym1_w.n": {
+      "kind": "count",
+      "value": 83
+    },
+    "resilience.res.total.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 26.655844155844157,
+      "value": 26.7
+    },
+    "resilience.res.total.gym2.n": {
+      "kind": "count",
+      "value": 154
+    },
+    "resilience.res.total.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 27.135593220338983,
+      "value": 27.1
+    },
+    "resilience.res.total.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "resilience.res.total.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 26.574468085106382,
+      "value": 26.6
+    },
+    "resilience.res.total.gym2_w.n": {
+      "kind": "count",
+      "value": 94
+    },
+    "resilience.res.total.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 25.76,
+      "value": 25.8
+    },
+    "resilience.res.total.gym3.n": {
+      "kind": "count",
+      "value": 150
+    },
+    "resilience.res.total.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 26.13157894736842,
+      "value": 26.1
+    },
+    "resilience.res.total.gym3_m.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "resilience.res.total.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 25.22222222222222,
+      "value": 25.2
+    },
+    "resilience.res.total.gym3_w.n": {
+      "kind": "count",
+      "value": 72
+    },
+    "resilience.res.total.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 24.601769911504423,
+      "value": 24.6
+    },
+    "resilience.res.total.gym4.n": {
+      "kind": "count",
+      "value": 113
+    },
+    "resilience.res.total.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 28.761904761904763,
+      "value": 28.8
+    },
+    "resilience.res.total.gym4_m.n": {
+      "kind": "count",
+      "value": 42
+    },
+    "resilience.res.total.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 22.27536231884058,
+      "value": 22.3
+    },
+    "resilience.res.total.gym4_w.n": {
+      "kind": "count",
+      "value": 69
+    },
+    "resilience.res.total.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 26.678571428571427,
+      "value": 26.7
+    },
+    "resilience.res.total.m.n": {
+      "kind": "count",
+      "value": 252
+    },
+    "resilience.res.total.m.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 8.174141592836412,
+      "value": 8.2
+    },
+    "resilience.res.total.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 25.60590277777778,
+      "value": 25.6
+    },
+    "resilience.res.total.n": {
+      "kind": "count",
+      "value": 576
+    },
+    "resilience.res.total.n_missing": {
+      "kind": "count",
+      "value": 24
+    },
+    "resilience.res.total.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 27.581235697940503,
+      "value": 27.6
+    },
+    "resilience.res.total.nonburdened.n": {
+      "kind": "count",
+      "value": 437
+    },
+    "resilience.res.total.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.9338893418721534,
+      "value": 6.9
+    },
+    "resilience.res.total.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 7.901737830932654,
+      "value": 7.9
+    },
+    "resilience.res.total.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 24.80503144654088,
+      "value": 24.8
+    },
+    "resilience.res.total.w.n": {
+      "kind": "count",
+      "value": 318
+    },
+    "resilience.res.total.w.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 7.523656057542378,
+      "value": 7.5
+    },
+    "stigma.stig.item1.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.97972972972973,
+      "value": 5.0
+    },
+    "stigma.stig.item1.burdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 5.0,
+      "value": 5
+    },
+    "stigma.stig.item1.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "stigma.stig.item1.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.142760615586531,
+      "value": 2.1
+    },
+    "stigma.stig.item1.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.210843373493976,
+      "value": 6.2
+    },
+    "stigma.stig.item1.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "stigma.stig.item1.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.632911392405063,
+      "value": 6.6
+    },
+    "stigma.stig.item1.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "stigma.stig.item1.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.837209302325581,
+      "value": 5.8
+    },
+    "stigma.stig.item1.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "stigma.stig.item1.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.388535031847134,
+      "value": 6.4
+    },
+    "stigma.stig.item1.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "stigma.stig.item1.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.491525423728813,
+      "value": 6.5
+    },
+    "stigma.stig.item1.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "stigma.stig.item1.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.371134020618556,
+      "value": 6.4
+    },
+    "stigma.stig.item1.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "stigma.stig.item1.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.108974358974359,
+      "value": 6.1
+    },
+    "stigma.stig.item1.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "stigma.stig.item1.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.256410256410256,
+      "value": 6.3
+    },
+    "stigma.stig.item1.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "stigma.stig.item1.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.973684210526316,
+      "value": 6.0
+    },
+    "stigma.stig.item1.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "stigma.stig.item1.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.867768595041323,
+      "value": 5.9
+    },
+    "stigma.stig.item1.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "stigma.stig.item1.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.5,
+      "value": 6.5
+    },
+    "stigma.stig.item1.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "stigma.stig.item1.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.47945205479452,
+      "value": 5.5
+    },
+    "stigma.stig.item1.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "stigma.stig.item1.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.465648854961832,
+      "value": 6.5
+    },
+    "stigma.stig.item1.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "stigma.stig.item1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.161666666666667,
+      "value": 6.2
+    },
+    "stigma.stig.item1.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 6.0,
+      "value": 6
+    },
+    "stigma.stig.item1.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "stigma.stig.item1.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.548672566371682,
+      "value": 6.5
+    },
+    "stigma.stig.item1.nonburdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 7.0,
+      "value": 7
+    },
+    "stigma.stig.item1.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "stigma.stig.item1.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.093135864249627,
+      "value": 2.1
+    },
+    "stigma.stig.item1.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.2099027140498357,
+      "value": 2.2
+    },
+    "stigma.stig.item1.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.945783132530121,
+      "value": 5.9
+    },
+    "stigma.stig.item1.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "stigma.stig.item2.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.20945945945946,
+      "value": 6.2
+    },
+    "stigma.stig.item2.burdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 6.0,
+      "value": 6
+    },
+    "stigma.stig.item2.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "stigma.stig.item2.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.8889344020415406,
+      "value": 1.9
+    },
+    "stigma.stig.item2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.528333333333333,
+      "value": 6.5
+    },
+    "stigma.stig.item2.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 7.0,
+      "value": 7
+    },
+    "stigma.stig.item2.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "stigma.stig.item2.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 6.632743362831858,
+      "value": 6.6
+    },
+    "stigma.stig.item2.nonburdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 7.0,
+      "value": 7
+    },
+    "stigma.stig.item2.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "stigma.stig.item2.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.8097024771885977,
+      "value": 1.8
+    },
+    "stigma.stig.item2.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.8370688406892308,
+      "value": 1.8
+    },
+    "stigma.stig.item3.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 7.905405405405405,
+      "value": 7.9
+    },
+    "stigma.stig.item3.burdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 8.0,
+      "value": 8
+    },
+    "stigma.stig.item3.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "stigma.stig.item3.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.6427032550610807,
+      "value": 1.6
+    },
+    "stigma.stig.item3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 8.086666666666666,
+      "value": 8.1
+    },
+    "stigma.stig.item3.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 8.0,
+      "value": 8
+    },
+    "stigma.stig.item3.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "stigma.stig.item3.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 8.146017699115044,
+      "value": 8.1
+    },
+    "stigma.stig.item3.nonburdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 8.0,
+      "value": 8
+    },
+    "stigma.stig.item3.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "stigma.stig.item3.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.5548813287421548,
+      "value": 1.6
+    },
+    "stigma.stig.item3.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.5790221892083223,
+      "value": 1.6
+    },
+    "stigma.stig.item4.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.5405405405405403,
+      "value": 3.5
+    },
+    "stigma.stig.item4.burdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 3.0,
+      "value": 3
+    },
+    "stigma.stig.item4.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "stigma.stig.item4.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 1.7627219921117838,
+      "value": 1.8
+    },
+    "stigma.stig.item4.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.457831325301205,
+      "value": 4.5
+    },
+    "stigma.stig.item4.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "stigma.stig.item4.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.30379746835443,
+      "value": 4.3
+    },
+    "stigma.stig.item4.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "stigma.stig.item4.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.569767441860465,
+      "value": 4.6
+    },
+    "stigma.stig.item4.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "stigma.stig.item4.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.171974522292993,
+      "value": 4.2
+    },
+    "stigma.stig.item4.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "stigma.stig.item4.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.135593220338983,
+      "value": 4.1
+    },
+    "stigma.stig.item4.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "stigma.stig.item4.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.185567010309279,
+      "value": 4.2
+    },
+    "stigma.stig.item4.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "stigma.stig.item4.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.038461538461538,
+      "value": 4.0
+    },
+    "stigma.stig.item4.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "stigma.stig.item4.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.9358974358974357,
+      "value": 3.9
+    },
+    "stigma.stig.item4.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "stigma.stig.item4.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.078947368421052,
+      "value": 4.1
+    },
+    "stigma.stig.item4.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "stigma.stig.item4.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.148760330578512,
+      "value": 4.1
+    },
+    "stigma.stig.item4.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "stigma.stig.item4.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.456521739130435,
+      "value": 4.5
+    },
+    "stigma.stig.item4.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "stigma.stig.item4.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.9452054794520546,
+      "value": 3.9
+    },
+    "stigma.stig.item4.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "stigma.stig.item4.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.183206106870229,
+      "value": 4.2
+    },
+    "stigma.stig.item4.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "stigma.stig.item4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.211666666666667,
+      "value": 4.2
+    },
+    "stigma.stig.item4.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 4.0,
+      "value": 4
+    },
+    "stigma.stig.item4.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "stigma.stig.item4.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.43141592920354,
+      "value": 4.4
+    },
+    "stigma.stig.item4.nonburdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 4.0,
+      "value": 4
+    },
+    "stigma.stig.item4.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "stigma.stig.item4.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.1818002970376735,
+      "value": 2.2
+    },
+    "stigma.stig.item4.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.119989264050261,
+      "value": 2.1
+    },
+    "stigma.stig.item4.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.207831325301205,
+      "value": 4.2
+    },
+    "stigma.stig.item4.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "stigma.stig.item5.burdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 3.8513513513513513,
+      "value": 3.9
+    },
+    "stigma.stig.item5.burdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 4.0,
+      "value": 4
+    },
+    "stigma.stig.item5.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "stigma.stig.item5.burdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.217324688373724,
+      "value": 2.2
+    },
+    "stigma.stig.item5.gym1.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.795180722891566,
+      "value": 4.8
+    },
+    "stigma.stig.item5.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "stigma.stig.item5.gym1_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.924050632911392,
+      "value": 4.9
+    },
+    "stigma.stig.item5.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "stigma.stig.item5.gym1_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.6976744186046515,
+      "value": 4.7
+    },
+    "stigma.stig.item5.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "stigma.stig.item5.gym2.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.961783439490445,
+      "value": 5.0
+    },
+    "stigma.stig.item5.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "stigma.stig.item5.gym2_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.1525423728813555,
+      "value": 5.2
+    },
+    "stigma.stig.item5.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "stigma.stig.item5.gym2_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.835051546391752,
+      "value": 4.8
+    },
+    "stigma.stig.item5.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "stigma.stig.item5.gym3.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.5,
+      "value": 4.5
+    },
+    "stigma.stig.item5.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "stigma.stig.item5.gym3_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.782051282051282,
+      "value": 4.8
+    },
+    "stigma.stig.item5.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "stigma.stig.item5.gym3_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.2105263157894735,
+      "value": 4.2
+    },
+    "stigma.stig.item5.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "stigma.stig.item5.gym4.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.487603305785124,
+      "value": 4.5
+    },
+    "stigma.stig.item5.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "stigma.stig.item5.gym4_m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 5.086956521739131,
+      "value": 5.1
+    },
+    "stigma.stig.item5.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "stigma.stig.item5.gym4_w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.095890410958904,
+      "value": 4.1
+    },
+    "stigma.stig.item5.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "stigma.stig.item5.m.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.961832061068702,
+      "value": 5.0
+    },
+    "stigma.stig.item5.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "stigma.stig.item5.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.7,
+      "value": 4.7
+    },
+    "stigma.stig.item5.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 5.0,
+      "value": 5
+    },
+    "stigma.stig.item5.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "stigma.stig.item5.nonburdened.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.977876106194691,
+      "value": 5.0
+    },
+    "stigma.stig.item5.nonburdened.median": {
+      "decimals": 0,
+      "kind": "statistic",
+      "unrounded": 5.0,
+      "value": 5
+    },
+    "stigma.stig.item5.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "stigma.stig.item5.nonburdened.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.2561955896907553,
+      "value": 2.3
+    },
+    "stigma.stig.item5.sd": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 2.2968367592185337,
+      "value": 2.3
+    },
+    "stigma.stig.item5.w.mean": {
+      "decimals": 1,
+      "kind": "statistic",
+      "unrounded": 4.493975903614458,
+      "value": 4.5
+    },
+    "stigma.stig.item5.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "symptoms.combined.both.k": {
+      "kind": "count",
+      "value": 65
+    },
+    "symptoms.combined.both.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.combined.both.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 65,
+      "unrounded": 10.833333333333334,
+      "value": 11
+    },
+    "symptoms.combined.burdened.d.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.combined.burdened.d.n": {
+      "kind": "count",
+      "value": 6
+    },
+    "symptoms.combined.burdened.d.pct": {
+      "decimals": 0,
+      "denominator": 6,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 33.333333333333336,
+      "value": 33
+    },
+    "symptoms.combined.burdened.diagnosed.k": {
+      "kind": "count",
+      "value": 57
+    },
+    "symptoms.combined.burdened.diagnosed.n": {
+      "kind": "count",
+      "value": 77
+    },
+    "symptoms.combined.burdened.diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 77,
+      "kind": "percent",
+      "numerator": 57,
+      "unrounded": 74.02597402597402,
+      "value": 74
+    },
+    "symptoms.combined.burdened.gym1.k": {
+      "kind": "count",
+      "value": 38
+    },
+    "symptoms.combined.burdened.gym1.n": {
+      "kind": "count",
+      "value": 166
+    },
+    "symptoms.combined.burdened.gym1.pct": {
+      "decimals": 0,
+      "denominator": 166,
+      "kind": "percent",
+      "numerator": 38,
+      "unrounded": 22.89156626506024,
+      "value": 23
+    },
+    "symptoms.combined.burdened.gym1_d.k": {
+      "kind": "count",
+      "value": 0
+    },
+    "symptoms.combined.burdened.gym1_d.n": {
+      "kind": "count",
+      "value": 1
+    },
+    "symptoms.combined.burdened.gym1_d.pct": {
+      "decimals": 0,
+      "denominator": 1,
+      "kind": "percent",
+      "numerator": 0,
+      "unrounded": 0.0,
+      "value": 0
+    },
+    "symptoms.combined.burdened.gym1_m.k": {
+      "kind": "count",
+      "value": 9
+    },
+    "symptoms.combined.burdened.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "symptoms.combined.burdened.gym1_m.pct": {
+      "decimals": 0,
+      "denominator": 79,
+      "kind": "percent",
+      "numerator": 9,
+      "unrounded": 11.39240506329114,
+      "value": 11
+    },
+    "symptoms.combined.burdened.gym1_w.k": {
+      "kind": "count",
+      "value": 29
+    },
+    "symptoms.combined.burdened.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "symptoms.combined.burdened.gym1_w.pct": {
+      "decimals": 0,
+      "denominator": 86,
+      "kind": "percent",
+      "numerator": 29,
+      "unrounded": 33.72093023255814,
+      "value": 34
+    },
+    "symptoms.combined.burdened.gym2.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "symptoms.combined.burdened.gym2.n": {
+      "kind": "count",
+      "value": 157
+    },
+    "symptoms.combined.burdened.gym2.pct": {
+      "decimals": 0,
+      "denominator": 157,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 20.38216560509554,
+      "value": 20
+    },
+    "symptoms.combined.burdened.gym2_d.k": {
+      "kind": "count",
+      "value": 1
+    },
+    "symptoms.combined.burdened.gym2_d.n": {
+      "kind": "count",
+      "value": 1
+    },
+    "symptoms.combined.burdened.gym2_d.pct": {
+      "decimals": 0,
+      "denominator": 1,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 100.0,
+      "value": 100
+    },
+    "symptoms.combined.burdened.gym2_m.k": {
+      "kind": "count",
+      "value": 3
+    },
+    "symptoms.combined.burdened.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "symptoms.combined.burdened.gym2_m.pct": {
+      "decimals": 0,
+      "denominator": 59,
+      "kind": "percent",
+      "numerator": 3,
+      "unrounded": 5.084745762711864,
+      "value": 5
+    },
+    "symptoms.combined.burdened.gym2_w.k": {
+      "kind": "count",
+      "value": 28
+    },
+    "symptoms.combined.burdened.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "symptoms.combined.burdened.gym2_w.pct": {
+      "decimals": 0,
+      "denominator": 97,
+      "kind": "percent",
+      "numerator": 28,
+      "unrounded": 28.8659793814433,
+      "value": 29
+    },
+    "symptoms.combined.burdened.gym3.k": {
+      "kind": "count",
+      "value": 40
+    },
+    "symptoms.combined.burdened.gym3.n": {
+      "kind": "count",
+      "value": 156
+    },
+    "symptoms.combined.burdened.gym3.pct": {
+      "decimals": 0,
+      "denominator": 156,
+      "kind": "percent",
+      "numerator": 40,
+      "unrounded": 25.641025641025642,
+      "value": 26
+    },
+    "symptoms.combined.burdened.gym3_d.k": {
+      "kind": "count",
+      "value": 0
+    },
+    "symptoms.combined.burdened.gym3_d.n": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.combined.burdened.gym3_d.pct": {
+      "decimals": 0,
+      "denominator": 2,
+      "kind": "percent",
+      "numerator": 0,
+      "unrounded": 0.0,
+      "value": 0
+    },
+    "symptoms.combined.burdened.gym3_m.k": {
+      "kind": "count",
+      "value": 16
+    },
+    "symptoms.combined.burdened.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "symptoms.combined.burdened.gym3_m.pct": {
+      "decimals": 0,
+      "denominator": 78,
+      "kind": "percent",
+      "numerator": 16,
+      "unrounded": 20.512820512820515,
+      "value": 21
+    },
+    "symptoms.combined.burdened.gym3_w.k": {
+      "kind": "count",
+      "value": 24
+    },
+    "symptoms.combined.burdened.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "symptoms.combined.burdened.gym3_w.pct": {
+      "decimals": 0,
+      "denominator": 76,
+      "kind": "percent",
+      "numerator": 24,
+      "unrounded": 31.57894736842105,
+      "value": 32
+    },
+    "symptoms.combined.burdened.gym4.k": {
+      "kind": "count",
+      "value": 38
+    },
+    "symptoms.combined.burdened.gym4.n": {
+      "kind": "count",
+      "value": 121
+    },
+    "symptoms.combined.burdened.gym4.pct": {
+      "decimals": 0,
+      "denominator": 121,
+      "kind": "percent",
+      "numerator": 38,
+      "unrounded": 31.40495867768595,
+      "value": 31
+    },
+    "symptoms.combined.burdened.gym4_d.k": {
+      "kind": "count",
+      "value": 1
+    },
+    "symptoms.combined.burdened.gym4_d.n": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.combined.burdened.gym4_d.pct": {
+      "decimals": 0,
+      "denominator": 2,
+      "kind": "percent",
+      "numerator": 1,
+      "unrounded": 50.0,
+      "value": 50
+    },
+    "symptoms.combined.burdened.gym4_m.k": {
+      "kind": "count",
+      "value": 5
+    },
+    "symptoms.combined.burdened.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "symptoms.combined.burdened.gym4_m.pct": {
+      "decimals": 0,
+      "denominator": 46,
+      "kind": "percent",
+      "numerator": 5,
+      "unrounded": 10.869565217391305,
+      "value": 11
+    },
+    "symptoms.combined.burdened.gym4_w.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "symptoms.combined.burdened.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "symptoms.combined.burdened.gym4_w.pct": {
+      "decimals": 0,
+      "denominator": 73,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 43.83561643835616,
+      "value": 44
+    },
+    "symptoms.combined.burdened.k": {
+      "kind": "count",
+      "value": 148
+    },
+    "symptoms.combined.burdened.m.k": {
+      "kind": "count",
+      "value": 33
+    },
+    "symptoms.combined.burdened.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "symptoms.combined.burdened.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 33,
+      "unrounded": 12.595419847328245,
+      "value": 13
+    },
+    "symptoms.combined.burdened.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.combined.burdened.not_diagnosed_no.k": {
+      "kind": "count",
+      "value": 87
+    },
+    "symptoms.combined.burdened.not_diagnosed_no.n": {
+      "kind": "count",
+      "value": 506
+    },
+    "symptoms.combined.burdened.not_diagnosed_no.pct": {
+      "decimals": 0,
+      "denominator": 506,
+      "kind": "percent",
+      "numerator": 87,
+      "unrounded": 17.193675889328063,
+      "value": 17
+    },
+    "symptoms.combined.burdened.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 148,
+      "unrounded": 24.666666666666668,
+      "value": 25
+    },
+    "symptoms.combined.burdened.w.k": {
+      "kind": "count",
+      "value": 113
+    },
+    "symptoms.combined.burdened.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "symptoms.combined.burdened.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 113,
+      "unrounded": 34.036144578313255,
+      "value": 34
+    },
+    "symptoms.gad7.cutoff10.anxiety_diagnosis.k": {
+      "kind": "count",
+      "value": 25
+    },
+    "symptoms.gad7.cutoff10.anxiety_diagnosis.n": {
+      "kind": "count",
+      "value": 32
+    },
+    "symptoms.gad7.cutoff10.anxiety_diagnosis.pct": {
+      "decimals": 0,
+      "denominator": 32,
+      "kind": "percent",
+      "numerator": 25,
+      "unrounded": 78.125,
+      "value": 78
+    },
+    "symptoms.gad7.cutoff10.d.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.gad7.cutoff10.d.n": {
+      "kind": "count",
+      "value": 6
+    },
+    "symptoms.gad7.cutoff10.d.pct": {
+      "decimals": 0,
+      "denominator": 6,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 33.333333333333336,
+      "value": 33
+    },
+    "symptoms.gad7.cutoff10.k": {
+      "kind": "count",
+      "value": 100
+    },
+    "symptoms.gad7.cutoff10.m.k": {
+      "kind": "count",
+      "value": 19
+    },
+    "symptoms.gad7.cutoff10.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "symptoms.gad7.cutoff10.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 7.251908396946565,
+      "value": 7
+    },
+    "symptoms.gad7.cutoff10.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.gad7.cutoff10.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 100,
+      "unrounded": 16.666666666666668,
+      "value": 17
+    },
+    "symptoms.gad7.cutoff10.w.k": {
+      "kind": "count",
+      "value": 79
+    },
+    "symptoms.gad7.cutoff10.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "symptoms.gad7.cutoff10.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 79,
+      "unrounded": 23.795180722891565,
+      "value": 24
+    },
+    "symptoms.gad7.severity.count.mild": {
+      "kind": "count",
+      "value": 132
+    },
+    "symptoms.gad7.severity.count.minimal": {
+      "kind": "count",
+      "value": 368
+    },
+    "symptoms.gad7.severity.count.moderate": {
+      "kind": "count",
+      "value": 69
+    },
+    "symptoms.gad7.severity.count.severe": {
+      "kind": "count",
+      "value": 31
+    },
+    "symptoms.gad7.severity.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.gad7.severity.pct.mild": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 132,
+      "unrounded": 22.0,
+      "value": 22
+    },
+    "symptoms.gad7.severity.pct.minimal": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 368,
+      "unrounded": 61.333333333333336,
+      "value": 61
+    },
+    "symptoms.gad7.severity.pct.moderate": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 69,
+      "unrounded": 11.5,
+      "value": 12
+    },
+    "symptoms.gad7.severity.pct.severe": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 5.166666666666667,
+      "value": 5
+    },
+    "symptoms.groups.burdened_diagnosed.k": {
+      "kind": "count",
+      "value": 57
+    },
+    "symptoms.groups.burdened_diagnosed.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.groups.burdened_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 57,
+      "unrounded": 9.5,
+      "value": 10
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_m.k": {
+      "kind": "count",
+      "value": 3
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_m.n": {
+      "kind": "count",
+      "value": 79
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_m.pct": {
+      "decimals": 0,
+      "denominator": 79,
+      "kind": "percent",
+      "numerator": 3,
+      "unrounded": 3.7974683544303796,
+      "value": 4
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_w.k": {
+      "kind": "count",
+      "value": 20
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_w.n": {
+      "kind": "count",
+      "value": 86
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym1_w.pct": {
+      "decimals": 0,
+      "denominator": 86,
+      "kind": "percent",
+      "numerator": 20,
+      "unrounded": 23.25581395348837,
+      "value": 23
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_m.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_m.n": {
+      "kind": "count",
+      "value": 59
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_m.pct": {
+      "decimals": 0,
+      "denominator": 59,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 3.389830508474576,
+      "value": 3
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_w.k": {
+      "kind": "count",
+      "value": 19
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_w.n": {
+      "kind": "count",
+      "value": 97
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym2_w.pct": {
+      "decimals": 0,
+      "denominator": 97,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 19.587628865979383,
+      "value": 20
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_m.k": {
+      "kind": "count",
+      "value": 13
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_m.n": {
+      "kind": "count",
+      "value": 78
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_m.pct": {
+      "decimals": 0,
+      "denominator": 78,
+      "kind": "percent",
+      "numerator": 13,
+      "unrounded": 16.666666666666668,
+      "value": 17
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_w.k": {
+      "kind": "count",
+      "value": 15
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_w.n": {
+      "kind": "count",
+      "value": 76
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym3_w.pct": {
+      "decimals": 0,
+      "denominator": 76,
+      "kind": "percent",
+      "numerator": 15,
+      "unrounded": 19.736842105263158,
+      "value": 20
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_m.k": {
+      "kind": "count",
+      "value": 3
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_m.n": {
+      "kind": "count",
+      "value": 46
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_m.pct": {
+      "decimals": 0,
+      "denominator": 46,
+      "kind": "percent",
+      "numerator": 3,
+      "unrounded": 6.521739130434782,
+      "value": 7
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_w.k": {
+      "kind": "count",
+      "value": 16
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_w.n": {
+      "kind": "count",
+      "value": 73
+    },
+    "symptoms.groups.burdened_not_diagnosed.gym4_w.pct": {
+      "decimals": 0,
+      "denominator": 73,
+      "kind": "percent",
+      "numerator": 16,
+      "unrounded": 21.91780821917808,
+      "value": 22
+    },
+    "symptoms.groups.burdened_not_diagnosed.k": {
+      "kind": "count",
+      "value": 91
+    },
+    "symptoms.groups.burdened_not_diagnosed.m.k": {
+      "kind": "count",
+      "value": 21
+    },
+    "symptoms.groups.burdened_not_diagnosed.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "symptoms.groups.burdened_not_diagnosed.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 21,
+      "unrounded": 8.01526717557252,
+      "value": 8
+    },
+    "symptoms.groups.burdened_not_diagnosed.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.groups.burdened_not_diagnosed.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 91,
+      "unrounded": 15.166666666666666,
+      "value": 15
+    },
+    "symptoms.groups.burdened_not_diagnosed.w.k": {
+      "kind": "count",
+      "value": 70
+    },
+    "symptoms.groups.burdened_not_diagnosed.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "symptoms.groups.burdened_not_diagnosed.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 70,
+      "unrounded": 21.08433734939759,
+      "value": 21
+    },
+    "symptoms.impairment.cutoff2.burdened.k": {
+      "kind": "count",
+      "value": 53
+    },
+    "symptoms.impairment.cutoff2.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "symptoms.impairment.cutoff2.burdened.pct": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 53,
+      "unrounded": 35.810810810810814,
+      "value": 36
+    },
+    "symptoms.impairment.cutoff2.k": {
+      "kind": "count",
+      "value": 78
+    },
+    "symptoms.impairment.cutoff2.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.impairment.cutoff2.nonburdened.k": {
+      "kind": "count",
+      "value": 25
+    },
+    "symptoms.impairment.cutoff2.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "symptoms.impairment.cutoff2.nonburdened.pct": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 25,
+      "unrounded": 5.530973451327434,
+      "value": 6
+    },
+    "symptoms.impairment.cutoff2.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 78,
+      "unrounded": 13.0,
+      "value": 13
+    },
+    "symptoms.impairment.distribution.burdened.count.0": {
+      "kind": "count",
+      "value": 40
+    },
+    "symptoms.impairment.distribution.burdened.count.1": {
+      "kind": "count",
+      "value": 55
+    },
+    "symptoms.impairment.distribution.burdened.count.2": {
+      "kind": "count",
+      "value": 31
+    },
+    "symptoms.impairment.distribution.burdened.count.3": {
+      "kind": "count",
+      "value": 22
+    },
+    "symptoms.impairment.distribution.burdened.n": {
+      "kind": "count",
+      "value": 148
+    },
+    "symptoms.impairment.distribution.burdened.pct.0": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 40,
+      "unrounded": 27.027027027027028,
+      "value": 27
+    },
+    "symptoms.impairment.distribution.burdened.pct.1": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 55,
+      "unrounded": 37.16216216216216,
+      "value": 37
+    },
+    "symptoms.impairment.distribution.burdened.pct.2": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 20.945945945945947,
+      "value": 21
+    },
+    "symptoms.impairment.distribution.burdened.pct.3": {
+      "decimals": 0,
+      "denominator": 148,
+      "kind": "percent",
+      "numerator": 22,
+      "unrounded": 14.864864864864865,
+      "value": 15
+    },
+    "symptoms.impairment.distribution.count.0": {
+      "kind": "count",
+      "value": 360
+    },
+    "symptoms.impairment.distribution.count.1": {
+      "kind": "count",
+      "value": 162
+    },
+    "symptoms.impairment.distribution.count.2": {
+      "kind": "count",
+      "value": 50
+    },
+    "symptoms.impairment.distribution.count.3": {
+      "kind": "count",
+      "value": 28
+    },
+    "symptoms.impairment.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.impairment.distribution.nonburdened.count.0": {
+      "kind": "count",
+      "value": 320
+    },
+    "symptoms.impairment.distribution.nonburdened.count.1": {
+      "kind": "count",
+      "value": 107
+    },
+    "symptoms.impairment.distribution.nonburdened.count.2": {
+      "kind": "count",
+      "value": 19
+    },
+    "symptoms.impairment.distribution.nonburdened.count.3": {
+      "kind": "count",
+      "value": 6
+    },
+    "symptoms.impairment.distribution.nonburdened.n": {
+      "kind": "count",
+      "value": 452
+    },
+    "symptoms.impairment.distribution.nonburdened.pct.0": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 320,
+      "unrounded": 70.79646017699115,
+      "value": 71
+    },
+    "symptoms.impairment.distribution.nonburdened.pct.1": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 107,
+      "unrounded": 23.672566371681416,
+      "value": 24
+    },
+    "symptoms.impairment.distribution.nonburdened.pct.2": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 4.20353982300885,
+      "value": 4
+    },
+    "symptoms.impairment.distribution.nonburdened.pct.3": {
+      "decimals": 0,
+      "denominator": 452,
+      "kind": "percent",
+      "numerator": 6,
+      "unrounded": 1.3274336283185841,
+      "value": 1
+    },
+    "symptoms.impairment.distribution.pct.0": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 360,
+      "unrounded": 60.0,
+      "value": 60
+    },
+    "symptoms.impairment.distribution.pct.1": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 162,
+      "unrounded": 27.0,
+      "value": 27
+    },
+    "symptoms.impairment.distribution.pct.2": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 50,
+      "unrounded": 8.333333333333334,
+      "value": 8
+    },
+    "symptoms.impairment.distribution.pct.3": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 28,
+      "unrounded": 4.666666666666667,
+      "value": 5
+    },
+    "symptoms.phq9.cutoff10.d.k": {
+      "kind": "count",
+      "value": 2
+    },
+    "symptoms.phq9.cutoff10.d.n": {
+      "kind": "count",
+      "value": 6
+    },
+    "symptoms.phq9.cutoff10.d.pct": {
+      "decimals": 0,
+      "denominator": 6,
+      "kind": "percent",
+      "numerator": 2,
+      "unrounded": 33.333333333333336,
+      "value": 33
+    },
+    "symptoms.phq9.cutoff10.depression_diagnosis.k": {
+      "kind": "count",
+      "value": 31
+    },
+    "symptoms.phq9.cutoff10.depression_diagnosis.n": {
+      "kind": "count",
+      "value": 45
+    },
+    "symptoms.phq9.cutoff10.depression_diagnosis.pct": {
+      "decimals": 0,
+      "denominator": 45,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 68.88888888888889,
+      "value": 69
+    },
+    "symptoms.phq9.cutoff10.k": {
+      "kind": "count",
+      "value": 113
+    },
+    "symptoms.phq9.cutoff10.m.k": {
+      "kind": "count",
+      "value": 25
+    },
+    "symptoms.phq9.cutoff10.m.n": {
+      "kind": "count",
+      "value": 262
+    },
+    "symptoms.phq9.cutoff10.m.pct": {
+      "decimals": 0,
+      "denominator": 262,
+      "kind": "percent",
+      "numerator": 25,
+      "unrounded": 9.541984732824428,
+      "value": 10
+    },
+    "symptoms.phq9.cutoff10.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.phq9.cutoff10.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 113,
+      "unrounded": 18.833333333333332,
+      "value": 19
+    },
+    "symptoms.phq9.cutoff10.w.k": {
+      "kind": "count",
+      "value": 86
+    },
+    "symptoms.phq9.cutoff10.w.n": {
+      "kind": "count",
+      "value": 332
+    },
+    "symptoms.phq9.cutoff10.w.pct": {
+      "decimals": 0,
+      "denominator": 332,
+      "kind": "percent",
+      "numerator": 86,
+      "unrounded": 25.903614457831324,
+      "value": 26
+    },
+    "symptoms.phq9.severity.count.mild": {
+      "kind": "count",
+      "value": 147
+    },
+    "symptoms.phq9.severity.count.minimal": {
+      "kind": "count",
+      "value": 340
+    },
+    "symptoms.phq9.severity.count.moderate": {
+      "kind": "count",
+      "value": 63
+    },
+    "symptoms.phq9.severity.count.moderately_severe": {
+      "kind": "count",
+      "value": 31
+    },
+    "symptoms.phq9.severity.count.severe": {
+      "kind": "count",
+      "value": 19
+    },
+    "symptoms.phq9.severity.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.phq9.severity.pct.mild": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 147,
+      "unrounded": 24.5,
+      "value": 25
+    },
+    "symptoms.phq9.severity.pct.minimal": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 340,
+      "unrounded": 56.666666666666664,
+      "value": 57
+    },
+    "symptoms.phq9.severity.pct.moderate": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 63,
+      "unrounded": 10.5,
+      "value": 11
+    },
+    "symptoms.phq9.severity.pct.moderately_severe": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 31,
+      "unrounded": 5.166666666666667,
+      "value": 5
+    },
+    "symptoms.phq9.severity.pct.severe": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 19,
+      "unrounded": 3.1666666666666665,
+      "value": 3
+    },
+    "symptoms.phq9_item9.cutoff1.k": {
+      "kind": "count",
+      "value": 102
+    },
+    "symptoms.phq9_item9.cutoff1.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.phq9_item9.cutoff1.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 102,
+      "unrounded": 17.0,
+      "value": 17
+    },
+    "symptoms.phq9_item9.cutoff2.k": {
+      "kind": "count",
+      "value": 32
+    },
+    "symptoms.phq9_item9.cutoff2.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.phq9_item9.cutoff2.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 32,
+      "unrounded": 5.333333333333333,
+      "value": 5
+    },
+    "symptoms.phq9_item9.distribution.count.0": {
+      "kind": "count",
+      "value": 498
+    },
+    "symptoms.phq9_item9.distribution.count.1": {
+      "kind": "count",
+      "value": 70
+    },
+    "symptoms.phq9_item9.distribution.count.2": {
+      "kind": "count",
+      "value": 20
+    },
+    "symptoms.phq9_item9.distribution.count.3": {
+      "kind": "count",
+      "value": 12
+    },
+    "symptoms.phq9_item9.distribution.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "symptoms.phq9_item9.distribution.pct.0": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 498,
+      "unrounded": 83.0,
+      "value": 83
+    },
+    "symptoms.phq9_item9.distribution.pct.1": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 70,
+      "unrounded": 11.666666666666666,
+      "value": 12
+    },
+    "symptoms.phq9_item9.distribution.pct.2": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 20,
+      "unrounded": 3.3333333333333335,
+      "value": 3
+    },
+    "symptoms.phq9_item9.distribution.pct.3": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 12,
+      "unrounded": 2.0,
+      "value": 2
+    },
+    "wishes.suggestion.reported.k": {
+      "kind": "count",
+      "value": 174
+    },
+    "wishes.suggestion.reported.n": {
+      "kind": "count",
+      "value": 600
+    },
+    "wishes.suggestion.reported.pct": {
+      "decimals": 0,
+      "denominator": 600,
+      "kind": "percent",
+      "numerator": 174,
+      "unrounded": 29.0,
+      "value": 29
+    }
+  }
+}
