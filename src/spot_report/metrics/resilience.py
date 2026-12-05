@@ -34,6 +34,17 @@ Metric ids (a stored contract)
     The same among the burdened respondents.
 ``resilience.res.total.nonburdened``
     The same among the non-burdened respondents (definition above).
+``resilience.res.total.<sub>``
+    The same for the crosstab set of ADR 0005 appendix A.1 / A.2 (architecture section
+    6.2.1): gender (``w m d``), level (``gym1`` ...) and level x gender (``gym1_w``
+    ...), the suffixes taken from the spec in spec order.
+
+Membership and the counting of ``n`` / ``n_missing`` come from
+:mod:`spot_report.metrics.subgroups`. A respondent whose gender or level is empty
+belongs to no population defined by that column and is not counted as missing; inside
+a population, a respondent without a sum is ``n_missing`` (in 2026.2 the English
+version, where ``RES`` is not asked, D12). All ids exist for every spec, since ``RES``,
+``DQSEX`` and ``DQSTUFE`` are in 2026.1 as well.
 
 Nothing is suppressed here.
 """
@@ -43,8 +54,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from spot_report.features import RES_SCALE
+from spot_report.metrics import subgroups
 from spot_report.metrics.registry import MetricDefinition
-from spot_report.metrics.types import Metric, MetricSet, Summary
+from spot_report.metrics.types import Metric, MetricSet
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -70,16 +82,32 @@ TOTAL_ID = f"{DOMAIN}.res.total"
 
 def total_id(subgroup: str | None = None) -> str:
     """Metric id of the sum summary, optionally for a subgroup."""
-    return TOTAL_ID if subgroup is None else f"{TOTAL_ID}.{subgroup}"
+    return TOTAL_ID if subgroup is None else subgroups.subgroup_id(TOTAL_ID, subgroup)
+
+
+def _suffixes(spec: QuestionnaireSpec) -> tuple[str, ...]:
+    """The subgroup suffixes of the sum: burden groups, then the crosstab set."""
+    return (
+        BURDENED_SUBGROUP,
+        NONBURDENED_SUBGROUP,
+        *subgroups.crosstab_suffixes(spec),
+    )
 
 
 def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
     """The metric definitions of this domain for ``spec``."""
     columns = spec.scale(RES_SCALE).columns
     return (
+        MetricDefinition(TOTAL_ID, "summary", DOMAIN, columns, SINCE),
         *(
-            MetricDefinition(total_id(subgroup), "summary", DOMAIN, columns, SINCE)
-            for subgroup in (None, BURDENED_SUBGROUP, NONBURDENED_SUBGROUP)
+            MetricDefinition(
+                total_id(suffix),
+                "summary",
+                DOMAIN,
+                (*columns, *subgroups.subgroup_items(spec, suffix)),
+                SINCE,
+            )
+            for suffix in _suffixes(spec)
         ),
     )
 
@@ -91,18 +119,8 @@ def compute(
 ) -> MetricSet:
     """The resilience metrics of one wave; see the module docstring for the ids."""
     sums = features["res_sum"]
-    burdened = features["burdened"].fillna(False).astype(bool)
-    nonburdened = (~features["burdened"]).fillna(False).astype(bool)
-
-    metrics: dict[str, Metric] = {
-        total_id(): _summary(sums),
-        total_id(BURDENED_SUBGROUP): _summary(sums[burdened]),
-        total_id(NONBURDENED_SUBGROUP): _summary(sums[nonburdened]),
-    }
+    metrics: dict[str, Metric] = {TOTAL_ID: subgroups.summary(sums)}
+    for suffix in _suffixes(spec):
+        population = subgroups.membership(responses, features, spec, suffix)
+        metrics[total_id(suffix)] = subgroups.summary(sums, population)
     return MetricSet(metrics)
-
-
-def _summary(sums: pd.Series) -> Summary:
-    """Summary of the computed sums; the ones that could not be computed are missing."""
-    computed = sums.notna()
-    return Summary.from_values(sums[computed], n_missing=int((~computed).sum()))
