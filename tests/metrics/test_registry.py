@@ -99,6 +99,26 @@ def test_definition_rejects_bad_items_and_since(overrides: dict[str, Any]) -> No
         _definition(**overrides)
 
 
+def test_comparable_since_defaults_to_since() -> None:
+    definition = _definition()
+    assert definition.comparable_since is None
+    assert definition.comparable_from == "2026.1"
+
+
+def test_comparable_since_is_recorded() -> None:
+    definition = _definition(comparable_since="2026.2")
+    assert definition.since == "2026.1"
+    assert definition.comparable_since == "2026.2"
+    assert definition.comparable_from == "2026.2"
+    assert definition != _definition()
+
+
+@pytest.mark.parametrize("bad", ["", "20 26", 2026, ".2026"])
+def test_definition_rejects_bad_comparable_since(bad: object) -> None:
+    with pytest.raises(RegistryError, match="comparable_since"):
+        _definition(comparable_since=bad)
+
+
 def test_definition_without_items_is_allowed() -> None:
     assert _definition(items=()).items == ()
 

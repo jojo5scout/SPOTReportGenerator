@@ -235,6 +235,56 @@ For local development, `spot-report build` also accepts a single responses file 
 `--school`, `--wave`, `--fieldwork-end` and `--questionnaire-version` options instead of
 a bundle.
 
+### Questionnaire spec
+
+Reading, validation, features and metrics take every column and answer code from the
+questionnaire spec of the bundle's `questionnaire_version`: one YAML file per version in
+`questionnaire/specs/` (`2026.1.yaml`, `2026.2.yaml`), loaded and checked by
+`questionnaire/spec.py` (`load_spec`; unknown keys, codes or columns are a `SpecError`).
+A spec holds codes and scoring rules only, never item texts or labels (those are in the
+content pack, section 8), and it does not model display conditions (D12). Top-level
+keys:
+
+| Key | Meaning |
+|---|---|
+| `version` | the questionnaire version, equal to the file name (e.g. `"2026.2"`) |
+| `response_id` | the metadata column that identifies a response (`id`) |
+| `metadata` | LimeSurvey system columns that must be present; never analysed, except the language column |
+| `optional_metadata` | metadata columns that may be absent from a file (2026.2: `startdate`, `datestamp`, present in real exports, absent from the synthetic data); never analysed, like all metadata |
+| `language` | the one analysed metadata column: `{column: startlanguage, codes: [de, en]}`; validation checks its codes (ADR 0005 §3.6) |
+| `single_choice` | per column: `codes` (allowed answer codes), optional `required`, `yes_code`, `no_answer_code`, `groups` |
+| `numeric` | per column: inclusive integer `min` and `max`, optional `required` |
+| `multi_select` | per question: `selected` (the code of a ticked option), `options`, optional `optional_options`, `none_option`, `groups`; one column `<question>[<option>]` per option |
+| `free_text` | list of `code`, optional `group` (the multi-select question whose "other" text it is) and `required`; the text is never read (D14) |
+| `scales` | per scale: `scoring` (`sum` or `items`), `range` `[min, max]` of every answer, `columns`, optional `subscales`, `reverse`, `item_offset` |
+
+Keys with scoring meaning:
+
+- `yes_code` marks a yes/no question and names its yes code. The question has exactly
+  two codes, or three when `no_answer_code` names the "prefer not to answer" code
+  (2026.2: `DIAGQ0` `NOANS`, `HELPNEED` `HNOAN`); the remaining code means no. Features
+  and subgroups read yes, no and no-answer from these keys (`no_code`, `no_answer_code`
+  accessors).
+- `none_option` names the multi-select option that means "none of the others" (`NIEM`,
+  `NOT` in 2026.1, `NOTRN` in 2026.2); it overrides the other options where a metric
+  says so.
+- `groups` names sets of codes: answer codes of a single-choice question (2026.2:
+  `FEHLTAGQ1` `6plus`) or option codes of a multi-select question, where `other` stands
+  for its free-text "other" column (2026.2: `HELPALL` `private`, `school`,
+  `professional`, `other`, `nobody`). Group names are lowercase id segments; their
+  labels are in the content pack.
+- `reverse` lists scale items scored `min + max - answer` (STIG items 1 and 3 in both
+  specs).
+- `item_offset` (an integer, default 0) is added to every scored item of the scale,
+  after reversal: SBI in spec 2026.1 has `item_offset: 1`, so that its answers 0-5 are
+  scored 1-6 like the answers of 2026.2 (ADR 0005 §3.8). Scale item scores come only
+  from `features.scored_items` (section 6.5), so no metric applies `reverse` or
+  `item_offset` itself.
+
+A column is required unless it is listed under `optional_metadata` or
+`optional_options` or has `required: false`; validation reports missing required
+columns only (`missing_column`).
+
 ### Archive
 
 Every bundle that is processed successfully is copied to an archive directory outside
@@ -330,7 +380,7 @@ SPOTReportGenerator/
 │   │   ├── spec.py                 # typed access to a questionnaire version
 │   │   └── specs/
 │   │       ├── 2026.1.yaml         # codes and scoring rules only, no item texts
-│   │       └── 2026.2.yaml         # planned (R54)
+│   │       └── 2026.2.yaml
 │   ├── quality/                    # planned (section 4.1)
 │   ├── features.py                 # per-person derived variables
 │   ├── metrics/
@@ -339,10 +389,10 @@ SPOTReportGenerator/
 │   │   ├── domains.py              # DOMAINS tuple, default_registry(spec)
 │   │   ├── compute.py              # compute_metrics(): all domains, merged
 │   │   ├── stats.py                # small pure helpers, e.g. box plot whiskers
-│   │   ├── subgroups.py            # standard subgroup suffixes (planned, R57)
+│   │   ├── subgroups.py            # subgroup suffixes: membership, n / n_missing
 │   │   └── <domain>.py             # demography, diagnoses, absences, symptoms,
 │   │                               # association, stigma, burnout, resilience,
-│   │                               # help and wishes (planned, R57)
+│   │                               # help, wishes (the last two empty until R61, R68)
 │   ├── store/
 │   │   ├── schema.sql              # package data, run on a new database
 │   │   ├── snapshot.py             # Snapshot: MetricSet + wave metadata
@@ -486,15 +536,18 @@ questionnaire items it depends on, and since which questionnaire version it exis
 `[a-z0-9_]`, none empty. Anything else raises `MetricIdError`. It is used by `MetricSet`
 and by the registry.
 
-The registry is built from `MetricDefinition(id, kind, domain, items, since)` tuples
-that each domain module exposes (there is no mutable module-level registry). It rejects
+The registry is built from `MetricDefinition(id, kind, domain, items, since,
+comparable_since=None)` tuples that each domain module exposes (there is no mutable module-level registry). It rejects
 duplicate ids and a `domain` that differs from the first id segment, and
 `MetricRegistry.check(metric_set)` verifies that every id is registered with the
 registered kind. `METRICS_VERSION` (an integer in `metrics/registry.py`, stored per
 wave) is bumped when numbers under an existing id become incomparable with earlier
-snapshots. Planned (R57, ADR 0005 §3.8): `MetricDefinition` also records
-`comparable_since`, the first questionnaire version whose numbers are comparable under
-the id, for ids whose questions changed meaning between versions.
+snapshots. `comparable_since` (ADR 0005 §3.8, Q8) is the first questionnaire version
+whose numbers are comparable under the id, set for ids whose questions changed meaning
+between versions (the absence ids get `2026.2`, roadmap R64); the default `None` means
+"the same as `since`", and `MetricDefinition.comparable_from` returns the effective
+version. It is validated like `since`; versions are not ordered by the registry. The
+comparison engine reads it (R46).
 
 ### 6.2.1 Domain modules
 
@@ -538,7 +591,9 @@ pupil who chooses it must type a text, so a filled `[other]` column counts as th
 option `other`, after the spec's options, in the per-option metrics, the number of help
 sources, the help combinations and `treatment_any`; "nobody" overrides it like any
 other help source. Only whether the column is filled is used, never the text (D14 as
-amended in ADR 0004); no other free-text column is read.
+amended in ADR 0004); no other free-text column is read. The `DIAGQ2` ids
+(`diagnoses.help*`) exist only for a spec with `DIAGQ2` (2026.1); for 2026.2 they are
+neither registered nor computed, until R81 deletes them.
 
 Absences (`absences.*`) applies D12 to a question and its follow-up: `FEHLTAGQ0` (yes
 code from the spec) gives one `Proportion` of the respondents who answered it, and
@@ -600,13 +655,16 @@ cut-off and the other missing as non-burdened; with complete symptom data both
 definitions agree. The reference value and the lines of the previous histogram are
 presentation.
 
-#### Report v3 additions (planned, roadmap R57–R68)
+#### Report v3 additions (roadmap R57–R68)
 
 Report v3 (ADR 0005) needs many more subgroups, a help-seeking domain and the wishes
 question. This subsection is the plan for questionnaire 2026.2; appendix A.1 of ADR 0005
 lists every id. Where it differs from the paragraphs above, it describes the state after
 stage 2 of M4/M5. Only metrics that the template, its figures or its appendix use exist:
-a subgroup is computed only where the report shows it (ADR 0005 §3.15).
+a subgroup is computed only where the report shows it (ADR 0005 §3.15). Implemented so
+far (R57): the subgroup suffixes and population helpers below, the domain modules
+`metrics/help.py` and `metrics/wishes.py` (listed in `DOMAINS`, still without metrics)
+and `comparable_since` (section 6.2); the metrics themselves are planned (R59–R68).
 
 **Subgroup suffixes.** A fourth id segment names the population. `metrics/subgroups.py`
 defines each suffix once (mask, and who counts as missing) and all domains use it:
@@ -615,21 +673,51 @@ defines each suffix once (mask, and who counts as missing) and all domains use i
 |---|---|
 | `.w`, `.m`, `.d` | `DQSEX` code of the spec in lowercase |
 | `.gym1` … `.gym4` | `DQSTUFE` code in lowercase |
-| `.gym1_w` … `.gym4_d` | level × gender |
+| `.gym1_w` … `.gym4_d` | level × gender (`<level>_<gender>`) |
 | `.burdened`, `.nonburdened` | `burdened` is `True` / `False` |
 | `.diagnosed` | `DIAGQ0` is the yes code |
 | `.not_diagnosed_no` | `DIAGQ0` is the "no" code (not "prefer not to answer") |
 | `.burdened_diagnosed`, `.burdened_not_diagnosed` | feature `burden_group`; "not diagnosed" includes "prefer not to answer" (ADR 0005 §2.2) |
 | `.seekers`, `.seekers_burdened`, `.seekers_nonburdened`, `.seekers_diagnosed` | `HELPNEED` is the yes code, alone or within the burden or diagnosis group (help domain) |
 | `.all`, `.burdened_all`, `.burdened_diagnosed_all`, `.burdened_not_diagnosed_all` | the whole population or group, for help sources whose share is taken of everyone (help domain) |
-| `.depression_diagnosis`, `.anxiety_diagnosis` | the `DIAGQ1` option ticked (existing) |
+| `.depression_diagnosis`, `.anxiety_diagnosis` | the `DIAGQ1` option ticked; `DIAGQ0` not consulted (existing) |
 
 Ids keep three or four segments: a whole-group denominator is the suffix `<group>_all`,
-never a fifth segment (ADR 0005 §3.5).
+never a fifth segment (ADR 0005 §3.5). The `_all` suffixes have the membership of their
+group; they differ only in what the help domain counts in them.
+
+The module is pure (no I/O, no state) and its API is the contract for the domain
+modules:
+
+- `membership(responses, features, spec, suffix)` returns a nullable boolean Series:
+  `True` member, `False` not a member, `NA` undeterminable. Combined suffixes use
+  Kleene logic (a respondent in `Gym2` with an empty `DQSEX` is not in `gym1_w`, and
+  undeterminable for `gym2_w`). `members(...)` is the plain `bool` mask.
+- Suffixes are derived from the spec: gender and level codes in spec order, lowercase;
+  yes, no and no-answer codes from `yes_code` and `no_answer_code`; the two `DIAGQ1`
+  options that mean depression and anxiety are constants of the module (the spec does
+  not say which option is which diagnosis). A suffix whose question is missing from the
+  spec is not offered (2026.1 has no `HELPNEED`, so no `seekers…`); asking for it
+  raises `UnknownSubgroupError`.
+- Listing: `available_suffixes(spec)` (canonical order of the table above),
+  `is_available`, and named sets `gender_suffixes`, `level_suffixes`,
+  `level_gender_suffixes`, `crosstab_suffixes` (the crosstab set of ADR 0005 appendix A:
+  gender, level, level × gender; the first, second and fourth accept a subset of
+  the gender codes, e.g. without the "diverse" code), `burden_suffixes`,
+  `diagnosis_suffixes`, `burden_group_suffixes`, `seeker_suffixes`,
+  `whole_group_suffixes`, `diagnosis_option_suffixes`.
+- `subgroup_items(spec, suffix)` gives the spec columns membership depends on (for the
+  registry's `items`), `subgroup_id(base, suffix)` the validated id.
+- Counting: `counts(population, answered)` returns `n` (members who answered) and
+  `n_missing` (members who did not); `answered_members` the mask of the members in `n`;
+  `proportion(flags, population)`, `summary(values, population)` and
+  `distribution(values, categories, population)` build the metric from a per-respondent
+  value whose `NA` means "not answered" (`population=None` is everyone).
 
 **Populations.** Respondents outside a subgroup are not part of it and not counted as
-missing; respondents whose membership cannot be determined (empty `DQSEX`, `DQSTUFE` or
-`DIAGQ0`, `burdened` `NA`) are not part of any subgroup defined by it; inside a subgroup,
+missing; respondents whose membership cannot be determined (empty `DQSEX`, `DQSTUFE`,
+`DIAGQ0` or `HELPNEED`, `burdened` or `burden_group` `NA`) are not part of any subgroup
+defined by it and are not counted as missing either; inside a subgroup,
 an empty answer to the measured question is `n_missing` (D12). Multi-select options
 count as not selected when empty, so shares of everyone in a group need no exception.
 Definitions of the new group metrics (ADR 0005, Q11):

@@ -41,7 +41,10 @@ In the ids ``<option>`` is the option code of the spec in lowercase, followed by
 ``other`` (for 2026.1: ``DIAGQ1`` ``depr angs esst adhs ptbs bipo psyc bord other``,
 ``DIAGQ2`` ``niem haus kind schu psyo psya selb bera klin other``, ``DIAGQ3`` ``not medi
 ther stat other``). Options that are optional in the spec and absent from the
-responses count as not selected, so the ids do not depend on the file.
+responses count as not selected, so the ids do not depend on the file. The help ids
+(``diagnoses.help.*``, ``help_usage``, ``help_patterns``) exist only for a spec with
+``DIAGQ2``; spec 2026.2 has none, so they are neither registered nor computed for it
+(roadmap R81 deletes them, ADR 0005 §3.15).
 
 ``diagnoses.diagnosis.reported``
     ``Proportion``: respondents who reported a diagnosis of those who answered.
@@ -125,6 +128,18 @@ def choices(spec: QuestionnaireSpec, group: str) -> tuple[Question, ...]:
     return (*spec.multi_select_options(group), *(() if other is None else (other,)))
 
 
+def _help_choices(spec: QuestionnaireSpec) -> tuple[Question, ...]:
+    """The choices of ``DIAGQ2``, or none for a spec without it (2026.2).
+
+    ``DIAGQ2`` was removed with questionnaire 2026.2 (help sources come from
+    ``HELPALL``), so its ids are registered and computed only for specs that have it.
+    Roadmap R81 deletes these ids altogether (ADR 0005 §3.15).
+    """
+    if HELP_GROUP not in spec.multi_select_groups:
+        return ()
+    return choices(spec, HELP_GROUP)
+
+
 def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
     """The metric definitions of this domain for the options of ``spec``."""
 
@@ -134,9 +149,21 @@ def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
         )
 
     types = choices(spec, TYPE_GROUP)
-    help_sources = choices(spec, HELP_GROUP)
+    help_sources = _help_choices(spec)
     treatments = choices(spec, TREATMENT_GROUP)
     help_items = tuple(q.code for q in help_sources)
+    help_definitions = (
+        (
+            *(
+                definition(help_id(option_name(HELP_GROUP, q)), "proportion", q.code)
+                for q in help_sources
+            ),
+            definition(USAGE_ID, "distribution", *help_items),
+            definition(PATTERNS_ID, "pattern_counts", *help_items),
+        )
+        if help_sources
+        else ()
+    )
     return (
         MetricDefinition(
             REPORTED_ID, "proportion", DOMAIN, (DIAGNOSIS_QUESTION,), SINCE
@@ -145,12 +172,7 @@ def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
             definition(type_id(option_name(TYPE_GROUP, q)), "proportion", q.code)
             for q in types
         ),
-        *(
-            definition(help_id(option_name(HELP_GROUP, q)), "proportion", q.code)
-            for q in help_sources
-        ),
-        definition(USAGE_ID, "distribution", *help_items),
-        definition(PATTERNS_ID, "pattern_counts", *help_items),
+        *help_definitions,
         *(
             definition(
                 treatment_id(option_name(TREATMENT_GROUP, q)), "proportion", q.code
@@ -182,18 +204,23 @@ def compute(
         )
 
     # Everything below is about the diagnosed respondents only.
-    help_sources = choices(spec, HELP_GROUP)
-    for question in help_sources:
-        metrics[help_id(option_name(HELP_GROUP, question))] = _among_diagnosed(
-            _ticked(responses, question), diagnosed, left_out
-        )
+    help_sources = _help_choices(spec)
+    if help_sources:
+        for question in help_sources:
+            metrics[help_id(option_name(HELP_GROUP, question))] = _among_diagnosed(
+                _ticked(responses, question), diagnosed, left_out
+            )
 
-    effective = _effective_help(responses, help_sources, diagnosed)
-    usage = effective.sum(axis=1).map(lambda k: USAGE_CATEGORIES[min(k, _USAGE_TOP)])
-    metrics[USAGE_ID] = Distribution.from_values(
-        usage, USAGE_CATEGORIES, n_missing=left_out
-    )
-    metrics[PATTERNS_ID] = PatternCounts.from_selections(effective, n_missing=left_out)
+        effective = _effective_help(responses, help_sources, diagnosed)
+        usage = effective.sum(axis=1).map(
+            lambda k: USAGE_CATEGORIES[min(k, _USAGE_TOP)]
+        )
+        metrics[USAGE_ID] = Distribution.from_values(
+            usage, USAGE_CATEGORIES, n_missing=left_out
+        )
+        metrics[PATTERNS_ID] = PatternCounts.from_selections(
+            effective, n_missing=left_out
+        )
 
     for question in choices(spec, TREATMENT_GROUP):
         metrics[treatment_id(option_name(TREATMENT_GROUP, question))] = (
