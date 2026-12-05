@@ -149,3 +149,257 @@ deviations:
     new: 40.53875
     task: R56
     reason: 'SBI answers are scored 1-6 through the spec item offset of 1, so the means rise by 4, 5 and 9 while the SDs stay equal (ADR 0005 §3.8, Q7).'
+
+  # R65: STIG items 1 and 3 are reverse-scored (ADR 0005 §2.5, Q6); means, medians and quartiles mirror the legacy values.
+  - dataset: synthetic_300
+    key: stigma.all.stats.mean.Q1
+    legacy: 3.8
+    new: 7.2
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q1.q1
+    legacy: 2.0
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q1.q3
+    legacy: 5.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q1.q1
+    legacy: 2.0
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q1.q3
+    legacy: 5.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.stats.mean.Q3
+    legacy: 2.1
+    new: 8.9
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.all.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_300
+    key: stigma.burdened.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.stats.mean.Q1
+    legacy: 3.8
+    new: 7.2
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q1.q1
+    legacy: 2.0
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q1.q3
+    legacy: 5.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q1.q1
+    legacy: 2.75
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q1.q3
+    legacy: 5.0
+    new: 8.25
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.stats.mean.Q3
+    legacy: 2.1
+    new: 8.9
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.all.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_500
+    key: stigma.burdened.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.stats.mean.Q1
+    legacy: 3.8
+    new: 7.2
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q1.q1
+    legacy: 2.0
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q1.q3
+    legacy: 5.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q1.median
+    legacy: 4.0
+    new: 7.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q1.q1
+    legacy: 2.0
+    new: 6.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q1.q3
+    legacy: 5.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.stats.mean.Q3
+    legacy: 2.1
+    new: 8.9
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the mean is 11 minus the legacy mean (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.all.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q3.median
+    legacy: 2.0
+    new: 9.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the median is the mirrored legacy median (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q3.q1
+    legacy: 1.0
+    new: 8.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  - dataset: synthetic_800
+    key: stigma.burdened.chart.box.Q3.q3
+    legacy: 3.0
+    new: 10.0
+    task: R65
+    reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
