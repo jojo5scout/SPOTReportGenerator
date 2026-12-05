@@ -799,8 +799,9 @@ section 6.3. `created_at` is not part of it.
 `features.compute_features(responses, spec)` derives one row per respondent, with the
 same index as the responses. It is a pure function (no I/O, logging, warnings or
 aggregates); column and answer codes come from the questionnaire spec, which names the
-yes code of a yes/no question (`yes_code`) and the "none of the others" option of a
-multi-select question (`none_option`). Missing is always an explicit `NA` (nullable
+yes code of a yes/no question (`yes_code`, with an optional `no_answer_code` for "prefer
+not to answer"), the "none of the others" option of a multi-select question
+(`none_option`) and the scoring of a scale (`reverse`, `item_offset`). Missing is always an explicit `NA` (nullable
 dtypes), following D12:
 
 | Column | Dtype | Meaning; `NA` when |
@@ -811,10 +812,22 @@ dtypes), following D12:
 | `burdened` | `boolean` | PHQ-9 or GAD-7 cut-off, three-valued: `True` if one cut-off is `True`, `False` only if both are `False`; `NA` otherwise |
 | `symptom_category` | ordered `category` | combined symptom load, `mildnone` < `medium` < `severe`: `severe` if PHQ-9 or GAD-7 ≥ 10 (even if the other score is missing); else, with both scores present, `medium` if one is ≥ 5 and `mildnone` if both are < 5; `NA` where `burdened` is `NA` (a missing score could be ≥ 10) |
 | `phq9_item9`, `impairment` | `Int64` | PHQ-9 item 9 and `SIPHQ`, passed through; empty |
-| `diagnosis` | `boolean` | `DIAGQ0` is the yes code; empty |
+| `burden_group` | `category` (`nonburdened`, `burdened_diagnosed`, `burdened_not_diagnosed`, in this order; not ordered) | `nonburdened` if `burdened` is `False`; `burdened_diagnosed` if `burdened` and `diagnosis` are `True`; `burdened_not_diagnosed` if `burdened` is `True` and `diagnosis` is `False` (`DIAGQ0` no or prefer not to answer, ADR 0005 §2.2); `burdened` or `diagnosis` is `NA` (so a not burdened respondent with an empty `DIAGQ0` is `NA`) |
+| `diagnosis` | `boolean` | `DIAGQ0` is the yes code (`False` for no and for prefer not to answer); empty |
+| `help_sought` | `boolean` | `HELPNEED` is the yes code (`HJA`; `False` for no and for prefer not to answer); empty, or the spec has no `HELPNEED` (2026.1: the question was not asked, so the column exists and is `NA` for everyone, which keeps the schema the same for every version) |
 | `treatment_any` | `boolean` | any `DIAGQ3` option except the none option selected, or the `DIAGQ3[other]` text filled (ADR 0004); never `NA` (empty option = not selected) |
 | `res_sum` | `Int64` | RES sum; any item empty |
-| `sbi_<subscale>_sum`, `sbi_total_sum` | `Int64` | SBI subscale sums (subscale name in lowercase) and total; any item of that (sub)scale empty |
+| `sbi_<subscale>_sum`, `sbi_total_sum` | `Int64` | SBI subscale sums (subscale name in lowercase) and total, on the scored basis (below); any item of that (sub)scale empty |
+
+Every scale sum adds the *scored* items, produced by one helper,
+`features.scored_items(df, scale, columns=None)`: the answer, or `min + max - answer`
+for an item in the scale's `reverse`, plus the scale's `item_offset`; `Int64`, an empty
+answer stays `NA`. `features.scale_sum` sums them (`NA` unless every item is present).
+Metrics that need item scores (the reversed STIG items 1 and 3, `11 - answer`; SBI item
+means) call the helper and never apply `reverse` or `item_offset` themselves. For SBI in
+spec 2026.1 (answers 0–5, `item_offset` 1) the sums are therefore on the 1–6 basis of
+2026.2: subscales plus 4 and plus 5, total plus 9 (ADR 0005 §3.8, Q7); the legacy
+parity differences of the SBI means are in `known_deviations.yaml`.
 
 The column names and severity category codes are a contract for the metric domains
 and, through `Distribution` categories, for stored snapshots. Display conditions are
