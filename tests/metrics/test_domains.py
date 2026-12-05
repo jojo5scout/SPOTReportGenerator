@@ -9,7 +9,6 @@ import pytest
 from spot_report.features import compute_features
 from spot_report.ingest import read_responses
 from spot_report.metrics import (
-    MetricSet,
     compute_metrics,
     default_registry,
     help,
@@ -42,15 +41,8 @@ def test_compute_metrics_matches_the_registry(version: str) -> None:
     assert set(metrics) == set(default_registry(spec))
 
 
-def test_help_and_wishes_are_registered_and_wishes_is_empty() -> None:
-    # help has its metrics since R61 (tests/metrics/test_help.py).
+def test_help_and_wishes_are_registered() -> None:
+    # help and wishes have their metrics since R61 and R68 (their own tests).
     assert help in DOMAINS
     assert wishes in DOMAINS
     assert len(set(DOMAINS)) == len(DOMAINS)
-    for version in available_versions():
-        spec = load_spec(version)
-        responses = read_responses(FIXTURE_DIR / FIXTURES[version], "csv", spec)
-        features = compute_features(responses, spec)
-        for module in (wishes,):
-            assert module.definitions(spec) == ()
-            assert module.compute(responses, features, spec) == MetricSet()
