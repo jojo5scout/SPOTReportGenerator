@@ -499,13 +499,3 @@ def test_duplicate_code_group_is_rejected() -> None:
     group = CodeGroup("Q", "g", ("A",))
     with pytest.raises(SpecError, match=r"Duplicate code group: Q\.g"):
         QuestionnaireSpec("t", "id", questions, (), groups=(group, group))
-
-
-def test_spec_2026_1_uses_no_extension_it_does_not_need(
-    spec: QuestionnaireSpec,
-) -> None:
-    # R53 only extends the format; the scoring of 2026.1 changes with R54.
-    assert spec.language is None
-    assert spec.groups == ()
-    assert all(not q.no_answer_code for q in spec.questions)
-    assert all(q.required for q in spec.questions if q.kind is QuestionKind.METADATA)

@@ -93,7 +93,8 @@ free_text:
 
 # Scales. `range` is the allowed integer range of every item. `scoring: sum` means the
 # score is the sum of the items (computed in R12); `scoring: items` means the items are
-# analysed one by one and there is no total.
+# analysed one by one and there is no total. An item listed in `reverse` scores
+# `min + max - answer`; `item_offset` is added to every item score (ADR 0005 §3.8).
 scales:
   PHQ9:
     scoring: sum
@@ -124,6 +125,9 @@ scales:
   SBI:
     scoring: sum
     range: [0, 5]
+    # Answers 0 to 5 are scored 1 to 6, so that every stored SBI number is on the basis
+    # of questionnaire 2026.2 (ADR 0005 §3.8, Q7).
+    item_offset: 1
     columns:
       - "SBI[SBIQ0]"
       - "SBI[SBIQ1]"
@@ -172,3 +176,7 @@ scales:
       - StigmaQ3
       - StigmaQ4
       - StigmaQ5
+    # Items 1 and 3 score 11 - answer, as in 2026.2 (same items, ADR 0005 §3.8, Q6).
+    reverse:
+      - StigmaQ1
+      - StigmaQ3

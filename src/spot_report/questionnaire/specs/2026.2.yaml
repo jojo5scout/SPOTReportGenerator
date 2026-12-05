@@ -1,0 +1,210 @@
+# Questionnaire spec, version 2026.2.
+#
+# Codes and scoring rules only: no item texts, no labels (those belong in the private
+# content pack). Display conditions are not modelled (architecture D12).
+#
+# Checked against the LimeSurvey structure of the 2026.2 survey as corrected on
+# 2026-12-05 (ADR 0005 appendix A.3).
+#
+# Notes on reading this file
+# - Answer codes are always quoted strings (an unquoted Y would become a boolean).
+# - A column is required unless it is listed as optional.
+# - Columns of the survey that are not listed here are not analysed; the reader keeps
+#   them and validation ignores them.
+
+version: "2026.2"
+
+# LimeSurvey system columns. Never analysed, except the language column below; `id`
+# identifies a response. The survey is date-stamped since 2026-12-05, so real exports
+# hold `startdate` and `datestamp`, while the synthetic data lack them: both are
+# optional. Response timestamps are never read; fieldwork dates come from the survey
+# properties (manifest, ADR 0004).
+response_id: id
+metadata:
+  - id
+  - submitdate
+  - lastpage
+  - startlanguage
+  - seed
+optional_metadata:
+  - startdate
+  - datestamp
+
+# The one analysed metadata column (ADR 0005 §3.6): the survey language of a response.
+# Validation checks its codes like single-choice codes.
+language:
+  column: startlanguage
+  codes: ["de", "en"]
+
+# Single-choice questions: the set of allowed answer codes. `yes_code` marks a yes/no
+# question and names the code that means yes; `no_answer_code` names its "prefer not
+# to answer" code, which is then the third code. `groups` name sets of codes used by
+# the metrics (scoring rules; their labels are in the content pack).
+single_choice:
+  DQSEX:
+    codes: ["M", "W", "D"]
+  DQSTUFE:
+    codes: ["Gym1", "Gym2", "Gym3", "Gym4"]
+  FEHLTAGQ0:
+    # Asks about the last 3 months (2026.1: the school year).
+    codes: ["FEJA", "FENE"]
+    yes_code: "FEJA"
+  FEHLTAGQ1:
+    # Empty when FEHLTAGQ0 is not FEJA (D12: not shown). FE01 keeps its 2026.1 code
+    # with a new meaning (ADR 0005 §3.8).
+    codes: ["FE01", "FE03", "FE06", "FE11", "FE20"]
+    groups:
+      6plus: ["FE06", "FE11", "FE20"]
+  HELPNEED:
+    codes: ["HJA", "HNEIN", "HNOAN"]
+    yes_code: "HJA"
+    no_answer_code: "HNOAN"
+  DIAGQ0:
+    # DIAGQ1 and DIAGQ3 are shown only after "Ja".
+    codes: ["Ja", "Nein", "NOANS"]
+    yes_code: "Ja"
+    no_answer_code: "NOANS"
+  ANGE1:
+    codes: ["Ja", "Nein"]
+    yes_code: "Ja"
+
+# Numeric single questions outside any scale.
+numeric:
+  DQAGE:
+    # Integer input in the survey.
+    min: 10
+    max: 25
+  SIPHQ:
+    min: 0
+    max: 3
+
+# Multi-select questions: one column `<group>[<option>]` per option. The cell holds
+# the `selected` code when the option was ticked and is empty otherwise; empty means
+# not selected, the respondent stays in the denominator (D12). `none_option` names the
+# option that means "none of the other options". In `groups`, `other` stands for the
+# free-text "other" column of the question.
+multi_select:
+  HELPALL:
+    # Shown only after HELPNEED "HJA".
+    selected: "Y"
+    options: [FAMI, FREU, HAUS, SCHU, LEHR, PSYO, PSYA, BERA, NIEM, SOZI]
+    # NIEM ("nobody", exclusive in the survey) overrides the other sources, including
+    # a filled "other" text (ADR 0004, ADR 0005 §3.7).
+    none_option: NIEM
+    groups:
+      private: [FAMI, FREU]
+      school: [SCHU, SOZI, LEHR]
+      professional: [HAUS, PSYO, PSYA, BERA]
+      other: [other]
+      nobody: [NIEM]
+  DIAGQ1:
+    selected: "Y"
+    options: [DEPR, ANGS, ESST, ADHS, PTBS, BIPO, PSYC, BORD]
+  DIAGQ3:
+    # Current treatment.
+    selected: "Y"
+    options: [NOTRN, MEDI, THER]
+    # Exclusive in the survey; every other option counts as a treatment.
+    none_option: NOTRN
+
+# Free-text columns: their content is never used (D14). `group` ties an "other" text
+# column to its multi-select question: the survey has no "other" option column, a
+# filled "other" text means "other" was chosen, so only whether it is filled is used
+# (D14 as amended in ADR 0004 and ADR 0005 §3.7). ANGE2 is never read.
+free_text:
+  - code: "HELPALL[other]"
+    group: HELPALL
+  - code: "DIAGQ1[other]"
+    group: DIAGQ1
+  - code: "DIAGQ3[other]"
+    group: DIAGQ3
+  - code: ANGE2
+
+# Scales. `range` is the allowed integer range of every answer. `scoring: sum` means
+# the score is the sum of the items; `scoring: items` means the items are analysed one
+# by one and there is no total. An item listed in `reverse` scores
+# `min + max - answer`.
+scales:
+  PHQ9:
+    scoring: sum
+    # Standard item range.
+    range: [0, 3]
+    columns:
+      - "PHQ9[PHQQ1]"
+      - "PHQ9[PHQQ2]"
+      - "PHQ9[PHQQ3]"
+      - "PHQ9[PHQQ4]"
+      - "PHQ9[PHQQ5]"
+      - "PHQ9[PHQQ6]"
+      - "PHQ9[PHQQ7]"
+      - "PHQ9[PHQQ8]"
+      - "PHQ9[PHQQ9]"
+  GAD7:
+    scoring: sum
+    # Standard item range.
+    range: [0, 3]
+    columns:
+      - "GAD7[GADQ1]"
+      - "GAD7[GADQ2]"
+      - "GAD7[GADQ3]"
+      - "GAD7[GADQ4]"
+      - "GAD7[GADQ5]"
+      - "GAD7[GADQ6]"
+      - "GAD7[GADQ7]"
+  SBI:
+    scoring: sum
+    # Answer codes 1 to 6 (2026.1: 0 to 5); subscale sums 4-24 and 5-30, total 9-54.
+    range: [1, 6]
+    columns:
+      - "SBI[SBIQ0]"
+      - "SBI[SBIQ1]"
+      - "SBI[SBIQ2]"
+      - "SBI[SBIQ3]"
+      - "SBI[SBIQ4]"
+      - "SBI[SBIQ5]"
+      - "SBI[SBIQ6]"
+      - "SBI[SBIQ7]"
+      - "SBI[SBIQ8]"
+    # Two subscales on purpose, as in the previous program: the published third
+    # subscale is merged into CYNICISM (ADR 0004). The total uses all items.
+    subscales:
+      EXHAUSTION:
+        - "SBI[SBIQ0]"
+        - "SBI[SBIQ3]"
+        - "SBI[SBIQ6]"
+        - "SBI[SBIQ8]"
+      CYNICISM:
+        - "SBI[SBIQ1]"
+        - "SBI[SBIQ2]"
+        - "SBI[SBIQ4]"
+        - "SBI[SBIQ5]"
+        - "SBI[SBIQ7]"
+  RES:
+    scoring: sum
+    # Asked in the German version only: empty for responses in English (D12).
+    range: [0, 4]
+    columns:
+      - "RESI[RESIQ1]"
+      - "RESI[RESIQ2]"
+      - "RESI[RESIQ3]"
+      - "RESI[RESIQ4]"
+      - "RESI[RESIQ5]"
+      - "RESI[RESIQ6]"
+      - "RESI[RESIQ7]"
+      - "RESI[RESIQ8]"
+      - "RESI[RESIQ9]"
+      - "RESI[RESIQ10]"
+  STIG:
+    scoring: items
+    range: [1, 10]
+    columns:
+      - StigmaQ1
+      - StigmaQ2
+      - StigmaQ3
+      - StigmaQ4
+      - StigmaQ5
+    # Items 1 and 3 score 11 - answer, so that a higher value is more favourable for
+    # every item (ADR 0005 §2.5).
+    reverse:
+      - StigmaQ1
+      - StigmaQ3
