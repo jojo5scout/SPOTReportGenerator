@@ -7,6 +7,9 @@ import pytest
 import yaml
 
 from spot_report.questionnaire import (
+    OTHER,
+    CodeGroup,
+    LanguageColumn,
     Question,
     QuestionKind,
     QuestionnaireSpec,
@@ -22,7 +25,7 @@ from spot_report.questionnaire import (
 MINIMAL = """
 version: "t.1"
 response_id: id
-metadata: [id]
+metadata: [id, lang]
 single_choice:
   Q1:
     codes: ["A", "B"]
@@ -270,6 +273,33 @@ MALFORMED: list[tuple[Edit, str]] = [
     (("set", ("single_choice", "Q1", "required"), "yes"), "true or false"),
     (("set", ("free_text",), {}), "list"),
     (("set", ("metadata",), "id"), "list"),
+    # --- format extensions of ADR 0005 §3.6 (R53) ---
+    (("set", ("single_choice", "Q1", "no_answer_code"), "B"), "needs a yes_code"),
+    (("set", ("optional_metadata",), "seed"), "list"),
+    (("set", ("optional_metadata",), ["id"]), "Duplicate column code: id"),
+    (("set", ("scales", "S", "reverse"), "S[A]"), "list"),
+    (("set", ("scales", "S", "reverse"), ["N1"]), "outside the scale"),
+    (("set", ("scales", "S", "reverse"), ["S[A]", "S[A]"]), "reversed column twice"),
+    (("set", ("scales", "S", "item_offset"), 1.5), "item_offset"),
+    (("set", ("scales", "S", "item_offset"), True), "item_offset"),
+    (("set", ("language",), "lang"), "language must be a mapping"),
+    (("set", ("language",), {"column": "lang"}), "language.codes"),
+    (("set", ("language",), {"codes": ["de"]}), "language.column"),
+    (("set", ("language",), {"column": "lang", "codes": []}), "must not be empty"),
+    (("set", ("language",), {"column": "lang", "codes": ["de", "de"]}), "duplicate"),
+    (("set", ("language",), {"column": "Q1", "codes": ["de"]}), "not a metadata"),
+    (("set", ("language",), {"column": "x", "codes": ["de"]}), "not a metadata"),
+    (("set", ("language",), {"column": "lang", "codes": ["de"], "x": 1}), "unknown"),
+    (("set", ("single_choice", "Q1", "groups"), ["A"]), "groups must be a mapping"),
+    (("set", ("single_choice", "Q1", "groups"), {"g": []}), "has no codes"),
+    (("set", ("single_choice", "Q1", "groups"), {"g": "A"}), "must be a list"),
+    (("set", ("single_choice", "Q1", "groups"), {"g": ["C"]}), "unknown codes"),
+    (("set", ("single_choice", "Q1", "groups"), {"g": ["A", "A"]}), "code twice"),
+    (("set", ("single_choice", "Q1", "groups"), {"Big": ["A"]}), "name must match"),
+    (("set", ("single_choice", "Q1", "groups"), {"a.b": ["A"]}), "name must match"),
+    (("set", ("multi_select", "MS", "groups"), {"g": ["FOUR"]}), "unknown codes"),
+    (("set", ("multi_select", "MS", "groups"), {"g": ["MS[ONE]"]}), "unknown codes"),
+    (("append", ("multi_select", "MS", "options"), "other"), "reserved"),
 ]
 
 
@@ -310,3 +340,172 @@ def test_scale_with_unknown_columns_is_rejected() -> None:
     )
     with pytest.raises(SpecError, match=r"unknown columns: \['MISSING'\]"):
         QuestionnaireSpec("t", "id", questions, (scale,))
+
+
+# --- format extensions of ADR 0005 §3.6 (R53) ---------------------------------------
+
+
+def test_yes_code_with_no_answer_code_loads() -> None:
+    data = _edited(
+        ("append", ("single_choice", "Q1", "codes"), "C"),
+        ("set", ("single_choice", "Q1", "yes_code"), "A"),
+        ("set", ("single_choice", "Q1", "no_answer_code"), "C"),
+    )
+    spec = spec_from_mapping(data)
+    assert spec.yes_code("Q1") == "A"
+    assert spec.no_code("Q1") == "B"
+    assert spec.no_answer_code("Q1") == "C"
+    assert spec.question("Q1").codes == ("A", "B", "C")
+
+
+def test_yes_no_question_without_no_answer_code() -> None:
+    spec = spec_from_mapping(_edited(("set", ("single_choice", "Q1", "yes_code"), "B")))
+    assert spec.no_code("Q1") == "A"
+    assert spec.no_answer_code("Q1") is None
+    with pytest.raises(KeyError, match="not a yes/no question"):
+        spec_from_mapping(minimal()).no_code("Q1")
+    with pytest.raises(KeyError, match="not a yes/no question"):
+        spec_from_mapping(minimal()).no_answer_code("Q1")
+
+
+@pytest.mark.parametrize(
+    ("codes", "no_answer", "message"),
+    [
+        (["A", "B"], "B", "exactly three codes"),
+        (["A", "B", "C", "D"], "C", "exactly three codes"),
+        (["A", "B", "C"], "A", "other than the yes code"),
+        (["A", "B", "C"], "X", "other than the yes code"),
+        (["A", "B", "C"], True, "no_answer_code must be a non-empty string"),
+        (["A", "B", "C"], None, "exactly two codes"),
+    ],
+)
+def test_malformed_no_answer_code_is_rejected(
+    codes: list[str], no_answer: object, message: str
+) -> None:
+    data = minimal()
+    question = data["single_choice"]["Q1"]
+    question.update(codes=codes, yes_code="A")
+    if no_answer is not None:
+        question["no_answer_code"] = no_answer
+    with pytest.raises(SpecError, match=re.escape(message)):
+        spec_from_mapping(data)
+
+
+def test_reverse_and_item_offset_load() -> None:
+    data = _edited(
+        ("set", ("scales", "S", "reverse"), ["S[C]", "S[A]"]),
+        ("set", ("scales", "S", "item_offset"), 1),
+    )
+    scale = spec_from_mapping(data).scale("S")
+    assert scale.reverse == ("S[C]", "S[A]")
+    assert scale.item_offset == 1
+    assert (scale.min_value, scale.max_value) == (0, 3)
+    assert (scale.score_min, scale.score_max) == (1, 4)
+
+
+def test_scale_defaults_reverse_nothing_and_add_nothing() -> None:
+    scale = spec_from_mapping(minimal()).scale("S")
+    assert scale.reverse == ()
+    assert scale.item_offset == 0
+    assert (scale.score_min, scale.score_max) == (0, 3)
+
+
+def test_optional_metadata_columns_load() -> None:
+    spec = spec_from_mapping(_edited(("set", ("optional_metadata",), ["stamp"])))
+    stamp = spec.question("stamp")
+    assert stamp.kind is QuestionKind.METADATA
+    assert stamp.required is False
+    assert spec.metadata_columns == ("id", "lang", "stamp")
+    assert "stamp" not in spec.required_columns
+    assert "id" in spec.required_columns
+
+
+def test_language_column_loads() -> None:
+    data = _edited(("set", ("language",), {"column": "lang", "codes": ["de", "en"]}))
+    spec = spec_from_mapping(data)
+    assert spec.language == LanguageColumn("lang", ("de", "en"))
+    # The language column stays metadata: it is no item column.
+    assert spec.question("lang").kind is QuestionKind.METADATA
+    assert "lang" not in spec.columns
+    assert spec_from_mapping(minimal()).language is None
+
+
+def test_language_column_may_be_optional_metadata() -> None:
+    data = _edited(
+        ("set", ("optional_metadata",), ["lang2"]),
+        ("set", ("language",), {"column": "lang2", "codes": ["de"]}),
+    )
+    assert spec_from_mapping(data).language == LanguageColumn("lang2", ("de",))
+
+
+def test_single_choice_code_groups_load() -> None:
+    data = _edited(
+        ("append", ("single_choice", "Q1", "codes"), "C"),
+        ("set", ("single_choice", "Q1", "groups"), {"6plus": ["B", "C"], "low": ["A"]}),
+    )
+    spec = spec_from_mapping(data)
+    assert spec.groups_of("Q1") == (
+        CodeGroup("Q1", "6plus", ("B", "C")),
+        CodeGroup("Q1", "low", ("A",)),
+    )
+    assert spec.code_group("Q1", "6plus").codes == ("B", "C")
+    assert spec.groups_of("N1") == ()
+    with pytest.raises(KeyError, match="no code group nope"):
+        spec.code_group("Q1", "nope")
+    with pytest.raises(KeyError, match="multi-select"):
+        spec.code_group_columns("Q1", "low")
+
+
+def test_multi_select_code_groups_load_with_other() -> None:
+    data = _edited(
+        (
+            "set",
+            ("multi_select", "MS", "groups"),
+            {"some": ["TWO", "ONE"], "rest": ["THREE", OTHER]},
+        ),
+    )
+    spec = spec_from_mapping(data)
+    assert [g.name for g in spec.groups_of("MS")] == ["some", "rest"]
+    assert spec.code_group("MS", "rest").codes == ("THREE", "other")
+    assert spec.code_group_columns("MS", "some") == ("MS[TWO]", "MS[ONE]")
+    assert spec.code_group_columns("MS", "rest") == ("MS[THREE]", "MS[other]")
+
+
+def test_other_in_a_group_needs_a_free_text_column() -> None:
+    data = _edited(
+        ("set", ("multi_select", "MS", "groups"), {"rest": [OTHER]}),
+        ("drop", ("free_text", 0), None),
+    )
+    with pytest.raises(SpecError, match="unknown codes: \\['other'\\]"):
+        spec_from_mapping(data)
+
+
+def test_code_group_of_an_unknown_or_numeric_question_is_rejected() -> None:
+    questions = (
+        Question("id", QuestionKind.METADATA),
+        Question("A", QuestionKind.NUMERIC),
+    )
+    for question in ("A", "MISSING"):
+        group = CodeGroup(question, "g", ("1",))
+        with pytest.raises(SpecError, match="neither a single-choice nor"):
+            QuestionnaireSpec("t", "id", questions, (), groups=(group,))
+
+
+def test_duplicate_code_group_is_rejected() -> None:
+    questions = (
+        Question("id", QuestionKind.METADATA),
+        Question("Q", QuestionKind.SINGLE_CHOICE, codes=("A", "B")),
+    )
+    group = CodeGroup("Q", "g", ("A",))
+    with pytest.raises(SpecError, match=r"Duplicate code group: Q\.g"):
+        QuestionnaireSpec("t", "id", questions, (), groups=(group, group))
+
+
+def test_spec_2026_1_uses_no_extension_it_does_not_need(
+    spec: QuestionnaireSpec,
+) -> None:
+    # R53 only extends the format; the scoring of 2026.1 changes with R54.
+    assert spec.language is None
+    assert spec.groups == ()
+    assert all(not q.no_answer_code for q in spec.questions)
+    assert all(q.required for q in spec.questions if q.kind is QuestionKind.METADATA)

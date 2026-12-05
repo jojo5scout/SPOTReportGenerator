@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from spot_report.questionnaire.spec import (
+    OTHER,
+    CodeGroup,
+    LanguageColumn,
     Question,
     QuestionKind,
     QuestionnaireSpec,
@@ -17,6 +20,9 @@ from spot_report.questionnaire.spec import (
 )
 
 __all__ = [
+    "OTHER",
+    "CodeGroup",
+    "LanguageColumn",
     "Question",
     "QuestionKind",
     "QuestionnaireSpec",

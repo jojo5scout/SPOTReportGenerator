@@ -22,7 +22,12 @@ from spot_report.ingest import (
     validate,
     validate_bundle,
 )
-from spot_report.questionnaire import QuestionKind, QuestionnaireSpec, load_spec
+from spot_report.questionnaire import (
+    QuestionKind,
+    QuestionnaireSpec,
+    load_spec,
+    spec_from_mapping,
+)
 from tests.conftest import BundleWriter, manifest_dict
 
 STRING = pd.StringDtype(na_value=pd.NA)
@@ -367,3 +372,44 @@ def test_responses_file_in_the_wrong_format(tmp_path: Path) -> None:
     (result,) = validate_bundle(tmp_path)
     assert result.rule is Rule.UNREADABLE_FILE
     assert "SECRET" not in result.message
+
+
+# --- language column (ADR 0005 §3.6, R53) -------------------------------------------
+
+
+def _language_spec() -> QuestionnaireSpec:
+    return spec_from_mapping(
+        {
+            "version": "t.1",
+            "response_id": "id",
+            "metadata": ["id", "lang", "seed"],
+            "language": {"column": "lang", "codes": ["de", "en"]},
+            "single_choice": {"Q1": {"codes": ["A", "B"]}},
+        }
+    )
+
+
+def test_language_codes_are_checked_like_single_choice_codes() -> None:
+    spec = _language_spec()
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series([1, 2, 3, 4], dtype="Int64"),
+            "lang": pd.Series(["de", "fr", None, "xx"], dtype=STRING),
+            "seed": pd.Series(["any", "thing", None, "x"], dtype=STRING),
+            "Q1": pd.Series(["A", "B", "A", None], dtype=STRING),
+        }
+    )
+    # Empty cells are not counted (D12); other metadata stays unchecked.
+    assert validate(frame, spec) == (finding(Rule.INVALID_CODE, "lang", 2),)
+
+
+def test_absent_language_column_is_only_a_missing_column() -> None:
+    spec = _language_spec()
+    frame = pd.DataFrame(
+        {
+            "id": pd.Series([1], dtype="Int64"),
+            "seed": pd.Series(["x"], dtype=STRING),
+            "Q1": pd.Series(["A"], dtype=STRING),
+        }
+    )
+    assert validate(frame, spec) == (finding(Rule.MISSING_COLUMN, "lang", 1),)
