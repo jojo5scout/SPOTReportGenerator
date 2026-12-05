@@ -1,4 +1,4 @@
-"""Resilience metrics (``RES``): the sum score overall, by symptom load, as histogram.
+"""Resilience metrics (``RES``): the sum score overall, by symptom load.
 
 Questions used: the items of the scale ``RES`` in the questionnaire spec. The per-person
 sum ``res_sum`` and the flag ``burdened`` come from the feature table (architecture
@@ -22,11 +22,9 @@ The sum is computed only if every item was answered; the others have no sum.
   neither group and not counted as missing. The previous program also counted them as
   non-burdened; with complete symptom data the two definitions agree. Within the group,
   a missing sum is counted in ``n_missing``.
-* *histogram*: respondents with a sum; the others are counted in ``n_missing``.
 
 Statistics are those of :meth:`Summary.from_values`: SD with ``ddof=1`` (``None`` for a
-single value; the previous program showed 0.00), quartiles linear. The reference value
-and the vertical lines of the previous histogram are presentation, not metrics.
+single value; the previous program showed 0.00), quartiles linear.
 
 Metric ids (a stored contract)
 ------------------------------
@@ -36,10 +34,6 @@ Metric ids (a stored contract)
     The same among the burdened respondents.
 ``resilience.res.total.nonburdened``
     The same among the non-burdened respondents (definition above).
-``resilience.res.histogram``
-    ``Distribution`` of the sum over every possible score, categories ``"0"`` to the
-    highest possible sum (``"40"`` for 2026.1: item count times the upper end of the
-    range of the spec; the lowest is the item count times the lower end).
 
 Nothing is suppressed here.
 """
@@ -50,7 +44,7 @@ from typing import TYPE_CHECKING
 
 from spot_report.features import RES_SCALE
 from spot_report.metrics.registry import MetricDefinition
-from spot_report.metrics.types import Distribution, Metric, MetricSet, Summary
+from spot_report.metrics.types import Metric, MetricSet, Summary
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -59,12 +53,10 @@ if TYPE_CHECKING:
 
 __all__ = [
     "BURDENED_SUBGROUP",
-    "HISTOGRAM_ID",
     "NONBURDENED_SUBGROUP",
     "TOTAL_ID",
     "compute",
     "definitions",
-    "score_categories",
     "total_id",
 ]
 
@@ -74,22 +66,11 @@ SINCE = "2026.1"
 BURDENED_SUBGROUP = "burdened"
 NONBURDENED_SUBGROUP = "nonburdened"
 TOTAL_ID = f"{DOMAIN}.res.total"
-HISTOGRAM_ID = f"{DOMAIN}.res.histogram"
 
 
 def total_id(subgroup: str | None = None) -> str:
     """Metric id of the sum summary, optionally for a subgroup."""
     return TOTAL_ID if subgroup is None else f"{TOTAL_ID}.{subgroup}"
-
-
-def score_categories(spec: QuestionnaireSpec) -> tuple[str, ...]:
-    """Every possible sum, as text, lowest first."""
-    scale = spec.scale(RES_SCALE)
-    items = len(scale.columns)
-    return tuple(
-        str(score)
-        for score in range(items * scale.min_value, items * scale.max_value + 1)
-    )
 
 
 def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
@@ -100,7 +81,6 @@ def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
             MetricDefinition(total_id(subgroup), "summary", DOMAIN, columns, SINCE)
             for subgroup in (None, BURDENED_SUBGROUP, NONBURDENED_SUBGROUP)
         ),
-        MetricDefinition(HISTOGRAM_ID, "distribution", DOMAIN, columns, SINCE),
     )
 
 
@@ -114,15 +94,10 @@ def compute(
     burdened = features["burdened"].fillna(False).astype(bool)
     nonburdened = (~features["burdened"]).fillna(False).astype(bool)
 
-    computed = sums.notna()
-    histogram = Distribution.from_values(
-        sums[computed], score_categories(spec), n_missing=int((~computed).sum())
-    )
     metrics: dict[str, Metric] = {
         total_id(): _summary(sums),
         total_id(BURDENED_SUBGROUP): _summary(sums[burdened]),
         total_id(NONBURDENED_SUBGROUP): _summary(sums[nonburdened]),
-        HISTOGRAM_ID: histogram,
     }
     return MetricSet(metrics)
 

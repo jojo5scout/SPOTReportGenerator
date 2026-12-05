@@ -27,14 +27,12 @@ from spot_report.metrics import (
 from spot_report.metrics.symptoms import (
     COMBINED_ID,
     GAD7_CUTOFF_ID,
-    GAD7_SEVERITY_ANXIETY_ID,
     GAD7_SEVERITY_ID,
     IMPAIRMENT_DISTRIBUTION_ID,
     IMPAIRMENT_ELEVATED_ID,
     ITEM9_DISTRIBUTION_ID,
     ITEM9_ELEVATED_ID,
     PHQ9_CUTOFF_ID,
-    PHQ9_SEVERITY_DEPRESSION_ID,
     PHQ9_SEVERITY_ID,
 )
 from spot_report.questionnaire import load_spec, spec_from_mapping
@@ -45,8 +43,6 @@ STRING = pd.StringDtype(na_value=pd.NA)
 FIXTURE_DIR = Path(__file__).parents[1] / "fixtures"
 PHQ9_ITEMS = SPEC.scale("PHQ9").columns
 GAD7_ITEMS = SPEC.scale("GAD7").columns
-DEPRESSION = "DIAGQ1[DEPR]"
-ANXIETY = "DIAGQ1[ANGS]"
 
 
 @dataclass(frozen=True)
@@ -57,8 +53,6 @@ class Person:
     item9: int
     gad7: int | None
     impairment: int | None
-    depression: bool = False
-    anxiety: bool = False
 
 
 def spread(total: int, count: int) -> list[int]:
@@ -95,12 +89,6 @@ def responses_for(people: Sequence[Person]) -> pd.DataFrame:
     responses["SIPHQ"] = pd.Series(
         [p.impairment for p in people], dtype=pd.Int64Dtype()
     )
-    responses[DEPRESSION] = pd.Series(
-        ["Y" if p.depression else None for p in people], dtype=STRING
-    )
-    responses[ANXIETY] = pd.Series(
-        ["Y" if p.anxiety else None for p in people], dtype=STRING
-    )
     return responses
 
 
@@ -126,14 +114,14 @@ def proportion(metrics: MetricSet, metric_id: str) -> Proportion:
 PEOPLE = [
     Person(phq9=0, item9=0, gad7=0, impairment=0),
     Person(phq9=4, item9=0, gad7=4, impairment=1),
-    Person(phq9=5, item9=1, gad7=9, impairment=2, depression=True),
-    Person(phq9=9, item9=1, gad7=10, impairment=3, anxiety=True),
-    Person(phq9=10, item9=2, gad7=5, impairment=2, depression=True, anxiety=True),
-    Person(phq9=14, item9=2, gad7=14, impairment=1, depression=True),
+    Person(phq9=5, item9=1, gad7=9, impairment=2),
+    Person(phq9=9, item9=1, gad7=10, impairment=3),
+    Person(phq9=10, item9=2, gad7=5, impairment=2),
+    Person(phq9=14, item9=2, gad7=14, impairment=1),
     Person(phq9=15, item9=3, gad7=15, impairment=0),
     Person(phq9=19, item9=3, gad7=16, impairment=2),
-    Person(phq9=20, item9=3, gad7=None, impairment=None, depression=True, anxiety=True),
-    Person(phq9=None, item9=0, gad7=3, impairment=3, depression=True, anxiety=True),
+    Person(phq9=20, item9=3, gad7=None, impairment=None),
+    Person(phq9=None, item9=0, gad7=3, impairment=3),
 ]
 
 
@@ -159,22 +147,6 @@ def test_cutoffs_use_respondents_with_a_score() -> None:
     metrics = compute(PEOPLE)
     assert proportion(metrics, PHQ9_CUTOFF_ID) == Proportion(5, 9, 1)
     assert proportion(metrics, GAD7_CUTOFF_ID) == Proportion(4, 9, 1)
-
-
-def test_severity_among_depression_diagnosis() -> None:
-    metric = distribution(compute(PEOPLE), PHQ9_SEVERITY_DEPRESSION_ID)
-    # Rows 2, 4, 5, 8 and 9 ticked the option; row 9 has no PHQ-9 score.
-    assert metric.categories == PHQ9_SEVERITY_CATEGORIES
-    assert metric.counts == (0, 1, 2, 0, 1)
-    assert (metric.n, metric.n_missing) == (4, 1)
-
-
-def test_severity_among_anxiety_diagnosis() -> None:
-    metric = distribution(compute(PEOPLE), GAD7_SEVERITY_ANXIETY_ID)
-    # Rows 3, 4, 8 and 9 ticked the option; row 8 has no GAD-7 score.
-    assert metric.categories == GAD7_SEVERITY_CATEGORIES
-    assert metric.counts == (1, 1, 1, 0)
-    assert (metric.n, metric.n_missing) == (3, 1)
 
 
 def test_combined_leaves_out_an_undeterminable_respondent() -> None:
@@ -209,15 +181,6 @@ def test_empty_item9_is_missing() -> None:
     assert proportion(metrics, ITEM9_ELEVATED_ID) == Proportion(0, 2, 1)
 
 
-def test_only_the_option_defines_the_subgroup() -> None:
-    """DIAGQ0 is not consulted (kept from the previous report)."""
-    responses = responses_for(PEOPLE[:3])
-    no = next(c for c in SPEC.question("DIAGQ0").codes if c != SPEC.yes_code("DIAGQ0"))
-    responses["DIAGQ0"] = pd.Series([None, no, no], dtype=STRING)
-    metrics = symptoms.compute(responses, compute_features(responses, SPEC), SPEC)
-    assert distribution(metrics, PHQ9_SEVERITY_DEPRESSION_ID).n == 1
-
-
 def test_nobody_has_a_score() -> None:
     people = [Person(phq9=None, item9=0, gad7=None, impairment=None)] * 3
     metrics = compute(people)
@@ -237,9 +200,9 @@ def test_no_respondents() -> None:
 
 
 def test_small_groups_are_not_suppressed() -> None:
-    metrics = compute([Person(phq9=12, item9=2, gad7=3, impairment=3, depression=True)])
+    metrics = compute([Person(phq9=12, item9=2, gad7=3, impairment=3)])
     assert proportion(metrics, PHQ9_CUTOFF_ID) == Proportion(1, 1, 0)
-    assert distribution(metrics, PHQ9_SEVERITY_DEPRESSION_ID).counts == (0, 0, 1, 0, 0)
+    assert distribution(metrics, PHQ9_SEVERITY_ID).counts == (0, 0, 1, 0, 0)
 
 
 def test_answer_categories_come_from_the_spec() -> None:
@@ -283,10 +246,8 @@ def test_definition_items_are_spec_columns() -> None:
 def test_expected_ids() -> None:
     assert {(d.id, d.kind) for d in symptoms.definitions(SPEC)} == {
         ("symptoms.phq9.severity", "distribution"),
-        ("symptoms.phq9.severity.depression_diagnosis", "distribution"),
         ("symptoms.phq9.cutoff10", "proportion"),
         ("symptoms.gad7.severity", "distribution"),
-        ("symptoms.gad7.severity.anxiety_diagnosis", "distribution"),
         ("symptoms.gad7.cutoff10", "proportion"),
         ("symptoms.combined.burdened", "proportion"),
         ("symptoms.phq9_item9.distribution", "distribution"),
@@ -337,18 +298,14 @@ def test_legacy_parity(dataset: str) -> None:
             check(f"{prefix}.count.{name}", count)
             check(f"{prefix}.pct.{name}", share)
 
-    for scale, subgroup_id, severity_id, cut_id in (
-        ("phq9", PHQ9_SEVERITY_DEPRESSION_ID, PHQ9_SEVERITY_ID, PHQ9_CUTOFF_ID),
-        ("gad7", GAD7_SEVERITY_ANXIETY_ID, GAD7_SEVERITY_ID, GAD7_CUTOFF_ID),
+    for scale, severity_id, cut_id in (
+        ("phq9", PHQ9_SEVERITY_ID, PHQ9_CUTOFF_ID),
+        ("gad7", GAD7_SEVERITY_ID, GAD7_CUTOFF_ID),
     ):
         legacy = {new: old for old, new in LEGACY_BAND.items()}
         severity = distribution(metrics, severity_id)
         check_cut(f"symptoms.{scale}.top", proportion(metrics, cut_id))
         check_distribution(f"symptoms.{scale}.sev", severity, legacy)
-        subgroup = distribution(metrics, subgroup_id)
-        for category, count in zip(subgroup.categories, subgroup.counts, strict=True):
-            name = legacy.get(category, category)
-            check(f"symptoms.{scale}.sev.diagcount.{name}", count)
 
     check_cut("symptoms.combined.top", proportion(metrics, COMBINED_ID))
 
@@ -363,4 +320,8 @@ def test_legacy_parity(dataset: str) -> None:
             {str(v): f"{letter}{v}" for v in range(4)},
         )
 
-    assert checked == set(expected.under("symptoms"))
+    # The legacy keys `symptoms.<scale>.sev.diagcount.*` are no longer compared: the
+    # severity-by-diagnosis ids were removed (roadmap R81).
+    assert checked == {
+        key for key in expected.under("symptoms") if ".sev.diagcount." not in key
+    }

@@ -209,6 +209,19 @@ The segment that names an aliased instrument is replaced by the alias (`res`).
 | Burnout (R20) | `burnout.sbi.{mean,sd}.{exhaustion,cynicism,total}` | means of per-person sums |
 | Resilience (R21) | `resilience.res.{all,burdened,nonburdened}.{n,mean,sd}`, `resilience.res.hist.{n,count.<score>}` | `nonburdened`: at least one symptom score and no cut-off |
 
+Key groups of removed metrics (roadmap R81). The files keep these keys as generated,
+but no test compares them any more, because the metrics (or helper) they checked no
+longer exist:
+
+- `demography.age_chart.count.*` (age distribution);
+- `diagnoses.top.*`, `diagnoses.help.*`, `diagnoses.help_usage.*`,
+  `diagnoses.help_upset.*` (diagnosis share, help sources, help usage and combinations);
+- `symptoms.{phq9,gad7}.sev.diagcount.*` (severity by diagnosis option);
+- `assoc.by_level.*` (association per school level);
+- `stigma.{all,burdened}.chart.box.Q1-Q5.{whislo,whishi}` (box-plot whiskers; the other
+  box keys are still compared);
+- `resilience.res.hist.*` (resilience histogram).
+
 ### Comparing in tests
 
 ```python

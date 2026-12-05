@@ -34,14 +34,6 @@ def test_registry_builds_for_every_spec(version: str) -> None:
         assert definition.id == metric_id
 
 
-def test_diagq2_ids_only_for_specs_with_diagq2() -> None:
-    old = default_registry(load_spec("2026.1"))
-    new = default_registry(load_spec("2026.2"))
-    assert "diagnoses.help_usage.sources.diagnosed" in old
-    assert "diagnoses.help.niem.diagnosed" in old
-    assert not [i for i in new if i.startswith(("diagnoses.help", "diagnoses.help_"))]
-
-
 @pytest.mark.parametrize("version", available_versions())
 def test_compute_metrics_matches_the_registry(version: str) -> None:
     spec = load_spec(version)

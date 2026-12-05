@@ -7,26 +7,21 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-import yaml
 
 from spot_report.features import compute_features
 from spot_report.ingest import read_responses
 from spot_report.metrics import (
-    Distribution,
     MetricSet,
     Summary,
     compute_metrics,
     default_registry,
     resilience,
 )
-from spot_report.questionnaire import QuestionnaireSpec, load_spec, spec_from_mapping
+from spot_report.questionnaire import QuestionnaireSpec, load_spec
 from tests.parity import assert_parity, expected_datasets, load_expected
 
 SPEC = load_spec("2026.1")
 FIXTURE_DIR = Path(__file__).parents[1] / "fixtures"
-SPEC_FILE = (
-    Path(__file__).parents[2] / "src/spot_report/questionnaire/specs/2026.1.yaml"
-)
 RES = SPEC.scale("RES")
 PHQ9 = SPEC.scale("PHQ9").columns
 GAD7 = SPEC.scale("GAD7").columns
@@ -34,7 +29,6 @@ GAD7 = SPEC.scale("GAD7").columns
 TOTAL = "resilience.res.total"
 BURDENED = "resilience.res.total.burdened"
 NONBURDENED = "resilience.res.total.nonburdened"
-HISTOGRAM = "resilience.res.histogram"
 
 
 def spread(total: int | None, columns: tuple[str, ...], top: int) -> list[int | None]:
@@ -89,12 +83,6 @@ def compute(
 def summary(metrics: MetricSet, metric_id: str) -> Summary:
     metric = metrics[metric_id]
     assert isinstance(metric, Summary)
-    return metric
-
-
-def histogram(metrics: MetricSet) -> Distribution:
-    metric = metrics[HISTOGRAM]
-    assert isinstance(metric, Distribution)
     return metric
 
 
@@ -164,7 +152,6 @@ def test_an_empty_item_makes_the_sum_missing_not_partial() -> None:
     assert (burdened.n, burdened.n_missing, burdened.mean) == (1, 1, 20.0)
     nonburdened = summary(metrics, NONBURDENED)
     assert (nonburdened.n, nonburdened.n_missing, nonburdened.mean) == (2, 0, 17.5)
-    assert histogram(metrics).n_missing == 1
 
 
 def test_single_value_has_no_sd() -> None:
@@ -188,50 +175,17 @@ def test_nobody_has_a_sum() -> None:
         0, 2, None, None, None, None, None, None, None
     )
     assert summary(metrics, BURDENED).n_missing == 1
-    assert histogram(metrics).n == 0
 
 
 def test_no_respondents() -> None:
     metrics = compute([])
     assert all(summary(metrics, i).n == 0 for i in (TOTAL, BURDENED, NONBURDENED))
-    assert histogram(metrics).n == 0
-    assert histogram(metrics).n_missing == 0
 
 
 def test_small_groups_are_not_suppressed() -> None:
     metrics = compute([10, 20], [12, 0], [0, 0])
     assert summary(metrics, BURDENED).n == 1
     assert summary(metrics, NONBURDENED).n == 1
-
-
-# --- histogram ----------------------------------------------------------------------
-
-
-def test_histogram_counts_every_score_from_zero_to_forty() -> None:
-    metric = histogram(compute([0, 0, 7, 40, 7, 7]))
-    assert metric.categories == tuple(str(score) for score in range(41))
-    assert metric.counts[0] == 2
-    assert metric.counts[7] == 3
-    assert metric.counts[40] == 1
-    assert (metric.n, metric.n_missing) == (6, 0)
-    assert sum(metric.counts) == 6
-
-
-def test_histogram_leaves_out_missing_sums() -> None:
-    metric = histogram(compute([12, None, 12, 13]))
-    assert (metric.n, metric.n_missing) == (3, 1)
-    assert (metric.counts[12], metric.counts[13]) == (2, 1)
-
-
-# --- ids come from the spec ----------------------------------------------------------
-
-
-def test_histogram_range_follows_the_spec() -> None:
-    raw = yaml.safe_load(SPEC_FILE.read_text(encoding="utf-8"))
-    raw["scales"]["RES"]["range"] = [0, 3]
-    other = spec_from_mapping(raw)
-    assert resilience.score_categories(other) == tuple(str(i) for i in range(31))
-    assert histogram(compute([0, 29, 30], spec=other)).counts[-2:] == (1, 1)
 
 
 # --- registry wiring -----------------------------------------------------------------
@@ -242,7 +196,6 @@ def test_expected_ids() -> None:
         "resilience.res.total",
         "resilience.res.total.burdened",
         "resilience.res.total.nonburdened",
-        "resilience.res.histogram",
     }
 
 
@@ -254,7 +207,6 @@ def test_definitions_match_computed_ids_and_kinds() -> None:
     assert all(d.domain == "resilience" for d in definitions)
     assert all(d.since == SPEC.version for d in definitions)
     kinds = {d.id: d.kind for d in definitions}
-    assert kinds[HISTOGRAM] == "distribution"
     assert {kinds[i] for i in (TOTAL, BURDENED, NONBURDENED)} == {"summary"}
 
 
@@ -291,13 +243,10 @@ def test_legacy_parity(dataset: str) -> None:
             assert_parity(dataset, key, value)
             checked.add(key)
 
-    distribution = histogram(metrics)
-    assert distribution.n_missing == 0
-    assert_parity(dataset, "resilience.res.hist.n", distribution.n)
-    checked.add("resilience.res.hist.n")
-    for score, count in zip(distribution.categories, distribution.counts, strict=True):
-        key = f"resilience.res.hist.count.{score}"
-        assert_parity(dataset, key, count)
-        checked.add(key)
-
-    assert checked == set(expected.under("resilience"))
+    # The legacy histogram keys (`resilience.res.hist.*`) are no longer compared: the
+    # histogram metric was removed (roadmap R81).
+    assert checked == {
+        key
+        for key in expected.under("resilience")
+        if not key.startswith("resilience.res.hist.")
+    }

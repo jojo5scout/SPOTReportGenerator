@@ -17,9 +17,7 @@ Populations (decision D12)
 
 Statistics are those of :meth:`Summary.from_values`: SD with ``ddof=1`` (``None`` for
 a single value), quartiles linear. The previous program printed the SD of a single value
-as "nan"; here it is ``None``. The whiskers of the box plots are chart geometry and are
-computed by the chart from person-level values with
-:func:`spot_report.metrics.stats.box_whiskers`; they are not metrics.
+as "nan"; here it is ``None``.
 
 Metric ids (a stored contract), ``N`` = 1 to 5
 ----------------------------------------------

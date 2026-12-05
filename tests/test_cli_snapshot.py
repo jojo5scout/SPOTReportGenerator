@@ -106,7 +106,7 @@ def test_export_is_readable_json_with_metadata_and_metrics(
     assert data["quality_rules_version"] == "q1"
     assert data["archive_path"] == "demo/2026/001"
     assert MetricSet.from_dict(data["metrics"]) == fixture_snapshot.metrics
-    assert len(data["metrics"]) > 50
+    assert len(data["metrics"]) > 40
 
 
 def test_export_text_is_indented_utf8_and_deterministic(
