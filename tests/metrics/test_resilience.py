@@ -1,4 +1,4 @@
-"""Resilience metrics (R21): hand-made cases, wiring and legacy parity."""
+"""Resilience metrics (R21, R67): hand-made cases, wiring, legacy and prototype."""
 
 from __future__ import annotations
 
@@ -18,13 +18,18 @@ from spot_report.metrics import (
     resilience,
 )
 from spot_report.questionnaire import QuestionnaireSpec, load_spec
-from tests.parity import assert_parity, expected_datasets, load_expected
+from tests.parity import (
+    PROTOTYPE_GENERATOR,
+    assert_parity,
+    expected_datasets,
+    load_expected,
+)
 
 SPEC = load_spec("2026.1")
+SPEC_V3 = load_spec("2026.2")
 FIXTURE_DIR = Path(__file__).parents[1] / "fixtures"
 RES = SPEC.scale("RES")
-PHQ9 = SPEC.scale("PHQ9").columns
-GAD7 = SPEC.scale("GAD7").columns
+RES_V3 = SPEC_V3.scale("RES")
 
 TOTAL = "resilience.res.total"
 BURDENED = "resilience.res.total.burdened"
@@ -43,30 +48,42 @@ def spread(total: int | None, columns: tuple[str, ...], top: int) -> list[int | 
     return answers
 
 
+def base_responses(spec: QuestionnaireSpec) -> pd.DataFrame:
+    """Rows of the synthetic fixture of ``spec``."""
+    if spec.version == SPEC.version:
+        return read_responses(FIXTURE_DIR / "synthetic_300.xlsx", "xlsx", spec)
+    return read_responses(FIXTURE_DIR / "synthetic_2026_2_600.csv", "csv", spec)
+
+
 def build(
     res: list[int | None],
     phq9: list[int | None] | None = None,
     gad7: list[int | None] | None = None,
     spec: QuestionnaireSpec = SPEC,
+    gender: list[str | None] | None = None,
+    level: list[str | None] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Responses whose RES, PHQ-9 and GAD-7 sums are the given ones (one per person).
 
     The rows are the first rows of a fixture; only these items are replaced. A ``None``
-    leaves all items of that scale empty. Symptom sums default to 0.
+    leaves all items of that scale empty. Symptom sums default to 0. ``gender`` and
+    ``level`` replace ``DQSEX`` / ``DQSTUFE`` (``None`` entries are empty answers).
     """
     phq9 = phq9 if phq9 is not None else [0] * len(res)
     gad7 = gad7 if gad7 is not None else [0] * len(res)
-    base = read_responses(FIXTURE_DIR / "synthetic_300.xlsx", "xlsx", SPEC)
-    responses = base.head(len(res)).reset_index(drop=True)
+    responses = base_responses(spec).head(len(res)).reset_index(drop=True)
     for sums, columns, top in (
         (res, spec.scale("RES").columns, 4),
-        (phq9, PHQ9, 3),
-        (gad7, GAD7, 3),
+        (phq9, spec.scale("PHQ9").columns, 3),
+        (gad7, spec.scale("GAD7").columns, 3),
     ):
         rows = [spread(total, columns, top) for total in sums]
         for position, code in enumerate(columns):
             column = [row[position] for row in rows]
             responses[code] = pd.Series(column, dtype=pd.Int64Dtype())
+    for code, answers in (("DQSEX", gender), ("DQSTUFE", level)):
+        if answers is not None:
+            responses[code] = pd.Series(answers, dtype=pd.StringDtype())
     return responses, compute_features(responses, spec)
 
 
@@ -75,8 +92,10 @@ def compute(
     phq9: list[int | None] | None = None,
     gad7: list[int | None] | None = None,
     spec: QuestionnaireSpec = SPEC,
+    gender: list[str | None] | None = None,
+    level: list[str | None] | None = None,
 ) -> MetricSet:
-    responses, features = build(res, phq9, gad7, spec)
+    responses, features = build(res, phq9, gad7, spec, gender, level)
     return resilience.compute(responses, features, spec)
 
 
@@ -188,33 +207,164 @@ def test_small_groups_are_not_suppressed() -> None:
     assert summary(metrics, NONBURDENED).n == 1
 
 
+# --- crosstab subgroups (R67) --------------------------------------------------------
+
+# Eight respondents (RES sums, gender, level). Row 6 has no RES sum; row 5 has no gender
+# and row 7 no level, so each is in no population that depends on the empty column.
+CT_RES: list[int | None] = [10, 20, 30, 40, 5, 15, None, 25]
+CT_GENDER: list[str | None] = ["W", "W", "M", "M", "D", None, "W", "M"]
+CT_LEVEL: list[str | None] = [
+    "Gym1", "Gym1", "Gym2", "Gym1", "Gym2", "Gym1", "Gym1", None,
+]  # fmt: skip
+
+# Sums of squared deviations from the mean, by hand.
+SS_M = (30 - 95 / 3) ** 2 + (40 - 95 / 3) ** 2 + (25 - 95 / 3) ** 2
+SS_GYM1 = sum((v - 21.25) ** 2 for v in (10, 20, 40, 15))
+
+# suffix -> (n, n_missing, mean, sd); the SD is hand-computed (ddof=1) where n >= 2.
+CROSSTAB_EXPECTED: dict[str, tuple[int, int, float | None, float | None]] = {
+    "w": (2, 1, 15.0, math.sqrt(50)),  # rows 0, 1 (row 6 without a sum)
+    "m": (3, 0, 95 / 3, math.sqrt(SS_M / 2)),  # rows 2, 3, 7
+    "d": (1, 0, 5.0, None),  # row 4
+    "gym1": (4, 1, 21.25, math.sqrt(SS_GYM1 / 3)),  # rows 0, 1, 3, 5, 6
+    "gym2": (2, 0, 17.5, math.sqrt(312.5)),  # rows 2, 4
+    "gym3": (0, 0, None, None),
+    "gym4": (0, 0, None, None),
+    "gym1_w": (2, 1, 15.0, math.sqrt(50)),  # rows 0, 1, 6
+    "gym1_m": (1, 0, 40.0, None),  # row 3; row 7 has no level
+    "gym1_d": (0, 0, None, None),  # row 5 has no gender
+    "gym2_w": (0, 0, None, None),
+    "gym2_m": (1, 0, 30.0, None),  # row 2
+    "gym2_d": (1, 0, 5.0, None),  # row 4
+    "gym3_w": (0, 0, None, None),
+    "gym3_m": (0, 0, None, None),
+    "gym3_d": (0, 0, None, None),
+    "gym4_w": (0, 0, None, None),
+    "gym4_m": (0, 0, None, None),
+    "gym4_d": (0, 0, None, None),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("spec", [SPEC, SPEC_V3], ids=["2026.1", "2026.2"])
+def test_crosstab_summaries(spec: QuestionnaireSpec) -> None:
+    metrics = compute(CT_RES, spec=spec, gender=CT_GENDER, level=CT_LEVEL)
+    assert set(CROSSTAB_EXPECTED) == set(CROSSTAB)
+    for suffix, (n, n_missing, mean, sd) in CROSSTAB_EXPECTED.items():
+        metric = summary(metrics, f"{TOTAL}.{suffix}")
+        assert (metric.n, metric.n_missing) == (n, n_missing), suffix
+        assert metric.mean == pytest.approx(mean), suffix
+        assert metric.sd == pytest.approx(sd), suffix
+
+
+def test_crosstab_quartiles_and_extremes() -> None:
+    metric = summary(compute(CT_RES, gender=CT_GENDER, level=CT_LEVEL), f"{TOTAL}.gym1")
+    # Values 10 15 20 40, linear quartiles.
+    assert (metric.min, metric.q1, metric.median, metric.q3, metric.max) == (
+        10.0, 13.75, 17.5, 25.0, 40.0,
+    )  # fmt: skip
+
+
+def test_total_counts_everyone_whatever_gender_and_level() -> None:
+    metrics = compute(CT_RES, gender=CT_GENDER, level=CT_LEVEL)
+    total = summary(metrics, TOTAL)
+    assert (total.n, total.n_missing) == (7, 1)
+    assert total.mean == 145 / 7
+
+
+def test_gender_populations_leave_out_empty_gender_without_counting_it_missing() -> (
+    None
+):
+    metrics = compute(CT_RES, gender=CT_GENDER, level=CT_LEVEL)
+    counted = sum(
+        summary(metrics, f"{TOTAL}.{s}").n + summary(metrics, f"{TOTAL}.{s}").n_missing
+        for s in ("w", "m", "d")
+    )
+    assert counted == 7  # the respondent with an empty gender is in none (row 5)
+
+
+def test_subgroup_with_burden_group() -> None:
+    # Row 0 burdened (PHQ-9 12), rows 1-3 not; the crosstab ids do not depend on it.
+    metrics = compute(
+        [10, 20, 30, 40], [12, 0, 0, 0], [0] * 4, gender=["W"] * 4, level=["Gym1"] * 4
+    )
+    assert summary(metrics, f"{TOTAL}.gym1_w").mean == 25.0
+    assert summary(metrics, BURDENED).mean == 10.0
+    assert summary(metrics, NONBURDENED).mean == 30.0
+
+
+def test_crosstab_ids_of_the_prototype_spec_have_the_same_codes() -> None:
+    spec_ids = {d.id for d in resilience.definitions(SPEC)}
+    assert {d.id for d in resilience.definitions(SPEC_V3)} == spec_ids
+
+
 # --- registry wiring -----------------------------------------------------------------
 
 
-def test_expected_ids() -> None:
-    assert {d.id for d in resilience.definitions(SPEC)} == {
+CROSSTAB = [
+    "w",
+    "m",
+    "d",
+    "gym1",
+    "gym2",
+    "gym3",
+    "gym4",
+    "gym1_m",
+    "gym1_w",
+    "gym1_d",
+    "gym2_m",
+    "gym2_w",
+    "gym2_d",
+    "gym3_m",
+    "gym3_w",
+    "gym3_d",
+    "gym4_m",
+    "gym4_w",
+    "gym4_d",
+]
+
+
+@pytest.mark.parametrize("spec", [SPEC, SPEC_V3], ids=["2026.1", "2026.2"])
+def test_expected_ids(spec: QuestionnaireSpec) -> None:
+    assert {d.id for d in resilience.definitions(spec)} == {
         "resilience.res.total",
         "resilience.res.total.burdened",
         "resilience.res.total.nonburdened",
+        *(f"resilience.res.total.{suffix}" for suffix in CROSSTAB),
     }
 
 
-def test_definitions_match_computed_ids_and_kinds() -> None:
-    metrics = compute(RES_SUMS, PHQ_SUMS, GAD_SUMS)
-    definitions = resilience.definitions(SPEC)
+@pytest.mark.parametrize("spec", [SPEC, SPEC_V3], ids=["2026.1", "2026.2"])
+def test_definitions_match_computed_ids_and_kinds(spec: QuestionnaireSpec) -> None:
+    metrics = compute(RES_SUMS, PHQ_SUMS, GAD_SUMS, spec)
+    definitions = resilience.definitions(spec)
     assert {d.id for d in definitions} == set(metrics)
-    default_registry(SPEC).check(metrics)
+    default_registry(spec).check(metrics)
     assert all(d.domain == "resilience" for d in definitions)
-    assert all(d.since == SPEC.version for d in definitions)
-    kinds = {d.id: d.kind for d in definitions}
-    assert {kinds[i] for i in (TOTAL, BURDENED, NONBURDENED)} == {"summary"}
+    assert all(d.since == SPEC.version for d in definitions)  # exists since 2026.1
+    assert all(d.comparable_from == SPEC.version for d in definitions)
+    assert {d.kind for d in definitions} == {"summary"}
 
 
 def test_definition_items_are_the_spec_columns() -> None:
+    columns = {
+        "DQSEX",
+        "DQSTUFE",
+        *SPEC.scale("PHQ9").columns,
+        *SPEC.scale("GAD7").columns,
+    }
     for definition in resilience.definitions(SPEC):
-        assert definition.items == RES.columns
+        assert definition.items[: len(RES.columns)] == RES.columns
         for code in definition.items:
             SPEC.question(code)
+        assert set(definition.items[len(RES.columns) :]) <= columns
+
+
+def test_subgroup_items() -> None:
+    items = {d.id: d.items[len(RES.columns) :] for d in resilience.definitions(SPEC)}
+    assert items[TOTAL] == ()
+    assert items[f"{TOTAL}.w"] == ("DQSEX",)
+    assert items[f"{TOTAL}.gym2"] == ("DQSTUFE",)
+    assert items[f"{TOTAL}.gym2_d"] == ("DQSTUFE", "DQSEX")
 
 
 # --- legacy parity ------------------------------------------------------------------
@@ -250,3 +400,53 @@ def test_legacy_parity(dataset: str) -> None:
         for key in expected.under("resilience")
         if not key.startswith("resilience.res.hist.")
     }
+
+
+# --- prototype baseline (questionnaire 2026.2) -------------------------------------
+
+PROTOTYPE = "synthetic_2026_2_600"
+#: Ids without a prototype number: the prototype has no "diverse" population.
+NOT_IN_PROTOTYPE = {f"{TOTAL}.{s}" for s in CROSSTAB if s.endswith("d")}
+
+
+def test_prototype_parity() -> None:
+    assert PROTOTYPE in expected_datasets(generator=PROTOTYPE_GENERATOR)
+    responses = read_responses(FIXTURE_DIR / "synthetic_2026_2_600.csv", "csv", SPEC_V3)
+    features = compute_features(responses, SPEC_V3)
+    metrics = compute_metrics(responses, features, SPEC_V3)
+    expected = load_expected(PROTOTYPE)
+    checked: set[str] = set()
+
+    for metric_id in resilience_ids(metrics):
+        if metric_id in NOT_IN_PROTOTYPE:
+            assert not expected.under(metric_id)
+            continue
+        metric = summary(metrics, metric_id)
+        for stat, value in (
+            ("n", metric.n),
+            ("mean", metric.mean),
+            ("sd", metric.sd),
+            ("n_missing", metric.n_missing),
+        ):
+            key = f"{metric_id}.{stat}"
+            if key not in expected:  # the prototype shows fewer statistics per group
+                continue
+            assert_parity(PROTOTYPE, key, value)
+            checked.add(key)
+
+    assert checked == set(expected.under("resilience"))
+
+
+def resilience_ids(metrics: MetricSet) -> list[str]:
+    return [metric_id for metric_id in metrics if metric_id.startswith("resilience.")]
+
+
+def test_prototype_missing_sums_are_the_english_version() -> None:
+    """24 responses have no RES answers (not asked in English); the rest has all."""
+    responses = read_responses(FIXTURE_DIR / "synthetic_2026_2_600.csv", "csv", SPEC_V3)
+    metrics = compute_metrics(responses, compute_features(responses, SPEC_V3), SPEC_V3)
+    total = summary(metrics, TOTAL)
+    assert (total.n, total.n_missing) == (576, 24)
+    assert total.n_missing == int(
+        responses[list(RES_V3.columns)].isna().all(axis=1).sum()
+    )
