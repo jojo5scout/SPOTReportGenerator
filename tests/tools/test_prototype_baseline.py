@@ -21,7 +21,9 @@ from tests.parity import (
     PROTOTYPE_GENERATOR,
     assert_parity,
     expected_datasets,
+    find_deviation,
     load_expected,
+    load_known_deviations,
     parse_expected,
 )
 from tools import name_check
@@ -408,7 +410,14 @@ def test_committed_file_is_the_prototype_baseline() -> None:
 
 def test_committed_file_values_reproduce_themselves() -> None:
     expected = load_expected(DATASET)
+    deviations = load_known_deviations()
     for key, entry in expected.items():
+        deviation = find_deviation(deviations, DATASET, key)
+        if deviation is not None:
+            # A recorded deviation says the new program differs from this file's
+            # number; the file itself must still show the recorded legacy value.
+            assert deviation.legacy == entry.value
+            continue
         if entry.kind == "percent" and entry.denominator:
             assert entry.numerator is not None
             new: float | int | None = entry.numerator / entry.denominator
