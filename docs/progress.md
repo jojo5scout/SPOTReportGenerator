@@ -20,7 +20,7 @@ definition of the tasks; this file only records their state.
 | Task | State | Branch / PR | Issue |
 |---|---|---|---|
 | R57 Subgroups and new domains | done | #80 | #66 |
-| R81 Remove metrics the report does not use | in progress | `refactor/r81-remove-unused-metrics` | #67 |
+| R81 Remove metrics the report does not use | done | #82 | #67 |
 | R58 Prototype baseline for questionnaire 2026.2 | in progress | `test/r58-prototype-baseline` | #68 |
 | R59 Demography v3 | open | | #69 |
 | R60 Symptoms v3 | open | | #70 |
@@ -36,10 +36,12 @@ definition of the tasks; this file only records their state.
 Also merged: #79 (small-school fixture with exactly one filled `HELPALL[other]`,
 63 responses; follow-up of R55 for R61).
 
-Order: R81 and R58 in parallel, then R59–R68 (at most three at a time; R65 and R66
+Order: R58 (running), then R59–R68 (at most three at a time; R65 and R66
 not together).
 
-`main` after #79: 1248 tests pass; ruff and format check clean.
+`main` after #82: 1172 tests pass; ruff and format check clean. R81 removed 29 ids
+(registry 2026.1: 48 ids, 2026.2: 47), `PatternCounts`, `top_patterns`, `metrics/stats.py`
+and 34 entries of `known_deviations.yaml`; the legacy expected files are unchanged.
 
 ## Notes for the next session
 
@@ -50,7 +52,7 @@ not together).
 - R57: `metrics/subgroups.py` is the only place for subgroup membership and
   `n` / `n_missing` (API in its module docstring and architecture §6.2.1);
   `MetricDefinition.comparable_since` exists (set on the absence ids by R64); the
-  registry builds for both specs (the `DIAGQ2` ids only for 2026.1 until R81).
+  registry builds for both specs.
 - Spec keys `item_offset` and `optional_metadata` (confirmed by Johannes) are described
   in architecture §3 "Questionnaire spec".
 - Features (R56): `burden_group`, `help_sought` (all `NA` for 2026.1), and
