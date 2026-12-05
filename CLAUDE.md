@@ -30,8 +30,8 @@ seems to require it; stop and ask instead.
 - **Never log response values or free-text answers**, also not in validation messages.
   Counts and column codes are fine.
 - **Privacy rules are fixed.** They match the previous report, which was reviewed by the
-  responsible authority. Implement them as specified in `docs/architecture.md` §9, only
-  through `present/privacy.py`. Do not add, remove or propose additional suppression
+  responsible authority, plus the small-number rule SPOT decided (ADR 0006). Implement
+  them as specified in `docs/architecture.md` §9, only through `present/privacy.py`. Do not add, remove or propose additional suppression
   rules.
 
 ## Code conventions
