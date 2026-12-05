@@ -23,23 +23,25 @@ from spot_report.metrics.association import (
     STATUS_CATEGORIES,
     category_id,
 )
-from spot_report.questionnaire import load_spec
-from tests.parity import assert_parity, expected_datasets, load_expected
+from spot_report.questionnaire import QuestionnaireSpec, load_spec
+from tests.parity import (
+    PROTOTYPE_GENERATOR,
+    assert_parity,
+    expected_datasets,
+    load_expected,
+)
 
 SPEC = load_spec("2026.1")
+SPEC_V3 = load_spec("2026.2")
+V3_FIXTURE = "synthetic_2026_2_600.csv"
 STRING = pd.StringDtype(na_value=pd.NA)
 FIXTURE_DIR = Path(__file__).parents[1] / "fixtures"
-PHQ9_ITEMS = SPEC.scale("PHQ9").columns
-GAD7_ITEMS = SPEC.scale("GAD7").columns
-TREATMENT_OPTIONS = [q.code for q in SPEC.multi_select_options("DIAGQ3")]
-NONE_OPTION = next(q.code for q in SPEC.multi_select_options("DIAGQ3") if q.none_option)
-TREATMENT = next(
-    q.code for q in SPEC.multi_select_options("DIAGQ3") if not q.none_option
-)
-OTHER_TREATMENT = SPEC.other_text("DIAGQ3")
-assert OTHER_TREATMENT is not None
 YES = SPEC.yes_code("DIAGQ0")
-NO = next(c for c in SPEC.question("DIAGQ0").codes if c != YES)
+NO = SPEC.no_code("DIAGQ0")
+YES_V3 = SPEC_V3.yes_code("DIAGQ0")
+NO_V3 = SPEC_V3.no_code("DIAGQ0")
+NO_ANSWER = SPEC_V3.no_answer_code("DIAGQ0")
+assert NO_ANSWER is not None
 
 
 @dataclass(frozen=True)
@@ -70,29 +72,40 @@ def _items(score: int | None, count: int) -> list[int | None]:
     return [None, *spread(0, count - 1)] if score is None else spread(score, count)
 
 
-def responses_for(people: Sequence[Person]) -> pd.DataFrame:
+def responses_for(
+    people: Sequence[Person],
+    spec: QuestionnaireSpec = SPEC,
+    fixture: str = "synthetic_300.xlsx",
+) -> pd.DataFrame:
     """Complete responses (first rows of a fixture) with the used columns replaced."""
-    base = read_responses(FIXTURE_DIR / "synthetic_300.xlsx", "xlsx", SPEC)
+    base = read_responses(FIXTURE_DIR / fixture, fixture.rsplit(".", 1)[1], spec)
     responses = base.head(len(people)).reset_index(drop=True)
-    for items, getter in ((PHQ9_ITEMS, "phq9"), (GAD7_ITEMS, "gad7")):
+    for scale, getter in (("PHQ9", "phq9"), ("GAD7", "gad7")):
+        items = spec.scale(scale).columns
         rows = [_items(getattr(p, getter), len(items)) for p in people]
         for position, code in enumerate(items):
             responses[code] = pd.Series(
                 [row[position] for row in rows], dtype=pd.Int64Dtype()
             )
     responses["DIAGQ0"] = pd.Series([p.diagnosis for p in people], dtype=STRING)
-    for code in TREATMENT_OPTIONS:
+    options = spec.multi_select_options("DIAGQ3")
+    none_option = next(q.code for q in options if q.none_option)
+    treatment = next(q.code for q in options if not q.none_option)
+    for question in options:
+        code = question.code
         responses[code] = pd.Series(
             [
                 "Y"
-                if (code == TREATMENT and p.treated)
-                or (code == NONE_OPTION and p.no_treatment_ticked)
+                if (code == treatment and p.treated)
+                or (code == none_option and p.no_treatment_ticked)
                 else None
                 for p in people
             ],
             dtype=STRING,
         )
-    responses[OTHER_TREATMENT.code] = pd.Series(
+    other = spec.other_text("DIAGQ3")
+    assert other is not None
+    responses[other.code] = pd.Series(
         ["x" if p.other_treatment else None for p in people], dtype=STRING
     )
     return responses
@@ -101,6 +114,11 @@ def responses_for(people: Sequence[Person]) -> pd.DataFrame:
 def compute(people: Sequence[Person]) -> MetricSet:
     responses = responses_for(people)
     return association.compute(responses, compute_features(responses, SPEC), SPEC)
+
+
+def compute_v3(people: Sequence[Person]) -> MetricSet:
+    responses = responses_for(people, SPEC_V3, V3_FIXTURE)
+    return association.compute(responses, compute_features(responses, SPEC_V3), SPEC_V3)
 
 
 def distribution(metrics: MetricSet, metric_id: str) -> Distribution:
@@ -321,3 +339,187 @@ def test_legacy_parity(dataset: str) -> None:
     assert checked == {
         key for key in expected.under("assoc") if not key.startswith("assoc.by_level.")
     }
+
+
+# --- report v3: category no_answer (2026.2, ADR 0005 §3.9) ----------------------------
+
+STATUS_V3 = (
+    "diagnosed_treated",
+    "diagnosed_untreated",
+    "not_diagnosed",
+    "no_answer",
+)
+
+# Hand-made respondents of 2026.2: category and status in the comment.
+PEOPLE_V3 = [
+    Person(12, 2, YES_V3, treated=True),  # severe, diagnosed_treated
+    Person(2, 10, YES_V3),  # severe, diagnosed_untreated
+    Person(20, 20, NO_V3),  # severe, not_diagnosed
+    Person(10, 0, NO_ANSWER),  # severe, no_answer
+    Person(15, 15, NO_ANSWER, treated=True),  # severe, no_answer (treatment ignored)
+    Person(14, 0, None),  # severe, DIAGQ0 empty: n_missing
+    Person(7, 1, NO_V3),  # medium, not_diagnosed
+    Person(4, 5, NO_ANSWER),  # medium, no_answer
+    Person(9, 9, YES_V3, no_treatment_ticked=True),  # medium, diagnosed_untreated
+    Person(0, 4, NO_ANSWER),  # mildnone, no_answer
+    Person(3, 3, YES_V3, other_treatment=True),  # mildnone, diagnosed_treated
+    Person(3, None, NO_ANSWER),  # undetermined category: in no group
+]
+
+
+def test_status_categories_follow_the_spec() -> None:
+    assert association.status_categories(SPEC) == STATUS_CATEGORIES
+    assert association.status_categories(SPEC) == (
+        "diagnosed_treated",
+        "diagnosed_untreated",
+        "not_diagnosed",
+    )
+    assert association.status_categories(SPEC_V3) == STATUS_V3
+
+
+def test_no_answer_is_the_fourth_category_and_a_partition() -> None:
+    metrics = compute_v3(PEOPLE_V3)
+    severe = distribution(metrics, category_id("severe"))
+    assert severe.categories == STATUS_V3
+    assert severe.counts == (1, 1, 1, 2)
+    # The respondent with an empty DIAGQ0 is n_missing, not a category.
+    assert (severe.n, severe.n_missing) == (5, 1)
+    assert severe.n == sum(severe.counts)
+    medium = distribution(metrics, category_id("medium"))
+    assert medium.counts == (0, 1, 1, 1)
+    assert (medium.n, medium.n_missing) == (3, 0)
+    mildnone = distribution(metrics, category_id("mildnone"))
+    assert mildnone.counts == (1, 0, 0, 1)
+    assert (mildnone.n, mildnone.n_missing) == (2, 0)
+
+
+def test_symptom_category_is_unchanged_in_v3() -> None:
+    metric = distribution(compute_v3(PEOPLE_V3), CATEGORY_ID)
+    assert metric.categories == ("mildnone", "medium", "severe")
+    assert metric.counts == (2, 3, 6)
+    assert (metric.n, metric.n_missing) == (11, 1)
+
+
+def test_not_diagnosed_is_the_no_code_only() -> None:
+    metrics = compute_v3([Person(14, 0, NO_V3), Person(14, 0, NO_ANSWER)])
+    assert counts(metrics, category_id("severe")) == (0, 0, 1, 1)
+
+
+def test_no_answer_does_not_depend_on_treatment() -> None:
+    metrics = compute_v3([Person(14, 0, NO_ANSWER, treated=True)])
+    assert counts(metrics, category_id("severe")) == (0, 0, 0, 1)
+
+
+def test_empty_diagnosis_stays_n_missing_in_v3() -> None:
+    metric = distribution(
+        compute_v3([Person(14, 0, None), Person(14, 0, NO_ANSWER)]),
+        category_id("severe"),
+    )
+    assert metric.counts == (0, 0, 0, 1)
+    assert (metric.n, metric.n_missing) == (1, 1)
+
+
+def test_no_respondents_in_v3_keeps_four_categories() -> None:
+    metric = distribution(compute_v3([]), category_id("severe"))
+    assert metric.categories == STATUS_V3
+    assert metric.counts == (0, 0, 0, 0)
+
+
+def test_2026_1_keeps_three_categories() -> None:
+    metrics = compute(PEOPLE)
+    for name in SYMPTOM_CATEGORIES:
+        assert distribution(metrics, category_id(name)).categories == STATUS_CATEGORIES
+
+
+@pytest.mark.parametrize(
+    ("spec", "fixture"),
+    [(SPEC, "synthetic_300.csv"), (SPEC_V3, V3_FIXTURE)],
+)
+def test_definitions_equal_computed_ids_on_the_fixtures(
+    spec: QuestionnaireSpec, fixture: str
+) -> None:
+    responses = read_responses(FIXTURE_DIR / fixture, "csv", spec)
+    features = compute_features(responses, spec)
+    metrics = association.compute(responses, features, spec)
+    definitions = association.definitions(spec)
+    assert {d.id for d in definitions} == set(metrics)
+    default_registry(spec).check(metrics)
+    for definition in definitions:
+        for item in definition.items:
+            spec.question(item)
+    expected = {"association.symptoms.category"}
+    expected |= {f"association.{c}.diagnosis_status" for c in SYMPTOM_CATEGORIES}
+    assert {d.id for d in definitions} == expected
+
+
+def test_v3_definitions_list_the_treatment_options_without_the_none_option() -> None:
+    definition = next(
+        d for d in association.definitions(SPEC_V3) if d.id == category_id("severe")
+    )
+    assert "DIAGQ0" in definition.items
+    options = {q.code: q.none_option for q in SPEC_V3.multi_select_options("DIAGQ3")}
+    assert sum(options.values()) == 1
+    for code, none_option in options.items():
+        assert (code in definition.items) is (not none_option)
+
+
+def test_fixture_with_no_answer_cells_has_a_fourth_category() -> None:
+    responses = read_responses(FIXTURE_DIR / V3_FIXTURE, "csv", SPEC_V3)
+    metrics = association.compute(
+        responses, compute_features(responses, SPEC_V3), SPEC_V3
+    )
+    no_answer = sum(
+        distribution(metrics, category_id(c)).counts[3] for c in SYMPTOM_CATEGORIES
+    )
+    assert no_answer == (
+        responses["DIAGQ0"] == NO_ANSWER
+    ).sum() - _undetermined_refusals(responses)
+
+
+def _undetermined_refusals(responses: pd.DataFrame) -> int:
+    features = compute_features(responses, SPEC_V3)
+    refused = responses["DIAGQ0"] == NO_ANSWER
+    return int((refused & features["symptom_category"].isna()).sum())
+
+
+# --- prototype parity (R58 baseline, questionnaire 2026.2) ----------------------------
+
+PROTOTYPE = "synthetic_2026_2_600"
+
+
+def test_prototype_baseline_is_registered() -> None:
+    assert PROTOTYPE in expected_datasets(generator=PROTOTYPE_GENERATOR)
+
+
+def test_prototype_parity() -> None:
+    """Every association number of the prototype matches (no deviation recorded).
+
+    ``diagnosed_untreated`` is the prototype's diagnosed minus treated; the prototype's
+    ``n`` is the size of the category, here equal to the metric's ``n`` because the
+    fixture has no empty ``DIAGQ0``.
+    """
+    responses = read_responses(FIXTURE_DIR / V3_FIXTURE, "csv", SPEC_V3)
+    metrics = compute_metrics(responses, compute_features(responses, SPEC_V3), SPEC_V3)
+    expected = load_expected(PROTOTYPE)
+    keys = set(expected.under("association"))
+    checked: set[str] = set()
+    for key in sorted(keys):
+        parts = key.split(".")
+        metric_id = ".".join(parts[:3])
+        metric = distribution(metrics, metric_id)
+        if parts[3] == "n":
+            value = metric.n
+        else:
+            index = metric.categories.index(parts[4])
+            if parts[3] == "count":
+                value = metric.counts[index]
+            else:
+                assert parts[3] == "pct"
+                assert metric.shares is not None
+                value = metric.shares[index]
+        if metric_id == CATEGORY_ID:
+            assert metric.n_missing == 0
+        assert_parity(PROTOTYPE, key, value)
+        checked.add(key)
+    assert checked == keys
+    assert any(".no_answer" in key for key in checked)
