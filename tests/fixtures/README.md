@@ -21,7 +21,7 @@ responses `short`) is imitated, see `docs/architecture.md` §3.
 | `synthetic_500.csv` | 500 | 75 | LimeSurvey CSV, generated from the XLSX |
 | `synthetic_800.csv` | 800 | 75 | LimeSurvey CSV, generated from the XLSX |
 | `synthetic_2026_2_600.csv` | 600 | 79 | LimeSurvey CSV, questionnaire 2026.2, imported (see below) |
-| `synthetic_2026_2_small.csv` | 55 | 79 | LimeSurvey CSV, questionnaire 2026.2, small school derived from the 600 |
+| `synthetic_2026_2_small.csv` | 63 | 79 | LimeSurvey CSV, questionnaire 2026.2, small school derived from the 600 |
 
 The files without `2026_2` in the name are for questionnaire 2026.1. For these, the XLSX files are the source. The CSV files are generated from them in the format of
 the LimeSurvey CSV export (UTF-8 without BOM, comma, LF line endings, one heading row
@@ -97,20 +97,23 @@ source. The source is never copied as is and its path is not stored here.
 The **small-school fixture** is derived from the 600 responses by a fixed rule, without
 randomness and without edited cells: for each school level x gender cell, the first `k`
 responses of that cell in file order are kept (the quotas are `SMALL_SCHOOL_QUOTAS` in
-the tool). The result has 55 responses; the cells are
+the tool). The result has 63 responses; the cells are
 
 | Level | `M` | `W` | `D` | Level total |
 |---|---|---|---|---|
 | `Gym1` | 9 | 12 | 1 | 22 |
 | `Gym2` | 6 | 10 | 0 | 16 |
 | `Gym3` | 3 | 6 | 2 | 11 |
-| `Gym4` | 0 | 4 | 2 | 6 |
+| `Gym4` | 12 | 0 | 2 | 14 |
 
-so there are cells with 10 or more (2), 5 to 9 (3), 1 to 4 (5) and 0 (2) respondents,
+so there are cells with 10 or more (3), 5 to 9 (3), 1 to 4 (4) and 0 (2) respondents,
 a "diverse" group of 5, and a whole school above the minimum of 10 (privacy rule 1).
 It contains `DIAGQ0` `NOANS` (1 response) and `HELPNEED` `HNOAN` (4 responses). The tool
-refuses to write the fixture if a quota cannot be filled or one of these answers is
-missing. The small school has no filled `[other]` text, `ANGE2` is filled in 12 responses.
+refuses to write the fixture if a quota cannot be filled, one of these answers is
+missing or `HELPALL[other]` is not filled in exactly one response. That one filled
+`HELPALL[other]` (in `Gym4` `M`) gives the help source `other` a count below 5 (shown as
+`<5`, ADR 0006); `DIAGQ1[other]` and `DIAGQ3[other]` are empty, `ANGE2` is filled in 14
+responses.
 
 To regenerate or check (the source is not in the repository, ask the maintainers where
 the synthetic dataset is kept):

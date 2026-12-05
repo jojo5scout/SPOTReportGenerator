@@ -49,8 +49,17 @@ def _answer(code: str, spec: QuestionnaireSpec) -> str:
             return "1980-01-01 00:00:00" if code == "submitdate" else "x"
 
 
+HELP_OTHER = "HELPALL[other]"
+HELP_OTHER_ROW = 2  # position in its cell of the only response with HELPALL[other]
+HELP_OTHER_CELL = ("Gym4", "M")
+
+
 def make_source(path: Path, *, free_text_every: int = 2) -> Path:
-    """14 responses in each of the 12 level x gender cells, every second with texts."""
+    """14 responses in each of the 12 level x gender cells, every second with texts.
+
+    ``HELPALL[other]`` is filled in one response only, the second of ``Gym4 x M``, which
+    the small school keeps (it needs exactly one).
+    """
     rows = []
     number = 0
     for level in LEVELS:
@@ -69,6 +78,11 @@ def make_source(path: Path, *, free_text_every: int = 2) -> Path:
                 for code in SPEC.free_text_columns:
                     if number % free_text_every:
                         row[code] = ""
+                in_cell = (number - 1) % PER_CELL + 1
+                if (level, gender) != HELP_OTHER_CELL or in_cell != HELP_OTHER_ROW:
+                    row[HELP_OTHER] = ""
+                else:
+                    row[HELP_OTHER] = SECRET
                 rows.append(row)
     return write_rows(path, HEADINGS, rows)
 
@@ -210,6 +224,30 @@ def test_small_school_needs_prefer_not_to_answer(
     frame.to_csv(path, index=False, lineterminator="\n")
     assert main([str(path), "--output-dir", str(tmp_path)]) == 1
     assert "HELPNEED" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("filled", [0, 2])
+def test_small_school_needs_exactly_one_help_other(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], filled: int
+) -> None:
+    frame = pd.read_csv(make_source(tmp_path / "ok.csv"), dtype=str).fillna("")
+    level, gender = HELP_OTHER_CELL
+    cell = (frame["DQSTUFE"] == level) & (frame["DQSEX"] == gender)
+    rows = frame.index[cell][:filled]
+    frame[HELP_OTHER] = ""
+    frame.loc[rows, HELP_OTHER] = SECRET
+    path = tmp_path / "help_other.csv"
+    frame.to_csv(path, index=False, lineterminator="\n")
+    assert main([str(path), "--output-dir", str(tmp_path)]) == 1
+    assert HELP_OTHER in capsys.readouterr().err
+
+
+def test_small_school_has_one_help_other(source: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    assert main([str(source), "--output-dir", str(out)]) == 0
+    small = read_csv_responses(out / SMALL_NAME, SPEC)
+    assert int(small[HELP_OTHER].notna().sum()) == 1
 
 
 def test_check_mode_writes_nothing_and_detects_stale_fixtures(
