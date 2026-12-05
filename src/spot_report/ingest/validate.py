@@ -8,7 +8,8 @@ responses are plausible is a later stage (quality, R48-R50).
 Rules
 -----
 ``missing_column``     a required column of the spec is absent
-``invalid_code``       single-choice cell not among the allowed codes
+``invalid_code``       single-choice cell not among the allowed codes, or a cell of
+                       the spec's language column not among its language codes
 ``invalid_marker``     multi-select option cell is not the ``selected`` code
 ``out_of_range``       numeric cell outside the inclusive range of the spec
 ``not_an_integer``     numeric cell that is not an integer (the reader left the
@@ -22,9 +23,9 @@ Rules
 All findings are errors. A finding holds a rule, a column code and a count of
 offending cells (or rows), never a response value, a response id or row contents.
 Empty cells (``NA``) are never counted by any rule, also not when a column is empty
-for every respondent (decision D12). Free-text columns, metadata other than the
-response id and columns unknown to the spec are not value-checked, and unknown
-columns are not a finding.
+for every respondent (decision D12). Free-text columns, metadata (except the
+response id and the spec's language column) and columns unknown to the spec are not
+value-checked, and unknown columns are not a finding.
 """
 
 from __future__ import annotations
@@ -133,6 +134,11 @@ def validate(responses: pd.DataFrame, spec: QuestionnaireSpec) -> tuple[Finding,
                 )
             case _:
                 continue
+
+    if spec.language is not None and spec.language.column in present:
+        cells = responses[spec.language.column].dropna().astype("string")
+        bad = ~cells.isin(spec.language.codes)
+        findings.append(_error(Rule.INVALID_CODE, spec.language.column, int(bad.sum())))
 
     if spec.response_id in unconverted:
         findings.extend(

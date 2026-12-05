@@ -2,11 +2,14 @@
 
 A spec lists every column the survey export may contain: its code, the allowed answer
 codes or numeric range, the scale it belongs to and which columns are multi-select
-options. For a yes/no question it may name the code that means yes, and for a
-multi-select question the option that means "none of the others"; the derived features
-(``features.py``) read these instead of hard-coding answer codes. It holds codes and
-scoring facts only, never item texts. Display conditions are not modelled
-(architecture D12).
+options. For a yes/no question it may name the code that means yes (and the code that
+means "prefer not to answer"), for a multi-select question the option that means "none
+of the others", and for single-choice and multi-select questions named groups of codes.
+A scale may list reverse-scored items and an offset added to every item score, and the
+spec may name one metadata column as the analysed language column (ADR 0005 §3.6). The
+derived features (``features.py``) and the metrics read these instead of hard-coding
+answer codes. It holds codes and scoring facts only, never item texts. Display
+conditions are not modelled (architecture D12).
 
 Specs live as YAML files in the ``specs`` folder next to this module and are loaded
 with :func:`load_spec`. The structure is validated on load.
@@ -24,6 +27,10 @@ from typing import Any
 import yaml
 
 _VERSION_PATTERN = re.compile(r"[0-9A-Za-z][0-9A-Za-z._-]*")
+# Group names become a segment of metric ids, e.g. ``help.source_group.school.seekers``.
+_GROUP_NAME_PATTERN = re.compile(r"[a-z0-9][a-z0-9_]*")
+# The member of a multi-select code group that stands for its free-text "other" column.
+OTHER = "other"
 _SPECS_PACKAGE = "spot_report.questionnaire"
 _SPECS_DIR = "specs"
 _SUFFIX = ".yaml"
@@ -57,9 +64,11 @@ class Question:
     ``codes`` holds the allowed answer codes of a single-choice column;
     ``min_value`` and ``max_value`` the inclusive integer range of a numeric column;
     ``selected`` the code that marks a ticked multi-select option (empty cell means
-    not selected). ``yes_code`` is set on a single-choice question with exactly two
-    codes and names the one that means yes (the other one means no). ``none_option``
-    marks the multi-select option that means "none of the other options". ``group``
+    not selected). ``yes_code`` is set on a single-choice yes/no question and names
+    the code that means yes; the question has exactly two codes (the other one means
+    no), or three if ``no_answer_code`` names the code that means "prefer not to
+    answer". ``none_option`` marks the multi-select option that means "none of the
+    other options". ``group``
     names the question a column belongs to (multi-select options and their free-text
     "other" column), ``scale`` the scale a numeric item belongs to. Optional columns
     (``required=False``) may be absent from a file.
@@ -75,7 +84,16 @@ class Question:
     scale: str | None = None
     required: bool = True
     yes_code: str | None = None
+    no_answer_code: str | None = None
     none_option: bool = False
+
+    @property
+    def no_code(self) -> str | None:
+        """The code that means no in a yes/no question, else ``None``."""
+        if self.yes_code is None:
+            return None
+        rest = [c for c in self.codes if c not in (self.yes_code, self.no_answer_code)]
+        return rest[0]
 
 
 @dataclass(frozen=True)
@@ -85,8 +103,38 @@ class Subscale:
 
 
 @dataclass(frozen=True)
+class CodeGroup:
+    """A named set of answer codes of one question; a scoring rule, not a label.
+
+    ``question`` is a single-choice column code or the group code of a multi-select
+    question. ``codes`` are answer codes of the single-choice question, or option codes
+    of the multi-select question (``FAMI``, not ``HELPALL[FAMI]``), where :data:`OTHER`
+    stands for its free-text "other" column.
+    """
+
+    question: str
+    name: str
+    codes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class LanguageColumn:
+    """The one metadata column that is analysed: the language of the response."""
+
+    column: str
+    codes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Scale:
-    """A named set of item columns that share one integer range."""
+    """A named set of item columns that share one integer range.
+
+    ``min_value`` and ``max_value`` are the range of the answers as exported. The score
+    of an item is the answer, or ``min_value + max_value - answer`` for a column listed
+    in ``reverse``, plus ``item_offset`` (e.g. +1 to move answers 0-5 to the basis
+    1-6 of a later questionnaire version, ADR 0005 §3.8). Features and metrics read
+    these rules from the spec; nothing is hard-coded.
+    """
 
     name: str
     scoring: Scoring
@@ -94,6 +142,18 @@ class Scale:
     max_value: int
     columns: tuple[str, ...]
     subscales: tuple[Subscale, ...] = ()
+    reverse: tuple[str, ...] = ()
+    item_offset: int = 0
+
+    @property
+    def score_min(self) -> int:
+        """Lowest item score after reversal and offset."""
+        return self.min_value + self.item_offset
+
+    @property
+    def score_max(self) -> int:
+        """Highest item score after reversal and offset."""
+        return self.max_value + self.item_offset
 
     def subscale(self, name: str) -> Subscale:
         for subscale in self.subscales:
@@ -110,6 +170,8 @@ class QuestionnaireSpec:
     response_id: str
     questions: tuple[Question, ...]
     scales: tuple[Scale, ...]
+    groups: tuple[CodeGroup, ...] = ()
+    language: LanguageColumn | None = None
     _by_code: Mapping[str, Question] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -131,6 +193,21 @@ class QuestionnaireSpec:
             scale_names.add(scale.name)
             self._check_scale(scale)
 
+        group_names: set[tuple[str, str]] = set()
+        for group in self.groups:
+            key = (group.question, group.name)
+            if key in group_names:
+                raise SpecError(f"Duplicate code group: {group.question}.{group.name}")
+            group_names.add(key)
+            self._check_group(group)
+
+        if self.language is not None:
+            column = by_code.get(self.language.column)
+            if column is None or column.kind is not QuestionKind.METADATA:
+                raise SpecError(
+                    f"Language column {self.language.column} is not a metadata column"
+                )
+
     def _check_scale(self, scale: Scale) -> None:
         if not scale.columns:
             raise SpecError(f"Scale {scale.name} has no columns")
@@ -146,6 +223,40 @@ class QuestionnaireSpec:
                     f"Subscale {scale.name}.{subscale.name} has columns outside "
                     f"the scale: {outside}"
                 )
+        if len(set(scale.reverse)) != len(scale.reverse):
+            raise SpecError(f"Scale {scale.name} lists a reversed column twice")
+        outside = [c for c in scale.reverse if c not in scale.columns]
+        if outside:
+            raise SpecError(
+                f"Scale {scale.name} reverses columns outside the scale: {outside}"
+            )
+
+    def _check_group(self, group: CodeGroup) -> None:
+        where = f"Code group {group.question}.{group.name}"
+        if not _GROUP_NAME_PATTERN.fullmatch(group.name):
+            raise SpecError(f"{where}: name must match {_GROUP_NAME_PATTERN.pattern}")
+        if not group.codes:
+            raise SpecError(f"{where} has no codes")
+        if len(set(group.codes)) != len(group.codes):
+            raise SpecError(f"{where} lists a code twice")
+        question = self._by_code.get(group.question)
+        if question is not None and question.kind is QuestionKind.SINGLE_CHOICE:
+            allowed = set(question.codes)
+        elif group.question in self.multi_select_groups:
+            allowed = {
+                _option_code(q.code, group.question)
+                for q in self.multi_select_options(group.question)
+            }
+            if self.other_text(group.question) is not None:
+                allowed.add(OTHER)
+        else:
+            raise SpecError(
+                f"{where}: {group.question} is neither a single-choice nor a "
+                "multi-select question"
+            )
+        unknown = [c for c in group.codes if c not in allowed]
+        if unknown:
+            raise SpecError(f"{where} has unknown codes: {unknown}")
 
     # --- lookups -----------------------------------------------------------------
 
@@ -167,6 +278,45 @@ class QuestionnaireSpec:
         if question.yes_code is None:
             raise KeyError(f"Column {code} is not a yes/no question")
         return question.yes_code
+
+    def no_answer_code(self, code: str) -> str | None:
+        """The "prefer not to answer" code of the yes/no question ``code``, if any."""
+        self.yes_code(code)
+        return self.question(code).no_answer_code
+
+    def no_code(self, code: str) -> str:
+        """The answer code that means no in the yes/no question ``code``."""
+        self.yes_code(code)
+        no = self.question(code).no_code
+        assert no is not None
+        return no
+
+    def groups_of(self, question: str) -> tuple[CodeGroup, ...]:
+        """The code groups of a question, in spec order (empty if it has none)."""
+        return tuple(g for g in self.groups if g.question == question)
+
+    def code_group(self, question: str, name: str) -> CodeGroup:
+        for group in self.groups:
+            if group.question == question and group.name == name:
+                return group
+        raise KeyError(f"Question {question} has no code group {name}")
+
+    def code_group_columns(self, question: str, name: str) -> tuple[str, ...]:
+        """Column codes of a multi-select code group, :data:`OTHER` resolved.
+
+        ``OTHER`` becomes the question's free-text "other" column.
+        """
+        if question not in self.multi_select_groups:
+            raise KeyError(f"Unknown multi-select question: {question}")
+        columns = []
+        for code in self.code_group(question, name).codes:
+            if code == OTHER:
+                other = self.other_text(question)
+                assert other is not None  # checked on construction
+                columns.append(other.code)
+            else:
+                columns.append(f"{question}[{code}]")
+        return tuple(columns)
 
     def other_text(self, group: str) -> Question | None:
         """The free-text "other" column of a multi-select question, if it has one."""
@@ -262,26 +412,46 @@ def load_spec(version: str) -> QuestionnaireSpec:
 def spec_from_mapping(data: object) -> QuestionnaireSpec:
     """Build a spec from parsed YAML, validating structure and values."""
     top = _mapping(
-        data, "spec", allowed={"version", "response_id", "metadata"} | _SECTIONS
+        data,
+        "spec",
+        allowed={"version", "response_id", "metadata", "optional_metadata", "language"}
+        | _SECTIONS,
     )
     questions: list[Question] = []
+    groups: list[CodeGroup] = []
 
     metadata = _string_list(top.get("metadata"), "metadata")
     questions.extend(Question(code, QuestionKind.METADATA) for code in metadata)
+    optional_metadata = _string_list(
+        top.get("optional_metadata", []), "optional_metadata"
+    )
+    questions.extend(
+        Question(code, QuestionKind.METADATA, required=False)
+        for code in optional_metadata
+    )
 
     for code, body in _mapping(top.get("single_choice", {}), "single_choice").items():
         where = f"single_choice.{code}"
-        fields = _mapping(body, where, allowed={"codes", "required", "yes_code"})
+        fields = _mapping(
+            body,
+            where,
+            allowed={"codes", "required", "yes_code", "no_answer_code", "groups"},
+        )
         codes = _codes(fields.get("codes"), f"{where}.codes")
+        yes, no_answer = _yes_no_codes(
+            fields.get("yes_code"), fields.get("no_answer_code"), codes, where
+        )
         questions.append(
             Question(
                 _str(code, where),
                 QuestionKind.SINGLE_CHOICE,
                 codes=codes,
                 required=_bool(fields.get("required", True), f"{where}.required"),
-                yes_code=_yes_code(fields.get("yes_code"), codes, f"{where}.yes_code"),
+                yes_code=yes,
+                no_answer_code=no_answer,
             )
         )
+        groups.extend(_groups(code, fields.get("groups", {}), f"{where}.groups"))
 
     for code, body in _mapping(top.get("numeric", {}), "numeric").items():
         where = f"numeric.{code}"
@@ -297,7 +467,10 @@ def spec_from_mapping(data: object) -> QuestionnaireSpec:
             )
         )
 
-    questions.extend(_multi_select(top.get("multi_select", {})))
+    for group, body in _mapping(top.get("multi_select", {}), "multi_select").items():
+        where = f"multi_select.{group}"
+        questions.extend(_multi_select(_str(group, where), body))
+        groups.extend(_groups(group, body.get("groups", {}), f"{where}.groups"))
     questions.extend(_free_text(top.get("free_text", [])))
 
     scales: list[Scale] = []
@@ -315,49 +488,76 @@ def spec_from_mapping(data: object) -> QuestionnaireSpec:
             for column in scale.columns
         )
 
+    language = top.get("language")
     return QuestionnaireSpec(
         version=_str(top.get("version"), "version"),
         response_id=_str(top.get("response_id"), "response_id"),
         questions=tuple(questions),
         scales=tuple(scales),
+        groups=tuple(groups),
+        language=None if language is None else _language(language),
     )
 
 
 _SECTIONS = {"single_choice", "numeric", "multi_select", "free_text", "scales"}
 
 
-def _multi_select(raw: object) -> list[Question]:
-    questions: list[Question] = []
-    for group, body in _mapping(raw, "multi_select").items():
-        where = f"multi_select.{group}"
-        fields = _mapping(
-            body,
-            where,
-            allowed={"selected", "options", "optional_options", "none_option"},
+def _multi_select(group: str, body: object) -> list[Question]:
+    where = f"multi_select.{group}"
+    fields = _mapping(
+        body,
+        where,
+        allowed={"selected", "options", "optional_options", "none_option", "groups"},
+    )
+    selected = _str(fields.get("selected"), f"{where}.selected")
+    required = _string_list(fields.get("options"), f"{where}.options")
+    optional = _string_list(
+        fields.get("optional_options", []), f"{where}.optional_options"
+    )
+    if OTHER in (*required, *optional):
+        raise SpecError(f"{where}: {OTHER!r} is reserved for the free-text column")
+    none_option = fields.get("none_option")
+    if none_option is not None and (
+        _str(none_option, f"{where}.none_option") not in (*required, *optional)
+    ):
+        raise SpecError(f"{where}.none_option must be one of the options")
+    return [
+        Question(
+            f"{group}[{option}]",
+            QuestionKind.MULTI_SELECT_OPTION,
+            selected=selected,
+            group=group,
+            required=is_required,
+            none_option=option == none_option,
         )
-        selected = _str(fields.get("selected"), f"{where}.selected")
-        required = _string_list(fields.get("options"), f"{where}.options")
-        optional = _string_list(
-            fields.get("optional_options", []), f"{where}.optional_options"
+        for options, is_required in ((required, True), (optional, False))
+        for option in options
+    ]
+
+
+def _groups(question: str, raw: object, where: str) -> list[CodeGroup]:
+    """Code groups of one question; membership is checked by the spec."""
+    return [
+        CodeGroup(
+            question=question,
+            name=_str(name, where),
+            codes=tuple(_string_list(codes, f"{where}.{name}")),
         )
-        none_option = fields.get("none_option")
-        if none_option is not None and (
-            _str(none_option, f"{where}.none_option") not in (*required, *optional)
-        ):
-            raise SpecError(f"{where}.none_option must be one of the options")
-        questions.extend(
-            Question(
-                f"{group}[{option}]",
-                QuestionKind.MULTI_SELECT_OPTION,
-                selected=selected,
-                group=_str(group, where),
-                required=is_required,
-                none_option=option == none_option,
-            )
-            for options, is_required in ((required, True), (optional, False))
-            for option in options
-        )
-    return questions
+        for name, codes in _mapping(raw, where).items()
+    ]
+
+
+def _language(raw: object) -> LanguageColumn:
+    fields = _mapping(raw, "language", allowed={"column", "codes"})
+    return LanguageColumn(
+        column=_str(fields.get("column"), "language.column"),
+        codes=_codes(fields.get("codes"), "language.codes"),
+    )
+
+
+def _option_code(column: str, group: str) -> str:
+    """``FAMI`` from the option column ``HELPALL[FAMI]`` of the question ``HELPALL``."""
+    return column.removeprefix(f"{group}[").removesuffix("]")
 
 
 def _free_text(raw: object) -> list[Question]:
@@ -381,7 +581,11 @@ def _free_text(raw: object) -> list[Question]:
 
 def _scale(name: str, raw: object) -> Scale:
     where = f"scales.{name}"
-    fields = _mapping(raw, where, allowed={"scoring", "range", "columns", "subscales"})
+    fields = _mapping(
+        raw,
+        where,
+        allowed={"scoring", "range", "columns", "subscales", "reverse", "item_offset"},
+    )
     try:
         scoring = Scoring(fields.get("scoring"))
     except ValueError:
@@ -401,6 +605,9 @@ def _scale(name: str, raw: object) -> Scale:
             fields.get("subscales", {}), f"{where}.subscales"
         ).items()
     )
+    offset = fields.get("item_offset", 0)
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise SpecError(f"{where}.item_offset must be an integer")
     return Scale(
         name=name,
         scoring=scoring,
@@ -408,6 +615,8 @@ def _scale(name: str, raw: object) -> Scale:
         max_value=high,
         columns=tuple(_string_list(fields.get("columns"), f"{where}.columns")),
         subscales=subscales,
+        reverse=tuple(_string_list(fields.get("reverse", []), f"{where}.reverse")),
+        item_offset=offset,
     )
 
 
@@ -453,13 +662,34 @@ def _codes(value: object, where: str) -> tuple[str, ...]:
     return tuple(codes)
 
 
-def _yes_code(value: object, codes: tuple[str, ...], where: str) -> str | None:
-    if value is None:
-        return None
-    yes = _str(value, where)
-    if len(codes) != 2 or yes not in codes:
-        raise SpecError(f"{where} must be one of exactly two codes")
-    return yes
+def _yes_no_codes(
+    yes_value: object, no_answer_value: object, codes: tuple[str, ...], where: str
+) -> tuple[str | None, str | None]:
+    """``yes_code`` and ``no_answer_code`` of a single-choice question.
+
+    A yes code is one of exactly two codes, or of three when a no-answer code names
+    the third one besides yes and no. A no-answer code needs a yes code.
+    """
+    if yes_value is None:
+        if no_answer_value is not None:
+            raise SpecError(f"{where}.no_answer_code needs a yes_code")
+        return None, None
+    yes = _str(yes_value, f"{where}.yes_code")
+    if no_answer_value is None:
+        if len(codes) != 2 or yes not in codes:
+            raise SpecError(f"{where}.yes_code must be one of exactly two codes")
+        return yes, None
+    no_answer = _str(no_answer_value, f"{where}.no_answer_code")
+    if len(codes) != 3 or yes not in codes:
+        raise SpecError(
+            f"{where}.yes_code must be one of exactly three codes "
+            "when a no_answer_code is given"
+        )
+    if no_answer not in codes or no_answer == yes:
+        raise SpecError(
+            f"{where}.no_answer_code must be a code other than the yes code"
+        )
+    return yes, no_answer
 
 
 def _int_range(low: object, high: object, where: str) -> tuple[int, int]:

@@ -217,7 +217,7 @@ All findings are errors; each has a rule, a column code and a count of offending
 | Rule | Meaning |
 |---|---|
 | `missing_column` | a required column of the spec is absent (optional columns may be) |
-| `invalid_code` | single-choice cell not among the allowed codes |
+| `invalid_code` | single-choice cell not among the allowed codes, or a cell of the spec's language column not among its language codes |
 | `invalid_marker` | multi-select option cell not equal to the `selected` code |
 | `out_of_range` | numeric cell outside the inclusive range of the spec |
 | `not_an_integer` | numeric cell that is not an integer (column left as text by the reader) |
@@ -225,8 +225,9 @@ All findings are errors; each has a rule, a column code and a count of offending
 | `unreadable_file`, `invalid_manifest`, `unknown_version` | the bundle cannot be read; the message is the reason from the reader and contains no cell values |
 
 Empty cells are never counted by any rule, not even in a column that is empty for every
-respondent (D12). Free-text columns, metadata other than the response id and columns
-the spec does not know are not value-checked; an unknown column is not a finding.
+respondent (D12). Free-text columns, metadata (except the response id and the language
+column, ADR 0005 §3.6) and columns the spec does not know are not value-checked; an
+unknown column is not a finding.
 `spot-report validate <bundle>` prints one line per finding and exits with code 3 if
 there is an error.
 
