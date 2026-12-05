@@ -169,7 +169,7 @@ def test_small_school_fixture_has_the_designed_cells() -> None:
     df = load_fixture(FIXTURE_DIR / SMALL_2026_2)
     spec = load_spec("2026.2")
     # Whole school: at least 10 respondents (privacy rule 1), but a small sample.
-    assert 30 <= len(df) <= 60
+    assert 30 <= len(df) <= 70
     assert df["id"].is_unique
     levels = spec.question("DQSTUFE").codes
     genders = spec.question("DQSEX").codes
@@ -190,3 +190,5 @@ def test_small_school_fixture_has_the_designed_cells() -> None:
     # "Prefer not to answer" answers.
     assert int((df["DIAGQ0"] == spec.no_answer_code("DIAGQ0")).sum()) >= 1
     assert int((df["HELPNEED"] == spec.no_answer_code("HELPNEED")).sum()) >= 1
+    # Exactly one filled HELPALL[other]: the help source "other" with a count of 1 to 4.
+    assert int(df["HELPALL[other]"].notna().sum()) == 1

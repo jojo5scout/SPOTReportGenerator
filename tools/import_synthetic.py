@@ -20,10 +20,12 @@ Small-school fixture
 It is derived from the full data by a fixed rule, with no randomness and no edited
 cell: for every school level x gender cell (``SMALL_SCHOOL_QUOTAS``) the first ``k``
 responses of that cell in file order are kept, in file order. The quotas give cells
-with 10 or more, 5 to 9, 1 to 4 and 0 respondents, a "diverse" group below 10 and a
-whole school of at least 10 respondents. The tool refuses to write the fixture if the
-source has too few rows for a quota or if the result lacks a "prefer not to answer"
-answer in ``DIAGQ0`` or ``HELPNEED`` (the codes of the spec).
+with 10 or more, 5 to 9, 1 to 4 and 0 respondents, a "diverse" group below 10, a
+whole school of at least 10 respondents and exactly one filled ``HELPALL[other]`` (the
+help source "other" with a count below 5). The tool refuses to write the fixture if the
+source has too few rows for a quota, if the result lacks a "prefer not to answer"
+answer in ``DIAGQ0`` or ``HELPNEED`` (the codes of the spec) or if it does not have
+exactly one filled ``HELPALL[other]``.
 
 Usage::
 
@@ -61,11 +63,13 @@ LEVEL_COLUMN = "DQSTUFE"
 GENDER_COLUMN = "DQSEX"
 DIAGNOSIS_COLUMN = "DIAGQ0"
 HELP_NEED_COLUMN = "HELPNEED"
+HELP_OTHER_COLUMN = "HELPALL[other]"
 
 # Respondents kept per (school level, gender) cell of the small-school fixture.
-# Cell sizes: 10 or more (Gym1 W, Gym2 W), 5 to 9 (Gym1 M, Gym2 M, Gym3 W), 1 to 4
-# (Gym1 D, Gym3 M, Gym3 D, Gym4 W, Gym4 D), 0 (Gym2 D, Gym4 M); 55 in total, 5 of them
-# diverse.
+# Cell sizes: 10 or more (Gym1 W, Gym2 W, Gym4 M), 5 to 9 (Gym1 M, Gym2 M, Gym3 W),
+# 1 to 4 (Gym1 D, Gym3 M, Gym3 D, Gym4 D), 0 (Gym2 D, Gym4 W); 63 in total, 5 of them
+# diverse. The 12 responses of Gym4 M include the only filled HELPALL[other] among the
+# kept rows of the 600-response source.
 SMALL_SCHOOL_QUOTAS: Mapping[tuple[str, str], int] = {
     ("Gym1", "M"): 9,
     ("Gym1", "W"): 12,
@@ -76,8 +80,8 @@ SMALL_SCHOOL_QUOTAS: Mapping[tuple[str, str], int] = {
     ("Gym3", "M"): 3,
     ("Gym3", "W"): 6,
     ("Gym3", "D"): 2,
-    ("Gym4", "M"): 0,
-    ("Gym4", "W"): 4,
+    ("Gym4", "M"): 12,
+    ("Gym4", "W"): 0,
     ("Gym4", "D"): 2,
 }
 MIN_SCHOOL_SIZE = 10  # privacy rule 1: no report below 10 respondents
@@ -171,6 +175,9 @@ def small_school_findings(small: pd.DataFrame, spec: QuestionnaireSpec) -> list[
         no_answer = spec.no_answer_code(code)
         if no_answer is None or not (small[code] == no_answer).any():
             problems.append(f"no 'prefer not to answer' answer in {code}")
+    other = int(small[HELP_OTHER_COLUMN].notna().sum())
+    if other != 1:
+        problems.append(f"{HELP_OTHER_COLUMN} filled in {other} responses, not 1")
     return problems
 
 
