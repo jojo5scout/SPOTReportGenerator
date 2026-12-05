@@ -1,8 +1,9 @@
 """Metric registry: which ids exist, of which kind, and what they depend on.
 
 Architecture section 6.2: the registry records for every metric id its kind, domain, the
-questionnaire items (column codes) it depends on, and since which questionnaire version
-it exists. There is no mutable module-level registry: every domain module exposes a
+questionnaire items (column codes) it depends on, since which questionnaire version
+it exists and since which version its numbers are comparable (ADR 0005 §3.8). There is
+no mutable module-level registry: every domain module exposes a
 tuple of :class:`MetricDefinition` and one function assembles a :class:`MetricRegistry`
 from all of them.
 """
@@ -44,6 +45,14 @@ class MetricDefinition:
 
     ``items`` are the questionnaire column codes the metric depends on; ``since`` is
     the first questionnaire version (for example ``"2026.1"``) for which it exists.
+
+    ``comparable_since`` is the first questionnaire version whose numbers are
+    comparable under the id (ADR 0005 §3.8, Q8): it is set for an id whose question
+    changed meaning between versions, e.g. ``"2026.2"`` for an id that exists since
+    ``"2026.1"``; the comparison engine reads it (roadmap R46). The default ``None``
+    means "comparable since ``since``", i.e. across every version in which the id
+    exists; :attr:`comparable_from` gives the effective version. It is validated like
+    ``since``; versions are not ordered here, so it is not checked against ``since``.
     """
 
     id: str
@@ -51,6 +60,7 @@ class MetricDefinition:
     domain: str
     items: tuple[str, ...]
     since: str
+    comparable_since: str | None = None
 
     def __post_init__(self) -> None:
         validate_metric_id(self.id)
@@ -72,6 +82,19 @@ class MetricDefinition:
             self.since
         ):
             raise RegistryError(f"Metric {self.id}: invalid since version")
+        if self.comparable_since is not None and (
+            not isinstance(self.comparable_since, str)
+            or not _VERSION_PATTERN.fullmatch(self.comparable_since)
+        ):
+            raise RegistryError(f"Metric {self.id}: invalid comparable_since version")
+
+    @property
+    def comparable_from(self) -> str:
+        """The first questionnaire version whose numbers are comparable under the id.
+
+        ``comparable_since`` if it is set, else ``since``.
+        """
+        return self.since if self.comparable_since is None else self.comparable_since
 
 
 class MetricRegistry(Mapping[str, MetricDefinition]):

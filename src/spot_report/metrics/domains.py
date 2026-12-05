@@ -6,7 +6,8 @@ Each domain is a module ``metrics/<domain>.py`` with a pure function
 spec; no file access) and a pure function
 ``compute(responses, features, spec) -> MetricSet``. Adding a domain means adding its
 module to :data:`DOMAINS`; the registry and :func:`spot_report.metrics.compute_metrics`
-pick it up from there.
+pick it up from there. ``help`` and ``wishes`` are listed before they have metrics
+(roadmap R57), so that the tasks adding them do not change this module.
 """
 
 from __future__ import annotations
@@ -20,9 +21,11 @@ from spot_report.metrics import (
     burnout,
     demography,
     diagnoses,
+    help,
     resilience,
     stigma,
     symptoms,
+    wishes,
 )
 from spot_report.metrics.registry import MetricRegistry
 
@@ -40,6 +43,8 @@ DOMAINS: tuple[ModuleType, ...] = (
     stigma,
     burnout,
     resilience,
+    help,
+    wishes,
 )
 
 
