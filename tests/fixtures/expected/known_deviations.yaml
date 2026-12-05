@@ -403,3 +403,76 @@ deviations:
     new: 10.0
     task: R65
     reason: 'Items 1 and 3 are scored 11 - answer through the reverse list of the spec, so the quartile is the mirrored legacy quartile (ADR 0005 §2.5, Q6).'
+  # R64: absences.days.distribution.{burdened,nonburdened}: shares of those who answered FEHLTAGQ1 instead of the whole group (the bucket counts are unchanged).
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.n
+    legacy: 148
+    new: 84
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.pct.FE01
+    legacy: 10
+    new: 17.857142857142858
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.pct.FE03
+    legacy: 11
+    new: 20.238095238095237
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.pct.FE06
+    legacy: 13
+    new: 22.61904761904762
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.pct.FE11
+    legacy: 7
+    new: 11.904761904761903
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.burdened.pct.FE20
+    legacy: 16
+    new: 27.380952380952383
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.n
+    legacy: 452
+    new: 38
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.pct.FE01
+    legacy: 5
+    new: 60.52631578947368
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.pct.FE03
+    legacy: 2
+    new: 18.421052631578945
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.pct.FE06
+    legacy: 0
+    new: 5.263157894736842
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.pct.FE11
+    legacy: 0
+    new: 5.263157894736842
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
+  - dataset: synthetic_2026_2_600
+    key: absences.days.distribution.nonburdened.pct.FE20
+    legacy: 1
+    new: 10.526315789473683
+    task: R64
+    reason: 'The distribution is taken among the group members who answered FEHLTAGQ1 (D12, architecture 6.2.1); the prototype divides by the whole group and adds a category for no absence.'
