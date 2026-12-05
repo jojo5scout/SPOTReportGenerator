@@ -20,8 +20,10 @@ responses `short`) is imitated, see `docs/architecture.md` §3.
 | `synthetic_300.csv` | 300 | 75 | LimeSurvey CSV, generated from the XLSX |
 | `synthetic_500.csv` | 500 | 75 | LimeSurvey CSV, generated from the XLSX |
 | `synthetic_800.csv` | 800 | 75 | LimeSurvey CSV, generated from the XLSX |
+| `synthetic_2026_2_600.csv` | 600 | 79 | LimeSurvey CSV, questionnaire 2026.2, imported (see below) |
+| `synthetic_2026_2_small.csv` | 55 | 79 | LimeSurvey CSV, questionnaire 2026.2, small school derived from the 600 |
 
-The XLSX files are the source. The CSV files are generated from them in the format of
+The files without `2026_2` in the name are for questionnaire 2026.1. For these, the XLSX files are the source. The CSV files are generated from them in the format of
 the LimeSurvey CSV export (UTF-8 without BOM, comma, LF line endings, one heading row
 of codes, empty cells empty) and must not be edited by hand. After changing or adding
 an XLSX fixture, regenerate them:
@@ -35,11 +37,11 @@ uv run python tools/make_csv_fixtures.py --check  # fail if a CSV is out of date
 identical DataFrames; `tests/tools/test_make_csv_fixtures.py` checks that the committed
 CSV files are up to date.
 
-The three files have the same column structure and differ only in the number of
+The three 2026.1 datasets have the same column structure and differ only in the number of
 responses (and, as they are random draws, in the individual values). They are
 meant to represent a small, a medium and a large school-wave sample.
 
-### Column structure (codes only)
+### Column structure of the 2026.1 datasets (codes only)
 
 - **Survey metadata** (7 columns): `id` (unique running number), `submitdate`,
   `lastpage`, `startlanguage`, `seed`, `startdate`, `datestamp`. `lastpage`,
@@ -58,6 +60,72 @@ meant to represent a small, a medium and a large school-wave sample.
 
 Besides the two empty metadata columns, only the 21 multi-select option columns and
 `FEHLTAGQ1` contain empty cells; all scale items and the other columns are complete.
+
+## Fixtures for questionnaire 2026.2
+
+`synthetic_2026_2_600.csv` and `synthetic_2026_2_small.csv` follow spec 2026.2
+(`src/spot_report/questionnaire/specs/2026.2.yaml`). Their source format is CSV, there
+is no XLSX version, so `tools/make_csv_fixtures.py` and the XLSX-based tests do not touch
+them. `tests/test_fixtures.py` reads them with spec 2026.2 and validates them against it
+without findings.
+
+**Columns (79, codes only).** Metadata `id`, `submitdate`, `lastpage`, `startlanguage`
+(`de` or `en`), `seed` (`startdate` and `datestamp`, optional in the spec, are absent);
+`DQSEX` (`M`, `W`, `D`), `DQSTUFE` (`Gym1` to `Gym4`), `DQAGE`; `DIAGQ0` (`Ja`, `Nein`,
+`NOANS`) with the multi-select blocks `DIAGQ1[...]` and `DIAGQ3[...]`; `FEHLTAGQ0` and
+`FEHLTAGQ1`; `PHQ9[...]`, `GAD7[...]`, `SIPHQ`; `SBI[...]` (1 to 6); `StigmaQ1` to
+`StigmaQ5`; `HELPNEED` (`HJA`, `HNEIN`, `HNOAN`) with `HELPALL[...]`; `RESI[...]`
+(empty for `startlanguage` `en`); `ANGE1`, `ANGE2`. Questions that are not shown to a
+respondent are empty (display conditions: `DIAGQ1`/`DIAGQ3` only after `DIAGQ0` `Ja`,
+`HELPALL` only after `HELPNEED` `HJA`, `FEHLTAGQ1` only after `FEHLTAGQ0` `FEJA`);
+`tests/test_fixtures.py` checks this. `submitdate` is the dummy timestamp of a survey
+that is not date-stamped (the only cell with a space, allowed for timestamp columns).
+
+**Free texts.** The four free-text columns (`HELPALL[other]`, `DIAGQ1[other]`,
+`DIAGQ3[other]`, `ANGE2`) hold the token `TEXT` in every cell that was filled in the
+source and are empty elsewhere, so the fill counts stay (600 responses: 4, 5, 4 and 154
+filled cells) and no free text is in the repository.
+
+**How they were produced.** `tools/import_synthetic.py` reads a fully synthetic
+LimeSurvey CSV (600 responses, ADR 0005 Q4) from a path given on the command line,
+checks it against spec 2026.2 (headings are codes of the spec, cells are codes or
+numbers within the spec), replaces the filled free-text cells by the token and writes
+both fixtures (UTF-8 without BOM, comma, LF, empty cells empty). Nothing else is
+changed: every other cell, the response ids and the column order are those of the
+source. The source is never copied as is and its path is not stored here.
+
+The **small-school fixture** is derived from the 600 responses by a fixed rule, without
+randomness and without edited cells: for each school level x gender cell, the first `k`
+responses of that cell in file order are kept (the quotas are `SMALL_SCHOOL_QUOTAS` in
+the tool). The result has 55 responses; the cells are
+
+| Level | `M` | `W` | `D` | Level total |
+|---|---|---|---|---|
+| `Gym1` | 9 | 12 | 1 | 22 |
+| `Gym2` | 6 | 10 | 0 | 16 |
+| `Gym3` | 3 | 6 | 2 | 11 |
+| `Gym4` | 0 | 4 | 2 | 6 |
+
+so there are cells with 10 or more (2), 5 to 9 (3), 1 to 4 (5) and 0 (2) respondents,
+a "diverse" group of 5, and a whole school above the minimum of 10 (privacy rule 1).
+It contains `DIAGQ0` `NOANS` (1 response) and `HELPNEED` `HNOAN` (4 responses). The tool
+refuses to write the fixture if a quota cannot be filled or one of these answers is
+missing. The small school has no filled `[other]` text, `ANGE2` is filled in 12 responses.
+
+To regenerate or check (the source is not in the repository, ask the maintainers where
+the synthetic dataset is kept):
+
+```bash
+uv run python tools/import_synthetic.py <source.csv>          # write both fixtures
+uv run python tools/import_synthetic.py <source.csv> --check  # fail if one differs
+```
+
+`tests/tools/test_import_synthetic.py` tests the tool on a hand-made file; the real
+source is not used in CI. The two files must not be edited by hand.
+
+The 2026.2 fixtures are for the readers, validation and (stage 2 of the roadmap) the
+features and metrics of questionnaire 2026.2. There is no legacy parity baseline for
+them: the previous program does not know questionnaire 2026.2.
 
 ## What they are meant to test
 
