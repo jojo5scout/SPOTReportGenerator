@@ -1,4 +1,4 @@
-"""Diagnosis-type and treatment metrics.
+"""Diagnosis, diagnosis-type and treatment metrics.
 
 Questions used: ``DIAGQ0`` (diagnosis yes/no, as the feature ``diagnosis``) and the
 multi-select questions ``DIAGQ1`` (type of diagnosis) and ``DIAGQ3`` (treatment).
@@ -10,7 +10,12 @@ text (D14).
 
 Populations
 -----------
-The definitions of the previous program, confirmed in ADR 0004:
+* *diagnosis*: all respondents who answered ``DIAGQ0`` (``n``); an empty answer is
+  ``n_missing``. Report v3 (ADR 0005 appendix A.1).
+* *treatment, any option*: like the treatment options below, from the feature
+  ``treatment_any``.
+
+The definitions of the previous program, confirmed in ADR 0004, for the rest:
 
 * *type of diagnosis*: all respondents are the denominator (``n``); a respondent counts
   for a type if they reported a diagnosis and ticked the type. An empty option is not
@@ -22,9 +27,18 @@ The definitions of the previous program, confirmed in ADR 0004:
 
 Metric ids (a stored contract)
 ------------------------------
+``diagnoses.diagnosis.distribution``
+    ``Distribution`` of ``DIAGQ0`` over the answer codes of the spec, in spec order
+    (2026.1: ``Ja Nein``; 2026.2: ``Ja Nein NOANS``). Replaces
+    ``diagnoses.diagnosis.reported`` (ADR 0005 appendix A.1).
+``diagnoses.treatment.any.diagnosed``
+    ``Proportion``: at least one treatment (the feature ``treatment_any``: any option
+    other than the spec's ``none_option``, or a filled "other"), of the diagnosed.
+
 In the ids ``<option>`` is the option code of the spec in lowercase, followed by
 ``other`` (for 2026.1: ``DIAGQ1`` ``depr angs esst adhs ptbs bipo psyc bord other``,
-``DIAGQ3`` ``not medi ther stat other``). Options that are optional in the spec and
+``DIAGQ3`` ``not medi ther stat other``; for 2026.2: ``DIAGQ3`` ``notrn medi ther
+other``). Options that are optional in the spec and
 absent from the responses count as not selected, so the ids do not depend on the file.
 
 ``diagnoses.type.<option>``
@@ -42,6 +56,7 @@ from typing import TYPE_CHECKING
 import pandas as pd
 
 from spot_report.features import option_selected, other_given
+from spot_report.metrics import subgroups
 from spot_report.metrics.registry import MetricDefinition
 from spot_report.metrics.types import Metric, MetricSet, Proportion
 from spot_report.questionnaire import Question, QuestionKind
@@ -58,6 +73,10 @@ DIAGNOSIS_QUESTION = "DIAGQ0"
 DIAGNOSIS_FEATURE = "diagnosis"
 TYPE_GROUP = "DIAGQ1"
 TREATMENT_GROUP = "DIAGQ3"
+TREATMENT_ANY_FEATURE = "treatment_any"
+
+DISTRIBUTION_ID = "diagnoses.diagnosis.distribution"
+TREATMENT_ANY_ID = "diagnoses.treatment.any.diagnosed"
 
 
 def type_id(option: str) -> str:
@@ -90,6 +109,7 @@ def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
     types = choices(spec, TYPE_GROUP)
     treatments = choices(spec, TREATMENT_GROUP)
     return (
+        definition(DISTRIBUTION_ID, "distribution"),
         *(
             definition(type_id(option_name(TYPE_GROUP, q)), "proportion", q.code)
             for q in types
@@ -100,6 +120,7 @@ def definitions(spec: QuestionnaireSpec) -> tuple[MetricDefinition, ...]:
             )
             for q in treatments
         ),
+        definition(TREATMENT_ANY_ID, "proportion", *(q.code for q in treatments)),
     )
 
 
@@ -108,13 +129,17 @@ def compute(
     features: pd.DataFrame,
     spec: QuestionnaireSpec,
 ) -> MetricSet:
-    """The diagnosis-type and treatment metrics; see the module docstring."""
+    """The diagnosis, diagnosis-type and treatment metrics; see the module docstring."""
     diagnosis = features[DIAGNOSIS_FEATURE]
     answered = diagnosis.notna()
     diagnosed = diagnosis.fillna(False).astype(bool)
     left_out = int((~answered).sum())
 
-    metrics: dict[str, Metric] = {}
+    metrics: dict[str, Metric] = {
+        DISTRIBUTION_ID: subgroups.distribution(
+            responses[DIAGNOSIS_QUESTION], spec.question(DIAGNOSIS_QUESTION).codes
+        )
+    }
 
     for question in choices(spec, TYPE_GROUP):
         ticked = _ticked(responses, question)
@@ -127,6 +152,9 @@ def compute(
         metrics[treatment_id(option_name(TREATMENT_GROUP, question))] = (
             _among_diagnosed(_ticked(responses, question), diagnosed, left_out)
         )
+    metrics[TREATMENT_ANY_ID] = _among_diagnosed(
+        features[TREATMENT_ANY_FEATURE].astype(bool), diagnosed, left_out
+    )
     return MetricSet(metrics)
 
 
