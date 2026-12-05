@@ -21,14 +21,14 @@ definition of the tasks; this file only records their state.
 |---|---|---|---|
 | R57 Subgroups and new domains | done | #80 | #66 |
 | R81 Remove metrics the report does not use | done | #82 | #67 |
-| R58 Prototype baseline for questionnaire 2026.2 | in progress | `test/r58-prototype-baseline` | #68 |
+| R58 Prototype baseline for questionnaire 2026.2 | done | #84 | #68 |
 | R59 Demography v3 | open | | #69 |
-| R60 Symptoms v3 | open | | #70 |
-| R61 Help-seeking domain (`help`) | open | | #71 |
+| R60 Symptoms v3 | in progress | `feat/r60-symptoms-v3` | #70 |
+| R61 Help-seeking domain (`help`) | in progress | `feat/r61-help-domain` | #71 |
 | R62 Diagnoses v3 | open | | #72 |
 | R63 Association v3 | open | | #73 |
 | R64 Absences v3 | open | | #74 |
-| R65 Stigma v3 | open | | #75 |
+| R65 Stigma v3 | in progress | `feat/r65-stigma-v3` | #75 |
 | R66 Burnout v3 | open | | #76 |
 | R67 Resilience v3 | open | | #77 |
 | R68 Wishes domain (`wishes`) | open | | #78 |
@@ -36,8 +36,8 @@ definition of the tasks; this file only records their state.
 Also merged: #79 (small-school fixture with exactly one filled `HELPALL[other]`,
 63 responses; follow-up of R55 for R61).
 
-Order: R58 (running), then R59–R68 (at most three at a time; R65 and R66
-not together).
+Order: R59–R68, at most three at a time (R65 and R66 not together): first R61, R65,
+R60; then R66 (after R65), R59, R62, R63, R64, R67, R68.
 
 `main` after #82: 1172 tests pass; ruff and format check clean. R81 removed 29 ids
 (registry 2026.1: 48 ids, 2026.2: 47), `PatternCounts`, `top_patterns`, `metrics/stats.py`
@@ -53,6 +53,13 @@ and 34 entries of `known_deviations.yaml`; the legacy expected files are unchang
   `n` / `n_missing` (API in its module docstring and architecture §6.2.1);
   `MetricDefinition.comparable_since` exists (set on the absence ids by R64); the
   registry builds for both specs.
+- R58: `tests/fixtures/expected/synthetic_2026_2_600.json` holds the prototype's numbers
+  (1007 values, keys named like the A.1 ids); `tests.parity.expected_datasets()` lists
+  the legacy files, `expected_datasets(generator=PROTOTYPE_GENERATOR)` the prototype
+  file. Prototype deviations go to `known_deviations.yaml` with dataset
+  `synthetic_2026_2_600`. Where the prototype's definitions differ (whole-group
+  denominators, `NIEM` not overriding, absence buckets by burden group with a `none`
+  category): `tests/fixtures/README.md`, "Prototype baseline".
 - Spec keys `item_offset` and `optional_metadata` (confirmed by Johannes) are described
   in architecture §3 "Questionnaire spec".
 - Features (R56): `burden_group`, `help_sought` (all `NA` for 2026.1), and
