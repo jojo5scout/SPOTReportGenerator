@@ -45,37 +45,54 @@ the prototype computes the same number. Recorded deviations: R65 (42, legacy: ST
 1 and 3 reversed) and R64 (12, prototype: absence buckets by burden group among those
 who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal).
 
-## Stage 3 (presentation foundation): in progress
+## Stage 3 (presentation foundation): done except R51
 
 | Task | State | PR | Issue |
 |---|---|---|---|
 | R24 Design tokens, CSS and page layout | done (test page approved 2026-12-06) | #111 | #97 |
 | R25 Formatting, Jinja environment and numbering | done | #110 | #98 |
-| R26 Privacy layer | waiting for Johannes's approval (privacy rules; whole-school threshold now follows `min_group_size`) | #108 | #99 |
+| R26 Privacy layer | done (approved 2026-12-06) | #108 | #99 |
 | R69 Comparison rules A to D | done | #114 | #100 |
-| R70 Report macros and filters | ready, merge after #108 | #119 | #101 |
+| R70 Report macros and filters | done | #119 | #101 |
 | R71 Report inputs | done | #112 | #102 |
-| R27 Chart style and chart helpers | palette approved 2026-12-06 (prototype colours); merge after #108 | #117 | #103 |
-| R28 PDF pipeline, `build` and demo content pack | ready, merge after #108 | #118 | #104 |
-| R29 Report definition and context | in progress (stacked on #118, #119) | | #105 |
+| R27 Chart style and chart helpers | done (palette approved 2026-12-06) | #117 | #103 |
+| R28 PDF pipeline, `build` and demo content pack | done | #118 | #104 |
+| R29 Report definition and context | done | #120 | #105 |
 | R51 Content pack v3 (private repository) | waiting for Johannes's review | SPOTReportContent#1 | #106 |
 
 Also merged: #107 (dependencies `jinja2`, `weasyprint`, `matplotlib` and the empty
 packages `present` and `render`, so that parallel tasks do not conflict in `uv.lock`),
 #109 (`comparable_since` `2026.2` on every id whose items include a column of `DIAGQ0` or
-`DIAGQ3`, decided by Johannes on 2026-12-06; applied in `default_registry`).
+`DIAGQ3`, decided by Johannes on 2026-12-06; applied in `default_registry`), progress
+and architecture updates #113, #115, #116, #121, and the architecture follow-up of
+R26–R29 and R70 (this pull request).
 
-`main` after #111: tests pass; ruff and format check clean. `main` is protected by a ruleset since 2026-12-06: merges only through pull requests with the check "Lint, data guard, tests" green and the branch up to date with `main`.
+`main` after #120: 2401 tests pass; ruff and format check clean. `main` is protected by
+a ruleset since 2026-12-06: merges only through pull requests with the check "Lint, data
+guard, tests" green and the branch up to date with `main`.
+
+`spot-report build` renders the demo report (cover, table of contents with page numbers,
+chapters 1–9 and appendices A–F as placeholders) from the 600-response 2026.2 fixture
+and `examples/content-demo` without WeasyPrint warnings, as draft and final.
 
 Approvals by Johannes (not merged by the orchestrator): the test page (R24), the chart
 palette (R27), the privacy layer (R26, privacy rules), the content pack (R51, pull request
-in the private repository). Tasks that depend on R26 are stacked on its branch until it is
-merged. Architecture changes proposed by the stage 3 tasks are collected in their pull
-requests ("Architecture follow-up") and applied in one docs pull request, because
-`docs/architecture.md` is a shared file.
+in the private repository). Architecture changes proposed by the tasks are collected in
+their pull requests ("Architecture follow-up") and applied in one docs pull request,
+because `docs/architecture.md` is a shared file.
 
 ## Notes for the next session
 
+- Stage 3 interfaces for the chapter tasks of stage 4: the template context is built
+  once in `present/context.py` (`CONTEXT_KEYS`; chapters add no keys); helpers take
+  metric ids (`present/macro_*.py`, registered by `install_report_helpers`); words come
+  from `labels.yaml` (sections in `present/macro_context.py`, plus `REPORT` and
+  `MONTHS`); chapter and appendix templates are `reports/initial/<key>.html` and
+  `appendix_<key>.html` of the content pack, in the order of `reports/initial.py`;
+  `figures` is an empty mapping until the figure tasks fill it.
+- `CLAUDE.md`'s demo command needs `--store <file>` and `--no-archive` (or
+  `SPOT_STORE` / `SPOT_ARCHIVE_DIR`), and `--questionnaire-version 2026.2` with the
+  2026.2 fixture: `build` refuses questionnaire versions before 2026.2 (exit code 3).
 - Decisions of Johannes (2026-12-06, stage 3): test page approved (`.grouprow` like total
   rows, `tabular-nums` only in tables, table of contents and lists); chart palette = the
   prototype colours (ADR 0005 §3.14 amended, greyscale limitation for female/male
@@ -149,3 +166,22 @@ requests ("Architecture follow-up") and applied in one docs pull request, becaus
 - Server: WeasyPrint needs `libharfbuzz-subset0` besides Pango for font subsetting (CI
   installs it since #111); `CLAUDE.md`'s install line names only Pango. Should it be
   extended?
+- Configuration (R26, R25): where `min_group_size` and the decimal separator are set;
+  so far `build` uses the defaults (10 and `.`).
+- `build` (R28): `result.json` is not written when the output directory cannot be
+  determined (unreadable manifest, unsafe school id or wave label; message on standard
+  error); command-line errors exit with argparse's code 2; the additional options
+  `--wishes`, `--school-name`, `--no-archive`, `--report-date`, `--draft`, `--out`;
+  archive and store are written before rendering (a rendering error keeps both).
+  Confirm?
+- Charts (R27): a group hidden by rule 1 shows "–" without its `n`. Confirm?
+- Macros (R70): which helpers the template still needs that are not in ADR 0005 A.4
+  (`top_diagnoses`, `range_text`, `level_gender_note`, `top_source`, `bibliography`
+  arguments), and the label sections R51 has to adopt (`LABEL_SECTIONS`).
+- Report definition (R29): subsections 4.1–4.5, 5.1–5.4, 6.1–6.2 and 9.1 as in ADR 0005
+  §2.4; appendices under one heading `appendix_title`; chapter numbers printed with two
+  digits as on the design pages; `wave.incomplete` is a raw number; metric lists per
+  chapter are still empty (filled by the chapter tasks).
+- Content pack (R51, SPOTReportContent#1): nine open points listed in its pull request;
+  it has to add the sections `REPORT` and `MONTHS` and the macro sections, and use R69's
+  keys in `SHARE_BANDS`.
