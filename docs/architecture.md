@@ -233,7 +233,7 @@ there is an error.
 
 For local development, `spot-report build` also accepts a single responses file plus
 `--school`, `--wave`, `--fieldwork-end` and `--questionnaire-version` options instead of
-a bundle.
+a bundle, optionally with `--school-name` and `--wishes` (synopsis in section 11).
 
 ### Questionnaire spec
 
@@ -371,6 +371,7 @@ SPOTReportGenerator/
 ├── src/spot_report/
 │   ├── cli.py                      # entry point `spot-report`
 │   ├── config.py                   # settings, env vars, paths
+│   ├── build.py                    # pipeline of `spot-report build`, run log, result.json
 │   ├── ingest/
 │   │   ├── manifest.py             # manifest model + loading
 │   │   ├── readers.py              # csv / xlsx → DataFrame
@@ -403,21 +404,30 @@ SPOTReportGenerator/
 │   ├── present/
 │   │   ├── design.py               # design.toml → frozen DesignTokens, CSS custom properties
 │   │   ├── formatting.py           # shared number formatting (filters + charts)
-│   │   ├── privacy.py              # minimum group size rule
+│   │   ├── privacy.py              # display rules of section 9 as decision objects
 │   │   ├── rules.py                # comparison rules A–D
-│   │   ├── context.py              # MetricSet → template context
-│   │   └── charts/                 # matplotlib → SVG, shared style
+│   │   ├── macro_context.py        # MacroContext, label sections the macros read
+│   │   ├── macro_values.py         # value helpers, raw values that refuse printing
+│   │   ├── macro_compare.py        # comparison wrappers over rules.py
+│   │   ├── macro_text.py           # text helpers (ranked lists, number words, …)
+│   │   ├── macro_tables.py         # crosstab, per-table `<5` footnote state
+│   │   ├── macros.py               # install_report_helpers: Jinja globals and filters
+│   │   ├── context.py              # the whole template context, built once from loaded objects
+│   │   └── charts/                 # style.py (tokens → rc_context), render.py (SVG text),
+│   │                               # common.py, bars.py, bubbles.py, dots.py, samples.py
 │   ├── render/
 │   │   ├── environment.py          # Jinja2 loaders (public base + content pack)
 │   │   ├── numbering.py            # table and figure numbers by key, two passes
-│   │   └── pdf.py                  # WeasyPrint
+│   │   └── pdf.py                  # WeasyPrint, warning count
 │   └── reports/
 │       ├── base.py                 # ReportDefinition
-│       ├── initial.py
-│       └── followup.py
-├── tools/                          # repository tooling (hooks, render_test_page.py, test_page/)
+│       ├── initial.py              # INITIAL_REPORT: chapters 1–9, appendices A–F
+│       └── followup.py             # planned (M8)
+├── tools/                          # repository tooling (hooks, render_test_page.py, test_page/,
+│                                   # chart_review.py)
 ├── templates/                      # PUBLIC: design.toml, css/ (fonts, page, report), fonts/,
-│                                   # base.html, macros/
+│                                   # base.html, cover.html, report.html,
+│                                   # macros/ (layout, tables, headings)
 ├── examples/content-demo/          # PUBLIC: demo content pack with placeholder texts
 ├── tests/
 │   ├── fixtures/                   # synthetic datasets only (code headings)
@@ -916,8 +926,12 @@ of `n` and counts them in `n_missing`. The feature table is never persisted.
 
 ## 7. Report types and selection
 
-A `ReportDefinition` lists the sections of a report, the template for each section and
-the metrics each section needs. `initial.py` and `followup.py` each define one.
+A `ReportDefinition` (`reports/base.py`) lists the chapters of a report (key, template,
+subsection keys, metric ids, whether the chapter needs the wishes file) and its
+appendices (key, template, metric ids), in order. Numbers and letters follow the order;
+titles are words and come from the section `REPORT` of `labels.yaml`; HTML ids are built
+from the keys (`chap-<key>`, `sec-<chapter>-<section>`, `anh-<key>`). `initial.py` defines
+`INITIAL_REPORT`; `followup.py` will define the follow-up report (M8).
 
 Waves of a school are ordered by `fieldwork_end`. Report type selection
 (`--report-type auto|initial|followup`, default `auto`):
@@ -960,10 +974,11 @@ Content pack structure (v3, ADR 0005 §4):
 content/
 ├── pack.yaml               # SPOT contact, logo file, content pack version
 ├── reports/
-│   ├── initial/            # one HTML template per chapter and appendix (v3)
+│   ├── initial/            # one template per chapter (<key>.html) and appendix
+│   │                       # (appendix_<key>.html) of reports/initial.py (v3)
 │   └── followup/           # section templates of the follow-up report (later)
 ├── labels.yaml             # answer, item and group labels, wordings of comparison
-│                           # results and verbal share bands (German)
+│                           # results and verbal share bands, report words (German)
 ├── references.yaml         # reference values, rows of table A1, citations and
 │                           # bibliography sections
 ├── schools/
@@ -996,6 +1011,16 @@ shows only the school's services, `extend` the canton's followed by the school's
 it the canton's list is used. The keys of `waves` are the wave labels; enrolment is given
 for `Gym1` to `Gym4`. A missing file raises `MissingSchoolConfigError`, a missing wave
 entry `MissingWaveError` (both `ContentPackError`, exit code 3).
+
+**Labels** (`labels.yaml`). Besides the sections the loader knows (levels, symptom
+and item labels, help sources, wish categories, …) it holds `REPORT` (words of the
+cover, running header and footer, table of contents and draft marker, and the titles of
+chapters
+(`chapters`), subsections (`sections`), appendices (`appendices`) and `appendix_title`,
+all by key) and `MONTHS` (the twelve month names), and the sections the report macros
+read, listed in the docstring of `present/macro_context.py` (`LABEL_SECTIONS`).
+`templates/report.html` and `cover.html` contain structure only; every word comes from
+here.
 
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
 conclusion (name, scope, contact), shared by all schools of a canton.
@@ -1095,8 +1120,10 @@ reference for classes, structure and look.
   with the month names passed in from `labels.yaml`. Ties are rounded away from zero;
   floats are converted by their shortest representation.
 - **Display rules**: every value a reader sees passes `present/privacy.py` (minimum group
-  size, section 9; the small-number rule of ADR 0006 once accepted). Templates print
-  values only through macros; raw values (`count_raw`, `sd_raw`) are for conditions only.
+  size and small counts, section 9). It returns decisions (`PrivacyConfig`,
+  `count_decision`, `proportion_decision`, `chart_label`, …), not text; the formatting
+  stays in `present/formatting.py`. Templates print values only through macros; raw
+  values (`count_raw`, `sd_raw`) are for conditions only.
 - **Comparison rules**: `present/rules.py` implements rules A to D of ADR 0005 §2.3 as
   pure functions on metrics, with the thresholds as a frozen dataclass of public method
   constants. A comparison returns `None` when a group is below 30 respondents, and the
@@ -1110,6 +1137,22 @@ reference for classes, structure and look.
   gender in columns, totals last; a "diverse" column only from the minimum group size),
   boxes and the bibliography. The list is in ADR 0005 appendix A.4. Report text is
   never part of a macro in `templates/`; wordings come from the content pack.
+  The helpers are pure functions of a `MacroContext` (`present/macro_*.py`);
+  `present/macros.py` registers them as Jinja globals and filters with
+  `jinja2.pass_context`. The render context has to provide `metrics`, `labels`,
+  `privacy` (and optionally `number_format`, `rules`, `school`, `references`,
+  `figures`); the label sections that are not in the loader's schema are listed in
+  `present/macro_context.py`. Raw helpers return values that raise when printed. The
+  `<5` footnote state is kept per table and starts at `tab()`.
+- **Context**: `present/context.py` builds the whole template context once from loaded
+  objects (no file loading): `metrics`/`m`, `school`, `wave`, `contact`,
+  `references`/`ref`, `wishes`, `rules`, `labels`, `privacy`, `number_format`,
+  `config.min_group_size`, `figures`, `draft` and the structure (`chapters` with
+  `sections`, `appendices`, cover and layout variables). The keys are listed in the
+  module docstring and in `CONTEXT_KEYS`; a test compares them with ADR 0005 appendix
+  A.5 and the keys the macros require. `build` loads the files and passes them in. The
+  totals of the wishes file come as raw numbers; label sections can be addressed by
+  their file names (`labels.LEVELS`).
 - **Figure and table numbers** are assigned in the template by key, not in chart
   titles: main tables and figures in order of appearance, appendix E tables `E1` …,
   appendix C and D tables with the fixed numbers A1 to A5. References may point
@@ -1134,6 +1177,12 @@ reference for classes, structure and look.
   state) and `svg.hashsalt` is fixed so that SVG output is identical on every machine.
   Each chart applies the display rules to its labels and shows a group below the minimum
   size as "–". Simple elements (key-finding boxes, callouts) are HTML/CSS.
+  Chart helpers return SVG text and do no file I/O. The look comes from `design.toml`
+  (`[chart]` for data colours and chart structure; text colours from `[color]`). Per
+  chart `matplotlib.rc_context` sets `svg.fonttype: path`, a fixed `svg.hashsalt` and the
+  paper background; no global `rcParams`, no `pyplot`. Inter and Jost are addressed by
+  file path, not registered globally. A hidden group (rule 1) shows a dash and no group
+  size; rule 2 labels come from `privacy.chart_label`.
 - **Cover**: two variants in `templates/`. Variant B shows the school's photo from the
   content pack (`schools/<school_id>/cover.jpg`, named in the school configuration);
   without an entry or file the cover falls back to variant A without photo. The demo
@@ -1148,7 +1197,9 @@ reference for classes, structure and look.
   `templates/base.html` writes the running header and footer elements from context
   variables (`report_title`, `school_name`, `page_label`, `of_label`, `footer_note`),
   `page.css` places them with `position: running()`, and chapter headings (or
-  `data-chapter`) set the `chapter` string.
+  `data-chapter`) set the `chapter` string. `templates/base.html` takes an optional
+  `assets_url` prefix for its stylesheets; the renderer passes the template directory as
+  base URL. `report.html` writes `dcterms.created` from the report date.
 - **Fonts**: Inter (text) and Jost (headings) are bundled with their OFL licence texts
   so that the laptop and the server produce identical output. WeasyPrint needs Pango
   and HarfBuzz-Subset (`libharfbuzz-subset0`) to embed subsetted fonts without warnings;
@@ -1164,10 +1215,12 @@ reference for classes, structure and look.
 ## 11. Command-line interface (draft)
 
 ```
-spot-report build <bundle> [--report-type auto|initial|followup]
-                           [--out DIR] [--store PATH] [--content-dir DIR]
+spot-report build <bundle> [--out DIR] [--store PATH] [--content-dir DIR]
+                           [--no-archive] [--report-date DATE] [--draft]
 spot-report build --responses FILE --school ID --wave LABEL --fieldwork-end DATE
-                  --questionnaire-version V [...]
+                  --questionnaire-version V [--school-name NAME] [--wishes FILE]
+                  [--out DIR] [--store PATH] [--content-dir DIR]
+                  [--no-archive] [--report-date DATE] [--draft]
 spot-report validate <bundle>
 spot-report snapshot list   [--store PATH] [--school ID]
 spot-report snapshot export [--store PATH] --school ID --wave LABEL
@@ -1187,8 +1240,16 @@ unsupported schema version, or an unknown school or wave gives a one-line messag
 standard error (store file name, school id, wave label; never metric values) and exit
 code 3.
 
+`--out` defaults to `out`. `--report-type auto|initial|followup` (section 7) comes with
+the follow-up report (M8).
+
 Outputs per run in `<out>/<school>/<wave>/`: `report.pdf`, `report.html` (for
-debugging), `run.log` and `result.json`. `result.json` is the machine-readable result
+debugging), `run.log` and `result.json`. `run.log` and `result.json` are written as soon
+as school and wave are known; for an unreadable manifest or an unsafe school id or wave
+label there are no outputs and the message goes to standard error. A run removes
+`report.pdf` and `report.html` of an earlier run first. Order: everything that can fail
+with code 3 or 4 happens before archive and store; the report is rendered after them (a
+rendering error keeps the archive copy and the snapshot). `result.json` is the machine-readable result
 for the automation script:
 
 ```json
@@ -1202,9 +1263,10 @@ Exit codes for the cron script:
 |---|---|
 | 0 | success |
 | 1 | unexpected internal error (Python's default for uncaught exceptions) |
-| 3 | invalid input (manifest, file or validation errors) |
+| 2 | invalid command line (argparse) |
+| 3 | invalid input (manifest, file or validation errors; questionnaire version before 2026.2; missing school configuration or wave entry; missing or inconsistent wishes file, also `ANGE1` yes answers without a wishes file unless `--draft`; archive or store not configured) |
 | 4 | too few answers for a report (minimum group size) |
-| 5 | rendering error |
+| 5 | rendering error, including an error of a report helper (unknown metric id, missing label key) |
 
 Guidance for the automation script: codes 3 and 4 are final (retrying cannot help);
 they produce an error e-mail with the message from `result.json`. Only the LimeSurvey
@@ -1226,8 +1288,9 @@ export (network) should be retried, not the report generation.
   `tests.parity.assert_parity`, and documented deviations are recorded in
   `tests/fixtures/expected/known_deviations.yaml` so the check keeps guarding the new
   value (ADR 0002).
-- **Render smoke test**: the demo content pack renders a PDF from a fixture without
-  WeasyPrint warnings.
+- **Render smoke test**: the demo content pack renders a draft and a final PDF from the
+  600-response 2026.2 fixture without WeasyPrint warnings (CI installs
+  `libharfbuzz-subset0`).
 - CI (GitHub Actions) runs linting, the data guard and all tests on every pull request.
 
 ## 13. Decisions
