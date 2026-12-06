@@ -45,15 +45,41 @@ the prototype computes the same number. Recorded deviations: R65 (42, legacy: ST
 1 and 3 reversed) and R64 (12, prototype: absence buckets by burden group among those
 who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal).
 
-## Next: stage 3 (presentation foundation)
+## Stage 3 (presentation foundation): in progress
 
-Not started; no GitHub issues yet. Tasks R24, R25, R26, R69, R71 and R51 can start in
-parallel; R70 after R25, R26, R69; R27 after R24, R26; R28 after R24, R25, R26, R71; R29
-after R28 and R70. Needs from Johannes: approval of the test page (R24) and of the chart
-palette (R27) in their pull requests, review of the content pack files (R51, D15).
+| Task | State | PR | Issue |
+|---|---|---|---|
+| R24 Design tokens, CSS and page layout | in progress | | #97 |
+| R25 Formatting, Jinja environment and numbering | done | #110 | #98 |
+| R26 Privacy layer | waiting for Johannes's approval (privacy rules) | #108 | #99 |
+| R69 Comparison rules A to D | next | | #100 |
+| R70 Report macros and filters | after R25, R26, R69 | | #101 |
+| R71 Report inputs | in progress | | #102 |
+| R27 Chart style and chart helpers | after R24, R26 | | #103 |
+| R28 PDF pipeline, `build` and demo content pack | after R24, R25, R26, R71 | | #104 |
+| R29 Report definition and context | after R28, R70 | | #105 |
+| R51 Content pack v3 (private repository) | in progress | | #106 |
+
+Also merged: #107 (dependencies `jinja2`, `weasyprint`, `matplotlib` and the empty
+packages `present` and `render`, so that parallel tasks do not conflict in `uv.lock`),
+#109 (`comparable_since` `2026.2` on every id whose items include a column of `DIAGQ0` or
+`DIAGQ3`, decided by Johannes on 2026-12-06; applied in `default_registry`).
+
+`main` after #110: 1610 tests pass; ruff and format check clean.
+
+Approvals by Johannes (not merged by the orchestrator): the test page (R24), the chart
+palette (R27), the privacy layer (R26, privacy rules), the content pack (R51, pull request
+in the private repository). Tasks that depend on R26 are stacked on its branch until it is
+merged. Architecture changes proposed by the stage 3 tasks are collected in their pull
+requests ("Architecture follow-up") and applied in one docs pull request, because
+`docs/architecture.md` is a shared file.
 
 ## Notes for the next session
 
+- Answers of Johannes (2026-12-06) to the stage 2 questions: `comparable_since` for the
+  ids resting on `DIAGQ0` / `DIAGQ3` (done in #109); the content pack's variable list is
+  aligned with ADR 0005 appendix A.1 in R51; the `tests/parity.py` extension of R58 and
+  `help.source_group.other.<base>` carrying the option `other` are confirmed.
 - Spec format keys (R53): `no_answer_code`, `optional_metadata`, `language`, `groups`
   (single-choice and multi-select; `other` = the free-text column), scale `reverse` and
   `item_offset`. Accessors: `no_code`, `no_answer_code`, `groups_of`, `code_group`,
@@ -97,18 +123,14 @@ palette (R27) in their pull requests, review of the content pack files (R51, D15
 
 ## Open questions
 
-- `comparable_since` beyond the absence ids: ADR 0005 §3.8 names only the absence ids.
-  With 2026.2, `DIAGQ0` gained "prefer not to answer" (2026.1 respondents had to choose
-  yes or no or skip) and `DIAGQ3` asks about current treatment with changed options.
-  Should `comparable_since: "2026.2"` also be set on the ids that depend on them
-  (`diagnoses.diagnosis.distribution`, `diagnoses.treatment.*`,
-  `association.*.diagnosis_status`, and the `burden_group`-based groups such as
-  `symptoms.groups.*`)? Not set until decided; it matters only for the follow-up
-  comparison engine (R46).
-- The content pack's list of template variables names more subgroups than ADR 0005
-  appendix A.1 (e.g. crosstabs for all STIG items, SBI subscales by gender, every help
-  option for every base). The template itself uses only the A.1 ids (checked against
-  its `crosstab` calls and loops), so the list could be brought in line with A.1 in R51.
-- R58 extended `tests/parity.py` (`expected_datasets` filters by the generator named in
-  a file's header), so that the legacy parity tests do not pick up the prototype file.
-  Accepted by the orchestrator; listed here for Johannes.
+- Whole-school minimum (R26): architecture §9 says "below 10 answers for the whole
+  school, no report is produced". `check_school` uses a fixed 10
+  (`WHOLE_SCHOOL_MINIMUM`), independent of a raised `min_group_size`. Should it follow
+  `min_group_size` instead (stricter when the configuration is above 10)?
+- `comparable_since` (#109): `symptoms.phq9.cutoff10.depression_diagnosis` and
+  `symptoms.gad7.cutoff10.anxiety_diagnosis` rest on `DIAGQ1` only (option ticked;
+  `DIAGQ0` is not consulted), so they keep `comparable_since` unset. Should they also get
+  `2026.2`?
+- Medians (R25): `format_median` shows a whole number when the median is whole and one
+  decimal otherwise (e.g. `5.5`); the design pages show whole numbers only and the
+  reference script rounds to 0 digits. Keep, or always round to a whole number?
