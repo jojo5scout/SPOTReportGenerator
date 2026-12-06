@@ -46,3 +46,74 @@ def test_help_and_wishes_are_registered() -> None:
     assert help in DOMAINS
     assert wishes in DOMAINS
     assert len(set(DOMAINS)) == len(DOMAINS)
+
+
+# comparable_since for ids that rest on DIAGQ0 or DIAGQ3 (decided 2026-12-06)
+
+_CHANGED = ("DIAGQ0", "DIAGQ3")
+
+
+def _rests_on_changed_question(items: tuple[str, ...]) -> bool:
+    return any(
+        item == question or item.startswith(f"{question}[")
+        for item in items
+        for question in _CHANGED
+    )
+
+
+@pytest.mark.parametrize("version", available_versions())
+def test_ids_resting_on_diagq0_or_diagq3_are_comparable_since_2026_2(
+    version: str,
+) -> None:
+    registry = default_registry(load_spec(version))
+    changed = [d for d in registry.values() if _rests_on_changed_question(d.items)]
+    assert changed
+    for definition in changed:
+        assert definition.comparable_since == "2026.2", definition.id
+
+
+@pytest.mark.parametrize("version", available_versions())
+@pytest.mark.parametrize(
+    "metric_id",
+    [
+        "diagnoses.diagnosis.distribution",
+        "diagnoses.type.depr",
+        "diagnoses.treatment.any.diagnosed",
+        "association.severe.diagnosis_status",
+        "symptoms.groups.burdened_diagnosed",
+        "symptoms.groups.burdened_not_diagnosed.gym1_w",
+        "symptoms.combined.burdened.diagnosed",
+        "symptoms.combined.burdened.not_diagnosed_no",
+        "symptoms.impairment.cutoff2.burdened_not_diagnosed",
+        "demography.gender.female.burdened_not_diagnosed",
+    ],
+)
+def test_named_diagnosis_ids_are_comparable_since_2026_2(
+    version: str, metric_id: str
+) -> None:
+    definition = default_registry(load_spec(version))[metric_id]
+    assert definition.comparable_since == "2026.2"
+    assert definition.comparable_from == "2026.2"
+
+
+@pytest.mark.parametrize("version", available_versions())
+@pytest.mark.parametrize(
+    "metric_id",
+    [
+        "demography.respondents.count",
+        "symptoms.combined.burdened",
+        "symptoms.phq9.cutoff10.depression_diagnosis",
+    ],
+)
+def test_ids_not_resting_on_diagq0_or_diagq3_keep_their_since(
+    version: str, metric_id: str
+) -> None:
+    definition = default_registry(load_spec(version))[metric_id]
+    assert definition.comparable_since is None
+
+
+def test_existing_comparable_since_is_kept() -> None:
+    registry = default_registry(load_spec("2026.2"))
+    assert registry[
+        "absences.absence.reported.burdened_diagnosed"
+    ].comparable_since == ("2026.2")
