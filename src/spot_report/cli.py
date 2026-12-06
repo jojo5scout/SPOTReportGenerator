@@ -7,21 +7,23 @@ import json
 import os
 import sys
 from collections.abc import Mapping, Sequence
+from datetime import date
 from pathlib import Path
 
 from spot_report import __version__, config
-from spot_report.ingest import Finding, Severity, has_errors, validate_bundle
+from spot_report.build import (
+    EXIT_INVALID_INPUT,
+    EXIT_OK,
+    BuildRequest,
+    format_finding,
+    run_build,
+)
+from spot_report.ingest import Severity, has_errors, validate_bundle
 from spot_report.store import StoreError, WaveInfo, open_store
-
-EXIT_OK = 0
-EXIT_INVALID_INPUT = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create the top-level argument parser.
-
-    The subcommand `build` is added by a later roadmap task.
-    """
+    """Create the top-level argument parser."""
     parser = argparse.ArgumentParser(
         prog="spot-report",
         description=(
@@ -42,8 +44,93 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     validate.add_argument("bundle", help="directory with manifest.json and responses")
+    _add_build_command(commands)
     _add_snapshot_commands(commands)
     return parser
+
+
+def _iso_date(text: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be a date in the form YYYY-MM-DD"
+        ) from None
+
+
+def _add_build_command(commands: argparse._SubParsersAction) -> None:
+    build = commands.add_parser(
+        "build",
+        help="render the PDF report of one school and wave",
+        description=(
+            "Read an input bundle (or a single responses file), compute the metrics, "
+            "archive the bundle, store the snapshot and render the report to "
+            "<out>/<school>/<wave>/ (report.pdf, report.html, run.log, result.json). "
+            "Exit codes: 0 success, 3 invalid input, 4 too few answers, 5 rendering "
+            "error, 1 unexpected error."
+        ),
+    )
+    build.add_argument(
+        "bundle",
+        nargs="?",
+        help="directory with manifest.json, the responses and optionally a wishes file",
+    )
+    single = build.add_argument_group(
+        "single-file form (local development; instead of a bundle)"
+    )
+    single.add_argument(
+        "--responses", metavar="FILE", help="responses file (csv, xlsx)"
+    )
+    single.add_argument("--school", metavar="ID", help="school id")
+    single.add_argument(
+        "--school-name", metavar="NAME", help="school name (default: the school id)"
+    )
+    single.add_argument("--wave", metavar="LABEL", help="wave label")
+    single.add_argument(
+        "--fieldwork-end", metavar="DATE", type=_iso_date, help="YYYY-MM-DD"
+    )
+    single.add_argument(
+        "--questionnaire-version",
+        metavar="V",
+        help="questionnaire version, e.g. 2026.2",
+    )
+    single.add_argument(
+        "--wishes",
+        metavar="FILE",
+        help="wishes file (a bundle names it in its manifest)",
+    )
+    build.add_argument(
+        "--out", metavar="DIR", default="out", help="output directory (default: out)"
+    )
+    _add_store_option(build, created=True)
+    build.add_argument(
+        "--content-dir",
+        metavar="DIR",
+        help=f"content pack, overrides {config.CONTENT_DIR_VAR} (default: ./content)",
+    )
+    build.add_argument(
+        "--no-archive",
+        action="store_true",
+        help=(
+            f"do not archive the bundle (otherwise {config.ARCHIVE_DIR_VAR} is "
+            "required); for local test runs"
+        ),
+    )
+    build.add_argument(
+        "--report-date",
+        metavar="DATE",
+        type=_iso_date,
+        help="date printed in the report, YYYY-MM-DD (default: today)",
+    )
+    build.add_argument(
+        "--draft",
+        action="store_true",
+        help=(
+            "draft report: marker on the cover, placeholder instead of the chapter "
+            "with the wishes; needed when ANGE1 has yes answers and there is no wishes "
+            "file"
+        ),
+    )
 
 
 def _add_snapshot_commands(commands: argparse._SubParsersAction) -> None:
@@ -81,14 +168,16 @@ def _add_snapshot_commands(commands: argparse._SubParsersAction) -> None:
     export.add_argument("--wave", metavar="LABEL", required=True, help="wave label")
 
 
-def _add_store_option(parser: argparse.ArgumentParser) -> None:
+def _add_store_option(
+    parser: argparse.ArgumentParser, *, created: bool = False
+) -> None:
+    note = (
+        "it is created if missing" if created else "it is never created by this command"
+    )
     parser.add_argument(
         "--store",
         metavar="PATH",
-        help=(
-            f"snapshot store (SQLite file), overrides {config.STORE_VAR}; it is never "
-            "created by this command"
-        ),
+        help=f"snapshot store (SQLite file), overrides {config.STORE_VAR}; {note}",
     )
 
 
@@ -104,6 +193,8 @@ def main(
     args = parser.parse_args(argv)
     if args.command == "validate":
         return _validate(args.bundle)
+    if args.command == "build":
+        return _build(parser, args, env)
     if args.command == "snapshot":
         if args.snapshot_command is None:
             args.snapshot_help()
@@ -123,7 +214,7 @@ def main(
 def _validate(bundle: str) -> int:
     findings = validate_bundle(bundle)
     for finding in findings:
-        print(_format_finding(finding))
+        print(format_finding(finding))
     errors = sum(f.severity is Severity.ERROR for f in findings)
     warnings = sum(f.severity is Severity.WARNING for f in findings)
     if findings:
@@ -133,14 +224,53 @@ def _validate(bundle: str) -> int:
     return EXIT_INVALID_INPUT if has_errors(findings) else EXIT_OK
 
 
-def _format_finding(finding: Finding) -> str:
-    """One line: severity, rule, column code and count; never cell values."""
-    parts = [finding.severity.value, finding.rule.value]
-    if finding.column is not None:
-        parts.append(f"column={finding.column}")
-    parts.append(f"count={finding.count}")
-    line = "  ".join(parts)
-    return f"{line}  {finding.message}" if finding.message else line
+def _build(
+    parser: argparse.ArgumentParser, args: argparse.Namespace, env: Mapping[str, str]
+) -> int:
+    """Check the form of the arguments, run the build and report the outcome."""
+    single = ("school", "school_name", "wave", "fieldwork_end", "questionnaire_version")
+    if args.bundle is not None and args.responses is not None:
+        parser.error("build takes a bundle or --responses, not both")
+    if args.bundle is None and args.responses is None:
+        parser.error("build needs a bundle or --responses")
+    if args.bundle is not None:
+        given = [name for name in (*single, "wishes") if getattr(args, name)]
+        if given:
+            parser.error("--school, --wave, --wishes etc. go with --responses only")
+    else:
+        required = ("school", "wave", "fieldwork_end", "questionnaire_version")
+        missing = [
+            f"--{name.replace('_', '-')}"
+            for name in required
+            if not getattr(args, name)
+        ]
+        if missing:
+            parser.error(f"--responses also needs {', '.join(missing)}")
+    request = BuildRequest(
+        out=Path(args.out),
+        content_dir=Path(args.content_dir)
+        if args.content_dir
+        else config.content_dir(env),
+        report_date=args.report_date or date.today(),
+        draft=args.draft,
+        store=Path(args.store) if args.store else config.store_path(env),
+        archive_dir=config.archive_dir(env),
+        no_archive=args.no_archive,
+        bundle=Path(args.bundle) if args.bundle else None,
+        responses=Path(args.responses) if args.responses else None,
+        school=args.school,
+        school_name=args.school_name,
+        wave=args.wave,
+        fieldwork_end=args.fieldwork_end,
+        questionnaire_version=args.questionnaire_version,
+        wishes=Path(args.wishes) if args.wishes else None,
+    )
+    outcome = run_build(request)
+    if outcome.exit_code == EXIT_OK:
+        print(f"Report written: {outcome.report} (warnings: {outcome.warnings})")
+    else:
+        print(f"error: {outcome.message}", file=sys.stderr)
+    return outcome.exit_code
 
 
 def _store(option: str | None, env: Mapping[str, str]) -> Path:
