@@ -127,8 +127,8 @@ def test_school_has_the_configuration_of_the_school_and_the_wave() -> None:
     assert school["school_psychology_item_text"] == "die Platzhalter-Schulpsychologin"
     assert school["school_social_work_contact"] == "schulsozialarbeit@example.org"
     assert school["cover_photo"] is None
-    assert school["enrolment"] == {"Gym1": 100, "Gym2": 90, "Gym3": 80, "Gym4": 70}
-    assert school["enrolment_total"] == 340
+    assert school["enrolment"] == {"Gym1": 210, "Gym2": 205, "Gym3": 198, "Gym4": 187}
+    assert school["enrolment_total"] == 800
     assert school["fieldwork_description"].startswith("Platzhalter")
 
 

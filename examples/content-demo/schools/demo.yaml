@@ -19,8 +19,8 @@ school_social_work_contact: "schulsozialarbeit@example.org"
 waves:
   "2026":
     enrolment:
-      Gym1: 100
-      Gym2: 90
-      Gym3: 80
-      Gym4: 70
+      Gym1: 210
+      Gym2: 205
+      Gym3: 198
+      Gym4: 187
     fieldwork_description: "Platzhalter: Beschreibung der Durchführung der Befragung."
