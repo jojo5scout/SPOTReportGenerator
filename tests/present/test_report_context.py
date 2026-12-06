@@ -18,6 +18,7 @@ from spot_report.contentpack import (
 )
 from spot_report.ingest.wishes import WishCategory, Wishes
 from spot_report.present.context import load_report_text
+from spot_report.present.macro_values import RawNumber
 from spot_report.reports import INITIAL_REPORT, ChapterSpec, ReportDefinition
 from tests.present.context_testkit import DEMO_PACK, demo_context
 
@@ -112,10 +113,13 @@ def test_wishes_show_only_categories_with_at_least_five_mentions() -> None:
     assert shown[0]["examples"] == ["Beispiel"]
 
 
-def test_no_number_below_five_and_no_persons_count_reaches_the_context() -> None:
+def test_no_category_below_five_and_totals_only_as_raw_numbers() -> None:
     ctx = context(wishes=wishes(12, 4, 1))
     text = repr(ctx["wishes"])
-    assert "persons_with_text" not in text
+    # The totals (ADR 0005 A.5) are raw numbers: a chapter prints them only
+    # through a count macro, which applies the small-number rule.
+    assert isinstance(ctx["wishes"]["persons_with_text"], RawNumber)
+    assert isinstance(ctx["wishes"]["mentions_total"], RawNumber)
     assert "demo_b" not in text
     assert "demo_c" not in text
 

@@ -252,3 +252,14 @@ def test_malformed_references(
     with pytest.raises(ContentPackError, match=r"^references\.yaml: ") as info:
         load_references(demo_pack)
     assert field in str(info.value)
+
+
+def test_labels_sections_by_their_file_names(demo_pack: Path) -> None:
+    labels = load_labels(demo_pack)
+    assert labels.levels == labels.LEVELS
+    assert labels.stig_items == labels.STIG_ITEMS
+    assert labels.other["REPORT"] == labels.REPORT
+    with pytest.raises(AttributeError):
+        _ = labels.NO_SUCH_SECTION
+    with pytest.raises(AttributeError):
+        _ = labels.levels_lower_case_unknown

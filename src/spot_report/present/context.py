@@ -112,6 +112,7 @@ from spot_report.present.formatting import (
     format_count,
     format_date,
 )
+from spot_report.present.macro_values import RawNumber
 from spot_report.present.privacy import (
     PrivacyConfig,
     ranked_list_entries,
@@ -481,8 +482,10 @@ def _ref_context(references: References) -> dict[str, Any]:
 def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | None:
     """The wish categories to show: at least 5 mentions, examples only if allowed.
 
-    The number of persons who wrote a text is not passed on: it may be 1 to 4 and
-    would then break the small-count rule.
+    ``persons_with_text`` and ``mentions_total`` (ADR 0005 appendix A.5) are passed as
+    :class:`~spot_report.present.macro_values.RawNumber`: usable in conditions, but
+    printing them raises, because they may be 1 to 4 (ADR 0006); a chapter prints them
+    only through a count macro.
     """
     if wishes is None:
         return None
@@ -495,6 +498,8 @@ def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | N
     by_key = {category.key: category for category in wishes.categories}
     shown = ranked_list_entries((c.key, c.mentions) for c in wishes.categories)
     return {
+        "persons_with_text": RawNumber(wishes.persons_with_text),
+        "mentions_total": RawNumber(wishes.mentions_total),
         "categories": [
             {
                 "key": key,
@@ -506,5 +511,5 @@ def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | N
                 else [],
             }
             for key, mentions in shown
-        ]
+        ],
     }

@@ -26,6 +26,7 @@ from spot_report.present.macro_context import (
     TableState,
     context_from_jinja,
 )
+from spot_report.present.macro_values import RawValueError
 from spot_report.present.privacy import PrivacyConfig
 from spot_report.present.rules import RULES
 from tests.present.context_testkit import (
@@ -353,3 +354,12 @@ def test_the_demo_pack_has_every_label_section_of_the_macros() -> None:
 
     other: Any = load_labels(DEMO_PACK).other
     assert set(LABEL_SECTIONS) <= set(other)
+
+
+def test_wish_totals_are_raw_numbers_that_cannot_be_printed() -> None:
+    wishes = Wishes(7, 9, (WishCategory("demo_a", 9, ("x",)),))
+    context = demo_context(wishes=wishes)["wishes"]
+    assert context["persons_with_text"] == 7
+    assert context["mentions_total"] > context["persons_with_text"]
+    with pytest.raises(RawValueError):
+        str(context["persons_with_text"])
