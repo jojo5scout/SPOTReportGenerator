@@ -49,15 +49,15 @@ who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal
 
 | Task | State | PR | Issue |
 |---|---|---|---|
-| R24 Design tokens, CSS and page layout | waiting for Johannes's approval (test page) | #111 | #97 |
+| R24 Design tokens, CSS and page layout | done (test page approved 2026-12-06) | #111 | #97 |
 | R25 Formatting, Jinja environment and numbering | done | #110 | #98 |
-| R26 Privacy layer | waiting for Johannes's approval (privacy rules) | #108 | #99 |
+| R26 Privacy layer | waiting for Johannes's approval (privacy rules; whole-school threshold now follows `min_group_size`) | #108 | #99 |
 | R69 Comparison rules A to D | done | #114 | #100 |
-| R70 Report macros and filters | in progress (stacked on #108) | | #101 |
+| R70 Report macros and filters | ready, merge after #108 | #119 | #101 |
 | R71 Report inputs | done | #112 | #102 |
-| R27 Chart style and chart helpers | in progress (stacked on #111, #108) | | #103 |
-| R28 PDF pipeline, `build` and demo content pack | in progress (stacked on #111, #108) | | #104 |
-| R29 Report definition and context | after R28, R70 | | #105 |
+| R27 Chart style and chart helpers | palette approved 2026-12-06 (prototype colours); merge after #108 | #117 | #103 |
+| R28 PDF pipeline, `build` and demo content pack | ready, merge after #108 | #118 | #104 |
+| R29 Report definition and context | in progress (stacked on #118, #119) | | #105 |
 | R51 Content pack v3 (private repository) | waiting for Johannes's review | SPOTReportContent#1 | #106 |
 
 Also merged: #107 (dependencies `jinja2`, `weasyprint`, `matplotlib` and the empty
@@ -65,7 +65,7 @@ packages `present` and `render`, so that parallel tasks do not conflict in `uv.l
 #109 (`comparable_since` `2026.2` on every id whose items include a column of `DIAGQ0` or
 `DIAGQ3`, decided by Johannes on 2026-12-06; applied in `default_registry`).
 
-`main` after #114: 1918 tests pass; ruff and format check clean.
+`main` after #111: tests pass; ruff and format check clean. `main` is protected by a ruleset since 2026-12-06: merges only through pull requests with the check "Lint, data guard, tests" green and the branch up to date with `main`.
 
 Approvals by Johannes (not merged by the orchestrator): the test page (R24), the chart
 palette (R27), the privacy layer (R26, privacy rules), the content pack (R51, pull request
@@ -76,6 +76,11 @@ requests ("Architecture follow-up") and applied in one docs pull request, becaus
 
 ## Notes for the next session
 
+- Decisions of Johannes (2026-12-06, stage 3): test page approved (`.grouprow` like total
+  rows, `tabular-nums` only in tables, table of contents and lists); chart palette = the
+  prototype colours (ADR 0005 §3.14 amended, greyscale limitation for female/male
+  accepted); the whole-school threshold follows `min_group_size` (architecture §9 and
+  ADR 0006, in #108).
 - Answers of Johannes (2026-12-06) to the stage 2 questions: `comparable_since` for the
   ids resting on `DIAGQ0` / `DIAGQ3` (done in #109); the content pack's variable list is
   aligned with ADR 0005 appendix A.1 in R51; the `tests/parity.py` extension of R58 and
@@ -123,10 +128,6 @@ requests ("Architecture follow-up") and applied in one docs pull request, becaus
 
 ## Open questions
 
-- Whole-school minimum (R26): architecture §9 says "below 10 answers for the whole
-  school, no report is produced". `check_school` uses a fixed 10
-  (`WHOLE_SCHOOL_MINIMUM`), independent of a raised `min_group_size`. Should it follow
-  `min_group_size` instead (stricter when the configuration is above 10)?
 - `comparable_since` (#109): `symptoms.phq9.cutoff10.depression_diagnosis` and
   `symptoms.gad7.cutoff10.anxiety_diagnosis` rest on `DIAGQ1` only (option ticked;
   `DIAGQ0` is not consulted), so they keep `comparable_since` unset. Should they also get
@@ -145,8 +146,6 @@ requests ("Architecture follow-up") and applied in one docs pull request, becaus
   exact means (reference distances use the mean rounded to one decimal, ADR 0005 §3.12);
   the minimum of 30 counts the valid answers `n` of the metric; rule C keys `very_small`,
   `small`, `medium`, `large`.
-- Design (R24), in the test page pull request: `tabular-nums` only in tables, table of
-  contents and item lists (Inter widens hyphens in running text); the `.grouprow` style
-  (the design has none).
-- Server: WeasyPrint needs `libharfbuzz-subset0` besides Pango for font subsetting (CI gets
-  it in R28); `CLAUDE.md`'s install line names only Pango.
+- Server: WeasyPrint needs `libharfbuzz-subset0` besides Pango for font subsetting (CI
+  installs it since #111); `CLAUDE.md`'s install line names only Pango. Should it be
+  extended?

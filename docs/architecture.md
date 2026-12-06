@@ -401,6 +401,7 @@ SPOTReportGenerator/
 │   │   └── sqlite_store.py         # open_store, save/load snapshot, list_waves
 │   ├── compare/                    # follow-up comparisons
 │   ├── present/
+│   │   ├── design.py               # design.toml → frozen DesignTokens, CSS custom properties
 │   │   ├── formatting.py           # shared number formatting (filters + charts)
 │   │   ├── privacy.py              # minimum group size rule
 │   │   ├── rules.py                # comparison rules A–D
@@ -414,8 +415,9 @@ SPOTReportGenerator/
 │       ├── base.py                 # ReportDefinition
 │       ├── initial.py
 │       └── followup.py
-├── tools/                          # repository tooling (data guard, name check hooks)
-├── templates/                      # PUBLIC: design.toml, css/, fonts/, macros/, base layout
+├── tools/                          # repository tooling (hooks, render_test_page.py, test_page/)
+├── templates/                      # PUBLIC: design.toml, css/ (fonts, page, report), fonts/,
+│                                   # base.html, macros/
 ├── examples/content-demo/          # PUBLIC: demo content pack with placeholder texts
 ├── tests/
 │   ├── fixtures/                   # synthetic datasets only (code headings)
@@ -1139,8 +1141,22 @@ reference for classes, structure and look.
   without header and footer, a table of contents with page numbers (`target-counter`),
   controlled page breaks. A draft marker on the cover appears only with `--draft` and in
   the demo pack; `--report-date` fixes the report date for reproducible output.
+  Header, footer and running chapter name are filled from the document:
+  `templates/base.html` writes the running header and footer elements from context
+  variables (`report_title`, `school_name`, `page_label`, `of_label`, `footer_note`),
+  `page.css` places them with `position: running()`, and chapter headings (or
+  `data-chapter`) set the `chapter` string.
 - **Fonts**: Inter (text) and Jost (headings) are bundled with their OFL licence texts
-  so that the laptop and the server produce identical output.
+  so that the laptop and the server produce identical output. WeasyPrint needs Pango
+  and HarfBuzz-Subset (`libharfbuzz-subset0`) to embed subsetted fonts without warnings;
+  CI installs both, and so must the server.
+- **Stylesheets** (`templates/css/`: `fonts.css`, `page.css`, `report.css`) contain no
+  words and no colour literals. The token sections of `design.toml` are `color`, `font`,
+  `size`, `space`, `line`, `radius`, `page` (rendered as `--<section>-<name>`, once for
+  `:root` and once for `@page`, because page margin boxes do not inherit from `:root`)
+  and `chart` (read by the chart style, not rendered into CSS). Inline SVG cannot read
+  CSS custom properties in WeasyPrint, so templates pass colours from the tokens into
+  SVG attributes.
 
 ## 11. Command-line interface (draft)
 
