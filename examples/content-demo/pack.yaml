@@ -1,0 +1,6 @@
+# Demo content pack: every text below is a placeholder, nothing is real.
+content_pack_version: "demo-1"
+contact:
+  name: "Platzhalter Kontaktperson"
+  email: "kontakt@example.org"
+logo: "logo.svg"

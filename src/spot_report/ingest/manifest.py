@@ -6,6 +6,10 @@ responses file belongs to. It is parsed into frozen dataclasses with explicit ch
 names the offending field, for example ``wave.fieldwork_end``. Messages never contain
 values from the manifest or from the responses file.
 
+The optional ``wishes`` field (``{"file": "wishes.yaml"}``, ADR 0005 §3.17) names the
+wishes file of the bundle (:mod:`spot_report.ingest.wishes`). It was added without a
+schema version change: manifests without it stay valid.
+
 JSON ``null`` is accepted for optional fields and means "absent".
 """
 
@@ -73,12 +77,20 @@ class ResponsesRef:
 
 
 @dataclass(frozen=True)
+class WishesRef:
+    """Name (inside the bundle) of the optional wishes file (ADR 0005 §3.17)."""
+
+    file: str
+
+
+@dataclass(frozen=True)
 class Manifest:
     school: School
     wave: Wave
     survey: Survey
     responses: ResponsesRef
     schema_version: int = SUPPORTED_SCHEMA_VERSION
+    wishes: WishesRef | None = None
 
 
 # --- loading -----------------------------------------------------------------------
@@ -104,6 +116,7 @@ def parse_manifest(data: object) -> Manifest:
         data,
         "manifest",
         required={"schema_version", "school", "wave", "survey", "responses"},
+        optional={"wishes"},
     )
     version = _int(top["schema_version"], "schema_version")
     if version != SUPPORTED_SCHEMA_VERSION:
@@ -116,6 +129,7 @@ def parse_manifest(data: object) -> Manifest:
         wave=_wave(top["wave"]),
         survey=_survey(top["survey"]),
         responses=_responses(top["responses"]),
+        wishes=None if top.get("wishes") is None else _wishes(top["wishes"], "wishes"),
     )
 
 
@@ -172,6 +186,11 @@ def _responses(raw: object) -> ResponsesRef:
         format=_format(fields["format"], "responses.format"),
         counts=_optional(fields, "counts", "responses", _counts),
     )
+
+
+def _wishes(raw: object, where: str) -> WishesRef:
+    fields = _mapping(raw, where, required={"file"})
+    return WishesRef(file=_file_name(fields["file"], f"{where}.file"))
 
 
 def _counts(raw: object, where: str) -> ResponseCounts:

@@ -1,0 +1,39 @@
+# Demo references. All numbers are artificial placeholders, not published values, and
+# all citations are placeholders.
+ref:
+  demo_study_a:
+    n: 1000
+    mean_age: 15.0
+    mean: 50.0
+    sd: 10.0
+    female: 40.0
+    male: 30.0
+  demo_study_b:
+    n: 500
+    mean: 20.0
+    sd: 5.0
+appendix_rows:
+  - metric: "Platzhalter-Kennzahl A"
+    value_text: "50.0"
+    population: "Platzhalter-Vergleichsgruppe"
+    year: 2020
+    limitation: "Platzhalter-Einschränkung"
+    citation_short: "Platzhalter A 2020"
+  - metric: "Platzhalter-Kennzahl ohne Wert"
+    value_text: null
+    population: null
+    year: null
+    limitation: null
+    citation_short: "Platzhalter B 2021"
+bibliography:
+  "Instrumente":
+    - key: demo_instrument
+      citation: "Platzhalter, A. (2000). Platzhalter-Titel eines Instruments."
+  "Referenzwerte":
+    - key: demo_study_a
+      citation: "Platzhalter, B. (2020). Platzhalter-Titel einer Studie A."
+    - key: demo_study_b
+      citation: "Platzhalter, C. (2021). Platzhalter-Titel einer Studie B."
+  "Weitere Literatur":
+    - key: demo_other
+      citation: "Platzhalter, D. (2022). Platzhalter-Titel weiterer Literatur."
