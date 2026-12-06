@@ -1,0 +1,49 @@
+{#- Cover of the report, variants A (no photo) and B (school photo), R28.
+   Included by report.html. No words here: every text comes from the context.
+     cover.variant    "A" or "B"
+     cover.title, cover.subtitle
+     cover.meta       list of (label, value) rows
+     cover.logo_uri   file URL of the logo, or none
+     cover.logo_alt   alternative text of the logo
+     cover.photo_uri  file URL of the photo (variant B)
+     draft            true for a draft: the marker at the bottom of the cover
+     cover.draft_pill, cover.draft_tagline   the words of that marker
+-#}
+{% macro meta_table(rows) -%}
+<div class="cover-body"><table class="cover-meta">
+{% for label, value in rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}</table></div>
+{%- endmacro %}
+
+{% macro logo(cover) -%}
+{% if cover.logo_uri %}<img class="cover-logo" alt="{{ cover.logo_alt }}" src="{{ cover.logo_uri }}">{% endif %}
+{%- endmacro %}
+
+{% macro draft_marker(cover) -%}
+{% if draft %}<div class="cover-draft"><span class="pill">{{ cover.draft_pill }}</span><span>{{ cover.draft_tagline }}</span></div>{% endif %}
+{%- endmacro %}
+
+{% if cover.variant == "B" %}
+<section class="cover cover-b">
+<div class="cover-top">{{ logo(cover) }}</div>
+<div class="cover-photo"><img alt="" src="{{ cover.photo_uri }}"></div>
+<div class="cover-title">
+<h1>{{ cover.title }}</h1>
+<p class="subtitle">{{ cover.subtitle }}</p>
+</div>
+{{ meta_table(cover.meta) }}
+{{ draft_marker(cover) }}
+</section>
+{% else %}
+<section class="cover cover-a">
+<div class="cover-band">
+{{ logo(cover) }}
+<div class="cover-title">
+<h1>{{ cover.title }}</h1>
+<p class="subtitle">{{ cover.subtitle }}</p>
+</div>
+</div>
+{{ meta_table(cover.meta) }}
+{{ draft_marker(cover) }}
+</section>
+{% endif %}
