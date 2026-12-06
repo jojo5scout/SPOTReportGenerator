@@ -11,9 +11,9 @@ rules, labels, configuration) and moves the chapter list into the report definit
 (``reports/initial.py``).
 
 Words: no report text is written here. Everything a reader sees comes from the content
-pack: ``report.yaml`` (documented at :func:`load_report_text`), ``labels.yaml`` and the
-templates of the pack. Numbers that reach the context pass through
-``present/privacy.py`` and ``present/formatting.py``.
+pack: the section ``REPORT`` of ``labels.yaml`` (documented at
+:func:`load_report_text`), the other labels and the templates of the pack. Numbers that
+reach the context pass through ``present/privacy.py`` and ``present/formatting.py``.
 
 Context keys (all always present; ``None`` or an empty string where nothing applies):
 
@@ -59,7 +59,7 @@ from spot_report.contentpack import (
     SchoolConfig,
     resolve_cover,
 )
-from spot_report.contentpack.fields import FieldChecker, load_yaml
+from spot_report.contentpack.fields import FieldChecker
 from spot_report.ingest.wishes import Wishes
 from spot_report.present.design import DesignTokens, load_design, render_token_css
 from spot_report.present.formatting import format_count, format_date
@@ -73,7 +73,9 @@ __all__ = [
     "load_report_text",
 ]
 
-REPORT_FILE = "report.yaml"
+LABELS_FILE = "labels.yaml"
+REPORT_SECTION = "REPORT"
+MONTHS_SECTION = "MONTHS"
 
 _TEXT_KEYS = (
     "lang",
@@ -115,7 +117,7 @@ INITIAL_CHAPTERS = (ChapterSpec("wishes", "reports/initial/wishes.html", True),)
 
 @dataclass(frozen=True)
 class ReportText:
-    """``report.yaml``: the words of the cover, the layout and the draft."""
+    """Section ``REPORT`` of ``labels.yaml``: words of cover, layout, draft marker."""
 
     lang: str
     title: str
@@ -137,38 +139,51 @@ class ReportText:
 
 
 def load_report_text(
-    pack_dir: str | Path, chapters: tuple[ChapterSpec, ...] = INITIAL_CHAPTERS
+    labels: Labels, chapters: tuple[ChapterSpec, ...] = INITIAL_CHAPTERS
 ) -> ReportText:
-    """Read ``<pack_dir>/report.yaml`` and check that it has every word.
+    """Read the section ``REPORT`` of ``labels.yaml`` (``Labels.other``) and check it.
 
-    The file is a mapping with the non-empty texts ``lang`` (document language, e.g.
+    The section is a mapping with the non-empty texts ``lang`` (document language, e.g.
     ``de-CH``), ``title`` and ``subtitle`` of the cover, ``school_label``,
     ``wave_label``, ``fieldwork_end_label`` and ``report_date_label`` (row labels of the
     cover), ``toc_title``, ``page_label`` and ``of_label`` (footer), ``logo_alt``,
     ``draft_pill`` and ``draft_tagline`` (cover marker), ``draft_footer_note`` and
-    ``draft_chapter_placeholder``; ``months`` (the twelve month names, January first)
-    and ``chapters`` (title by chapter key, one per chapter of the report). Raises
+    ``draft_chapter_placeholder``, and ``chapters`` (title by chapter key, one per
+    chapter of the report). The month names are the separate top-level section
+    ``MONTHS`` (a list of twelve names, January first), which the macros of R70 read
+    too. Raises
     :class:`ContentPackError` naming file and field.
     """
-    check = FieldChecker(REPORT_FILE, ContentPackError)
+    check = FieldChecker(LABELS_FILE, ContentPackError)
+    if REPORT_SECTION not in labels.other:
+        raise check.fail("", f"is missing the required section {REPORT_SECTION}")
+    where = REPORT_SECTION
     fields = check.mapping(
-        load_yaml(Path(pack_dir) / REPORT_FILE, ContentPackError),
-        "",
-        required=(*_TEXT_KEYS, "months", "chapters"),
+        labels.other[REPORT_SECTION],
+        where,
+        required=(*_TEXT_KEYS, "chapters"),
     )
-    texts = {key: check.text(fields[key], key) for key in _TEXT_KEYS}
+    texts = {key: check.text(fields[key], f"{where}.{key}") for key in _TEXT_KEYS}
+    if MONTHS_SECTION not in labels.other:
+        raise check.fail("", f"is missing the required section {MONTHS_SECTION}")
     months = tuple(
-        check.text(name, f"months[{index}]")
-        for index, name in enumerate(check.sequence(fields["months"], "months"))
+        check.text(name, f"{MONTHS_SECTION}[{index}]")
+        for index, name in enumerate(
+            check.sequence(labels.other[MONTHS_SECTION], MONTHS_SECTION)
+        )
     )
     if len(months) != 12:
-        raise check.fail("months", "must have exactly 12 names")
+        raise check.fail(MONTHS_SECTION, "must have exactly 12 names")
     titles = check.mapping(
-        fields["chapters"], "chapters", required=[chapter.key for chapter in chapters]
+        fields["chapters"],
+        f"{where}.chapters",
+        required=[chapter.key for chapter in chapters],
     )
     return ReportText(
         months=months,
-        chapters={key: check.text(titles[key], f"chapters.{key}") for key in titles},
+        chapters={
+            key: check.text(titles[key], f"{where}.chapters.{key}") for key in titles
+        },
         **texts,
     )
 
@@ -193,9 +208,10 @@ def build_context(
 
     ``wishes`` is ignored in a draft: the draft shows a placeholder instead
     (:class:`ChapterSpec.shows_wishes`). Raises :class:`ContentPackError` if
-    ``report.yaml`` is missing or incomplete or a wish category has no label.
+    the section ``REPORT`` of the labels is missing or incomplete or a wish category has
+    no label.
     """
-    text = load_report_text(content_dir, chapters)
+    text = load_report_text(labels, chapters)
     design = load_design() if tokens is None else tokens
     cover = resolve_cover(school, content_dir)
     end_text = format_date(fieldwork_end, text.months)

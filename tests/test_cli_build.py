@@ -272,13 +272,15 @@ def test_a_missing_content_pack_is_invalid_input(
     assert run.result["status"] == "error"
 
 
-def test_a_pack_without_report_yaml_is_invalid_input(
+def test_a_pack_without_the_report_section_is_invalid_input(
     run: Run, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     pack = demo_pack_copy(tmp_path)
-    (pack / "report.yaml").unlink()
+    labels = pack / "labels.yaml"
+    text = labels.read_text(encoding="utf-8")
+    labels.write_text(text[: text.index("\nREPORT:")], encoding="utf-8")
     assert run.build(capsys, "--draft", content=pack) == 3
-    assert "report.yaml" in str(run.result["message"])
+    assert "REPORT" in str(run.result["message"])
 
 
 # --- the bundle form ------------------------------------------------------------------

@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import copy
 import shutil
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 
 from spot_report.contentpack import (
     ContentPackError,
@@ -146,53 +147,59 @@ def test_a_category_without_a_label_is_a_content_pack_error() -> None:
         context(wishes=unknown)
 
 
-def pack_with_report(tmp_path: Path, change: Callable[[dict[str, Any]], None]) -> Path:
-    pack = tmp_path / "pack"
-    shutil.copytree(DEMO_PACK, pack)
-    path = pack / "report.yaml"
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    change(data)
-    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
-    return pack
+def labels_with_report(change: Callable[[dict[str, Any]], None]) -> Labels:
+    """The demo labels with the section REPORT changed by ``change``."""
+    labels = load_labels(DEMO_PACK)
+    report = copy.deepcopy(dict(labels.other["REPORT"]))
+    change(report)
+    return replace(labels, other={**labels.other, "REPORT": report})
 
 
-def test_report_yaml_must_exist(tmp_path: Path) -> None:
-    pack = tmp_path / "pack"
-    shutil.copytree(DEMO_PACK, pack)
-    (pack / "report.yaml").unlink()
-    with pytest.raises(ContentPackError, match=r"report\.yaml"):
-        load_report_text(pack)
+def test_the_section_report_must_exist() -> None:
+    labels = replace(load_labels(DEMO_PACK), other={})
+    with pytest.raises(ContentPackError, match="REPORT"):
+        load_report_text(labels)
 
 
 @pytest.mark.parametrize(
-    "key", ["title", "toc_title", "months", "chapters", "draft_pill", "lang"]
+    "key", ["title", "toc_title", "chapters", "draft_pill", "lang"]
 )
-def test_every_word_of_report_yaml_is_required(tmp_path: Path, key: str) -> None:
-    pack = pack_with_report(tmp_path, lambda data: data.pop(key))
+def test_every_word_of_the_section_report_is_required(key: str) -> None:
+    labels = labels_with_report(lambda report: report.pop(key))
     with pytest.raises(ContentPackError, match=key):
-        load_report_text(pack)
+        load_report_text(labels)
 
 
-def test_twelve_month_names_are_required(tmp_path: Path) -> None:
-    pack = pack_with_report(tmp_path, lambda data: data["months"].pop())
+def test_twelve_month_names_are_required() -> None:
+    labels = load_labels(DEMO_PACK)
+    short = replace(
+        labels, other={**labels.other, "MONTHS": labels.other["MONTHS"][:11]}
+    )
     with pytest.raises(ContentPackError, match="12"):
-        load_report_text(pack)
+        load_report_text(short)
 
 
-def test_report_yaml_words_must_be_text(tmp_path: Path) -> None:
-    pack = pack_with_report(tmp_path, lambda data: data.update(title=""))
+def test_the_section_months_must_exist() -> None:
+    labels = load_labels(DEMO_PACK)
+    other = {k: v for k, v in labels.other.items() if k != "MONTHS"}
+    with pytest.raises(ContentPackError, match="MONTHS"):
+        load_report_text(replace(labels, other=other))
+
+
+def test_the_words_of_the_section_report_must_be_text() -> None:
+    labels = labels_with_report(lambda report: report.update(title=""))
     with pytest.raises(ContentPackError, match="title"):
-        load_report_text(pack)
+        load_report_text(labels)
 
 
-def test_report_yaml_rejects_unknown_keys(tmp_path: Path) -> None:
-    pack = pack_with_report(tmp_path, lambda data: data.update(surprise="x"))
+def test_the_section_report_rejects_unknown_keys() -> None:
+    labels = labels_with_report(lambda report: report.update(surprise="x"))
     with pytest.raises(ContentPackError, match="unknown keys"):
-        load_report_text(pack)
+        load_report_text(labels)
 
 
 def test_the_demo_report_text_loads() -> None:
-    text = load_report_text(DEMO_PACK)
+    text = load_report_text(load_labels(DEMO_PACK))
     assert text.title == "Platzhalter-Berichtstitel"
     assert len(text.months) == 12
     assert text.chapters == {"wishes": "Platzhalter-Kapitel"}

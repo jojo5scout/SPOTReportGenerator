@@ -8,9 +8,8 @@ private content pack and never in this repository.
 | File | Loader | Content |
 |---|---|---|
 | `pack.yaml` | `contentpack.load_pack_config` | SPOT contact, logo file in `assets/`, pack version |
-| `labels.yaml` | `contentpack.load_labels` | answer, item and group labels, wishes categories, share bands |
+| `labels.yaml` | `contentpack.load_labels` | answer, item and group labels, wishes categories, share bands; the section `REPORT` (read by `present.context.load_report_text`) holds the words of the cover, the layout (running header and footer, table of contents), the draft marker and the chapter titles; `MONTHS` has the twelve month names |
 | `references.yaml` | `contentpack.load_references` | reference numbers, rows of table A1, bibliography |
-| `report.yaml` | `present.context.load_report_text` | words of the cover, the layout (running header and footer, table of contents) and the draft marker, month names, chapter titles |
 | `reports/initial/wishes.html` | | the placeholder chapter template (R29 replaces it by the chapters of the report) |
 | `schools/demo.yaml` | `contentpack.load_school_config` | school configuration with the wave `2026` |
 | `cantons/demo-canton.yaml` | `contentpack.load_canton_config` | specialist services of the canton |
