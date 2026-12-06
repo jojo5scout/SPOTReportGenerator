@@ -17,6 +17,7 @@ from spot_report.ingest import (
     ManifestError,
     ResponseCounts,
     ResponseFormat,
+    WishesRef,
     load_manifest,
     parse_manifest,
 )
@@ -272,3 +273,41 @@ def test_load_manifest_not_utf8(tmp_path: Path) -> None:
     path.write_bytes(b"\xff\xfe\x00")
     with pytest.raises(ManifestError, match="Cannot read"):
         load_manifest(path)
+
+
+# --- optional wishes file (ADR 0005 section 3.17) ---------------------------------
+
+
+def test_manifest_without_wishes_stays_valid() -> None:
+    assert parse_manifest(VALID).wishes is None
+
+
+def test_wishes_null_means_absent() -> None:
+    assert parse_manifest(document(wishes=None)).wishes is None
+    doc = document()
+    doc["wishes"] = None
+    assert parse_manifest(doc).wishes is None
+
+
+def test_wishes_file_is_read() -> None:
+    doc = document(wishes={"file": "wishes.yaml"})
+    assert parse_manifest(doc).wishes == WishesRef(file="wishes.yaml")
+
+
+@pytest.mark.parametrize(
+    ("value", "field"),
+    [
+        ("wishes.yaml", "wishes"),
+        ({}, "wishes.file"),
+        ({"file": ""}, "wishes.file"),
+        ({"file": 3}, "wishes.file"),
+        ({"file": None}, "wishes.file"),
+        ({"file": "sub/wishes.yaml"}, "wishes.file"),
+        ({"file": ".."}, "wishes.file"),
+        ({"file": "wishes.yaml", "extra": 1}, "wishes"),
+    ],
+)
+def test_bad_wishes_field_names_the_field(value: object, field: str) -> None:
+    with pytest.raises(ManifestError, match=field.replace(".", r"\.")) as info:
+        parse_manifest(document(wishes=value))
+    assert "sub/wishes" not in str(info.value)

@@ -1,0 +1,26 @@
+# Demo school configuration: a fictitious school, no cover photo (cover variant A).
+# The school id (demo) and the school name come from the manifest, not from this file.
+name_dative: "am Platzhalter-Gymnasium"
+canton: "demo-canton"
+school_psychology: "Platzhalter Schulpsychologie"
+school_psychology_item_text: "die Platzhalter-Schulpsychologin"
+school_social_work: "Platzhalter Schulsozialarbeit"
+school_psychology_contact: "schulpsychologie@example.org"
+school_social_work_contact: "schulsozialarbeit@example.org"
+# Optional: replace or extend the canton's specialist services.
+# specialist_services:
+#   mode: extend            # "replace" or "extend"
+#   services:
+#     - name: "Platzhalter Fachstelle C"
+#       scope: "Platzhalter Angebot C"
+#       contact: "fachstelle-c@example.org"
+# Optional: a file in schools/demo/ (the demo pack has none, so the cover is variant A).
+# cover_photo: "cover.jpg"
+waves:
+  "2026":
+    enrolment:
+      Gym1: 100
+      Gym2: 90
+      Gym3: 80
+      Gym4: 70
+    fieldwork_description: "Platzhalter: Beschreibung der Durchführung der Befragung."

@@ -1,0 +1,150 @@
+# Demo labels: placeholders only, no text from any real content pack.
+
+LEVELS:
+  Gym1: "Gym1"
+  Gym2: "Gym2"
+  Gym3: "Gym3"
+  Gym4: "Gym4"
+
+SIPHQ:
+  "0": "Platzhalter Antwort 0"
+  "1": "Platzhalter Antwort 1"
+  "2": "Platzhalter Antwort 2"
+  "3": "Platzhalter Antwort 3"
+
+PHQ9_ANSWERS:
+  "0": "Platzhalter Antwort 0"
+  "1": "Platzhalter Antwort 1"
+  "2": "Platzhalter Antwort 2"
+  "3": "Platzhalter Antwort 3"
+
+DIAGQ1:
+  DEPR: "Platzhalter Diagnose DEPR"
+  ANGS: "Platzhalter Diagnose ANGS"
+  ESST: "Platzhalter Diagnose ESST"
+  ADHS: "Platzhalter Diagnose ADHS"
+  PTBS: "Platzhalter Diagnose PTBS"
+  BIPO: "Platzhalter Diagnose BIPO"
+  PSYC: "Platzhalter Diagnose PSYC"
+  BORD: "Platzhalter Diagnose BORD"
+
+HELP_DATIVE:
+  FAMI: "Platzhalter Quelle FAMI"
+  FREU: "Platzhalter Quelle FREU"
+  HAUS: "Platzhalter Quelle HAUS"
+  SCHU: "Platzhalter Quelle SCHU"
+  LEHR: "Platzhalter Quelle LEHR"
+  PSYO: "Platzhalter Quelle PSYO"
+  PSYA: "Platzhalter Quelle PSYA"
+  BERA: "Platzhalter Quelle BERA"
+  NIEM: "Platzhalter Quelle NIEM"
+  SOZI: "Platzhalter Quelle SOZI"
+
+FEHLTAGQ1:
+  "2026.2":
+    FE01: "Platzhalter Fehltage FE01"
+    FE03: "Platzhalter Fehltage FE03"
+    FE06: "Platzhalter Fehltage FE06"
+    FE11: "Platzhalter Fehltage FE11"
+    FE20: "Platzhalter Fehltage FE20"
+
+SBI_ITEMS_SHORT:
+  - short: "Platzhalter Kurzform 1"
+    subscale: "E"
+  - short: "Platzhalter Kurzform 2"
+    subscale: "E"
+  - short: "Platzhalter Kurzform 3"
+    subscale: "E"
+  - short: "Platzhalter Kurzform 4"
+    subscale: "E"
+  - short: "Platzhalter Kurzform 5"
+    subscale: "Z"
+  - short: "Platzhalter Kurzform 6"
+    subscale: "Z"
+  - short: "Platzhalter Kurzform 7"
+    subscale: "Z"
+  - short: "Platzhalter Kurzform 8"
+    subscale: "Z"
+  - short: "Platzhalter Kurzform 9"
+    subscale: "Z"
+
+STIG_ITEMS:
+  - pos: 1
+    topic: "Platzhalter Thema 1"
+    text: "Platzhalter Frage 1 {SCHULPSYCHOLOGIE_ITEMTEXT}"
+    anchors: "Platzhalter Skala"
+    compare:
+      higher: "Platzhalter höher ({A} gegenüber {B})."
+      similar: "Platzhalter ähnlich ({A} gegenüber {B})."
+      lower: "Platzhalter tiefer ({A} gegenüber {B})."
+  - pos: 2
+    topic: "Platzhalter Thema 2"
+    text: "Platzhalter Frage 2 {SCHULPSYCHOLOGIE_ITEMTEXT}"
+    anchors: "Platzhalter Skala"
+    compare:
+      higher: "Platzhalter höher ({A} gegenüber {B})."
+      similar: "Platzhalter ähnlich ({A} gegenüber {B})."
+      lower: "Platzhalter tiefer ({A} gegenüber {B})."
+  - pos: 3
+    topic: "Platzhalter Thema 3"
+    text: "Platzhalter Frage 3 {SCHULPSYCHOLOGIE_ITEMTEXT}"
+    anchors: "Platzhalter Skala"
+    compare:
+      higher: "Platzhalter höher ({A} gegenüber {B})."
+      similar: "Platzhalter ähnlich ({A} gegenüber {B})."
+      lower: "Platzhalter tiefer ({A} gegenüber {B})."
+  - pos: 4
+    topic: "Platzhalter Thema 4"
+    text: "Platzhalter Frage 4 {SCHULPSYCHOLOGIE_ITEMTEXT}"
+    anchors: "Platzhalter Skala"
+    compare:
+      higher: "Platzhalter höher ({A} gegenüber {B})."
+      similar: "Platzhalter ähnlich ({A} gegenüber {B})."
+      lower: "Platzhalter tiefer ({A} gegenüber {B})."
+  - pos: 5
+    topic: "Platzhalter Thema 5"
+    text: "Platzhalter Frage 5 {SCHULPSYCHOLOGIE_ITEMTEXT}"
+    anchors: "Platzhalter Skala"
+    compare:
+      higher: "Platzhalter höher ({A} gegenüber {B})."
+      similar: "Platzhalter ähnlich ({A} gegenüber {B})."
+      lower: "Platzhalter tiefer ({A} gegenüber {B})."
+
+help_groups:
+  - key: private
+    label: "Platzhalter Gruppe private"
+    options: [FAMI, FREU]
+  - key: school
+    label: "Platzhalter Gruppe school"
+    options: [SCHU, SOZI, LEHR]
+  - key: professional
+    label: "Platzhalter Gruppe professional"
+    options: [PSYO, PSYA, HAUS, BERA]
+  - key: other
+    label: "Platzhalter Gruppe other"
+    options: [other]
+  - key: nobody
+    label: "Platzhalter Gruppe nobody"
+    options: [NIEM]
+
+WISH_CATEGORIES:
+  demo_a:
+    label: "Platzhalter Thema A"
+    meaning: "Platzhalter Erklärung A"
+  demo_b:
+    label: "Platzhalter Thema B"
+    meaning: "Platzhalter Erklärung B"
+  demo_c:
+    label: "Platzhalter Thema C"
+    meaning: "Platzhalter Erklärung C"
+
+SHARE_BANDS:
+  band_a:
+    text: "Platzhalter Anteil A"
+    verb: "Platzhalter-Verb"
+  band_b:
+    text: "Platzhalter Anteil B"
+    verb: "Platzhalter-Verb"
+  band_c:
+    text: "Platzhalter Anteil C"
+    verb: "Platzhalter-Verb"

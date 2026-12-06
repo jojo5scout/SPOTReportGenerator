@@ -12,6 +12,7 @@ from spot_report.ingest.manifest import (
     School,
     Survey,
     Wave,
+    WishesRef,
     load_manifest,
     parse_manifest,
 )
@@ -32,6 +33,14 @@ from spot_report.ingest.validate import (
     validate,
     validate_bundle,
 )
+from spot_report.ingest.wishes import (
+    WishCategory,
+    Wishes,
+    WishesError,
+    check_against_yes_answers,
+    load_wishes,
+    parse_wishes,
+)
 
 __all__ = [
     "ArchiveError",
@@ -48,11 +57,18 @@ __all__ = [
     "Severity",
     "Survey",
     "Wave",
+    "WishCategory",
+    "Wishes",
+    "WishesError",
+    "WishesRef",
     "archive_bundle",
+    "check_against_yes_answers",
     "has_errors",
     "load_bundle",
     "load_manifest",
+    "load_wishes",
     "parse_manifest",
+    "parse_wishes",
     "read_csv_responses",
     "read_responses",
     "read_xlsx_responses",

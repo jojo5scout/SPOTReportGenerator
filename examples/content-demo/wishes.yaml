@@ -1,0 +1,17 @@
+# Demo wishes file: invented categories and paraphrased placeholder examples.
+schema_version: 1
+persons_with_text: 20
+mentions_total: 26
+categories:
+  - key: demo_a
+    mentions: 12
+    examples:
+      - "Platzhalter-Beispiel A1"
+      - "Platzhalter-Beispiel A2"
+  - key: demo_b
+    mentions: 9
+    examples:
+      - "Platzhalter-Beispiel B1"
+  - key: demo_c
+    mentions: 5
+    examples: []
