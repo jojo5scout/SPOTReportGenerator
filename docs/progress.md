@@ -49,23 +49,23 @@ who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal
 
 | Task | State | PR | Issue |
 |---|---|---|---|
-| R24 Design tokens, CSS and page layout | in progress | | #97 |
+| R24 Design tokens, CSS and page layout | waiting for Johannes's approval (test page) | #111 | #97 |
 | R25 Formatting, Jinja environment and numbering | done | #110 | #98 |
 | R26 Privacy layer | waiting for Johannes's approval (privacy rules) | #108 | #99 |
-| R69 Comparison rules A to D | next | | #100 |
-| R70 Report macros and filters | after R25, R26, R69 | | #101 |
-| R71 Report inputs | in progress | | #102 |
-| R27 Chart style and chart helpers | after R24, R26 | | #103 |
-| R28 PDF pipeline, `build` and demo content pack | after R24, R25, R26, R71 | | #104 |
+| R69 Comparison rules A to D | done | #114 | #100 |
+| R70 Report macros and filters | in progress (stacked on #108) | | #101 |
+| R71 Report inputs | done | #112 | #102 |
+| R27 Chart style and chart helpers | in progress (stacked on #111, #108) | | #103 |
+| R28 PDF pipeline, `build` and demo content pack | in progress (stacked on #111, #108) | | #104 |
 | R29 Report definition and context | after R28, R70 | | #105 |
-| R51 Content pack v3 (private repository) | in progress | | #106 |
+| R51 Content pack v3 (private repository) | waiting for Johannes's review | SPOTReportContent#1 | #106 |
 
 Also merged: #107 (dependencies `jinja2`, `weasyprint`, `matplotlib` and the empty
 packages `present` and `render`, so that parallel tasks do not conflict in `uv.lock`),
 #109 (`comparable_since` `2026.2` on every id whose items include a column of `DIAGQ0` or
 `DIAGQ3`, decided by Johannes on 2026-12-06; applied in `default_registry`).
 
-`main` after #110: 1610 tests pass; ruff and format check clean.
+`main` after #114: 1918 tests pass; ruff and format check clean.
 
 Approvals by Johannes (not merged by the orchestrator): the test page (R24), the chart
 palette (R27), the privacy layer (R26, privacy rules), the content pack (R51, pull request
@@ -134,3 +134,19 @@ requests ("Architecture follow-up") and applied in one docs pull request, becaus
 - Medians (R25): `format_median` shows a whole number when the median is whole and one
   decimal otherwise (e.g. `5.5`); the design pages show whole numbers only and the
   reference script rounds to 0 digits. Keep, or always round to a whole number?
+- Wishes file (R71): the number of persons with a text must be at most the number of yes
+  answers to `ANGE1` (orchestrator's reading of "validated against the number of yes
+  answers": `ANGE2` is shown only after a yes and is not mandatory). Confirm? Not
+  implemented, because not documented: total mentions at least the persons with a text;
+  examples per category at most its mentions; every category key present in
+  `labels.yaml`; enrolment of 0.
+- Comparison rules (R69), implemented as noted, to confirm: rule A compares exact shares
+  (not the rounded whole percentages the reader sees); rules B and C between groups use
+  exact means (reference distances use the mean rounded to one decimal, ADR 0005 §3.12);
+  the minimum of 30 counts the valid answers `n` of the metric; rule C keys `very_small`,
+  `small`, `medium`, `large`.
+- Design (R24), in the test page pull request: `tabular-nums` only in tables, table of
+  contents and item lists (Inter widens hyphens in running text); the `.grouprow` style
+  (the design has none).
+- Server: WeasyPrint needs `libharfbuzz-subset0` besides Pango for font subsetting (CI gets
+  it in R28); `CLAUDE.md`'s install line names only Pango.
