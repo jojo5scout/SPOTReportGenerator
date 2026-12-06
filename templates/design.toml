@@ -66,5 +66,22 @@ margin_side   = "20mm"
 margin_bottom = "22mm"
 
 [chart]
-# Chart palette: added in R27 and approved by Johannes on the test page. Colours defined
-# here are read by present/charts/style.py and are not rendered into CSS.
+# Chart palette (R27), read by present/charts/style.py; not rendered into CSS. Text, grid
+# and axis colours of the charts come from [color] (ink, muted, rule, rule_strong), so the
+# colours below are the data colours only. Derived from the greens of [color]; the two
+# gender pairs are the only hues that are not green. Every pair that is drawn next to each
+# other differs in lightness, so the charts can also be read in greyscale print
+# (tools/chart_review.py prints the contrast table).
+paper             = "#FFFFFF"  # background, gaps between segments, outline of marks
+nonburdened       = "#7E9C82"  # respondents without elevated burden (mid green)
+burdened          = "#395F3D"  # respondents with elevated burden (= color.green)
+female_light      = "#F6E3D9"  # girls: all with elevated burden (outer bar)
+female_dark       = "#C0603A"  # girls: of these without a diagnosis (inner bar)
+male_light        = "#8DABC4"  # boys: all with elevated burden (outer bar)
+male_dark         = "#234B68"  # boys: of these without a diagnosis (inner bar)
+seq_1             = "#395F3D"  # ordered categories, strongest (many days, help sought)
+seq_2             = "#6E8D73"  # ordered categories, middle
+seq_3             = "#9BB49A"  # ordered categories, weakest
+none              = "#DDE7DC"  # "none" and "no answer" segments
+reference_line    = "#142E1A"  # dashed reference lines (= color.ink)
+connector         = "#BECFBC"  # line between the two dots of a dumbbell (= color.tint_border)
