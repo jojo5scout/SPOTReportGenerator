@@ -1,9 +1,10 @@
-{#- Demo chapter template: one placeholder chapter that stands for the chapter with the
-    wishes (R28). It receives the whole context and the loop variable `chapter`; in a
-    draft report.html shows a placeholder instead of this template. All words are
-    placeholders. The real chapter templates are in the private content pack. -#}
-<section class="chapter" id="{{ chapter.id }}"><div class="chapter-head"><span class="chapter-num">{{ chapter.number }}</span><h2>{{ chapter.title }}</h2></div>
-<p>Platzhalter: Einleitungstext des Kapitels für {{ school.name_dative }}.</p>
+{#- Demo chapter template: the placeholder chapter with the wishes (chapter 8). It receives
+    the whole context and the loop variable `chapter`; in a draft report.html shows a
+    placeholder instead of this template. All words are placeholders. The real chapter
+    templates are in the private content pack. -#}
+{% import "macros/headings.html" as headings %}
+<section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
+<p>Platzhalter: Einleitungstext des Kapitels {{ school.name_dative }}.</p>
 {% if wishes and wishes.categories %}
 <ul>
 {% for category in wishes.categories %}

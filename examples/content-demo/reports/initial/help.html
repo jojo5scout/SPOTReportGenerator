@@ -1,0 +1,15 @@
+{#- Placeholder template of chapter help (R29). It receives the whole context and the loop
+    variable `chapter`; headings come from the macros of templates/macros/headings.html,
+    every word is a placeholder. The real templates are in the private content pack. -#}
+{% import "macros/headings.html" as headings %}
+<section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
+<p>Platzhalter: Hilfesuche {{ kp_words("help.need.sought") }}, {{ sentence_count("help.need.sought") }}</p>
+<div class="table-block keep"><table class="data">
+<caption>Platzhalter Tabelle {{ tab("sought") }}</caption>
+<tr><td>Platzhalter</td><td class="num">{{ cell("help.need.sought") }}</td></tr>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+{% for section in chapter.sections %}
+{{ headings.section_head(section) }}
+<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
+{% endfor %}
+</section>

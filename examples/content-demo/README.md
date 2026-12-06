@@ -8,9 +8,9 @@ private content pack and never in this repository.
 | File | Loader | Content |
 |---|---|---|
 | `pack.yaml` | `contentpack.load_pack_config` | SPOT contact, logo file in `assets/`, pack version |
-| `labels.yaml` | `contentpack.load_labels` | answer, item and group labels, wishes categories, share bands; the section `REPORT` (read by `present.context.load_report_text`) holds the words of the cover, the layout (running header and footer, table of contents), the draft marker and the chapter titles; `MONTHS` has the twelve month names |
+| `labels.yaml` | `contentpack.load_labels` | answer, item and group labels, wishes categories, share bands (the keys of rule D); the section `REPORT` (read by `present.context.load_report_text`) holds the words of the cover, the layout (running header and footer, table of contents), the draft marker and the titles of chapters, subsections and appendices; the other sections (`MONTHS`, `NUMBER_WORDS`, `JOIN`, `SENTENCES`, ... listed in `present/macro_context.py`) are read by the report macros |
 | `references.yaml` | `contentpack.load_references` | reference numbers, rows of table A1, bibliography |
-| `reports/initial/wishes.html` | | the placeholder chapter template (R29 replaces it by the chapters of the report) |
+| `reports/initial/<key>.html`, `reports/initial/appendix_<key>.html` | | one placeholder template per chapter (1 to 9) and appendix (A to F) of `reports/initial.py`; headings come from `templates/macros/headings.html`, a few macros are called to exercise the wiring |
 | `schools/demo.yaml` | `contentpack.load_school_config` | school configuration with the wave `2026` |
 | `cantons/demo-canton.yaml` | `contentpack.load_canton_config` | specialist services of the canton |
 | `wishes.yaml` | `ingest.load_wishes` | wishes file; in a real run it is part of the input bundle and named in the manifest (`"wishes": {"file": "wishes.yaml"}`) |

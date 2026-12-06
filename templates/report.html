@@ -1,14 +1,21 @@
 {% extends "base.html" %}
-{#- The report: cover, table of contents, chapters (R28). Structure only, no words.
-   The words come from the context (present/context.py) and from the chapter templates
-   of the content pack (reports/initial/). R29 extends the chapter list.
+{#- The report: cover, table of contents, chapters, appendices (R28, R29). Structure only,
+   no words. The words come from the context (present/context.py, the report definition
+   in reports/) and from the chapter templates of the content pack (reports/initial/).
    Context variables besides those of base.html and cover.html:
      toc_title          heading of the table of contents
-     chapters           entries with key, number, id, title, template, shows_wishes
+     chapters           entries with key, number, number_label, id, title, template,
+                        shows_wishes and sections (key, number, id, title)
+     appendices         entries with key, letter, id, title, template
+     appendix_title, appendix_range   heading and letters of the appendix part
      draft_placeholder  text that replaces the content of a chapter with shows_wishes in a draft
      wave.report_date_iso  the report date (YYYY-MM-DD), written to the document metadata
-   A chapter template receives the whole context and the loop variable `chapter`.
+   A chapter template receives the whole context and the loop variable `chapter`, an
+   appendix template the loop variable `appendix`. The table of contents is generated
+   from the same entries as the headings, so the two cannot differ; the page numbers come
+   from the stylesheet (target-counter on the link).
 -#}
+{% import "macros/headings.html" as headings %}
 {% block head_extra %}
 {#- A fixed creation date makes the PDF reproducible together with --report-date. -#}
 <meta name="dcterms.created" content="{{ wave.report_date_iso }}T00:00:00+00:00">
@@ -20,17 +27,32 @@
 
 <section class="toc"><h2>{{ toc_title }}</h2><ol>
 {% for chapter in chapters %}
-<li class="t1"><a href="#{{ chapter.id }}"><span class="no">{{ chapter.number }}</span><span class="tx">{{ chapter.title }}</span></a></li>
+<li class="t1"><a href="#{{ chapter.id }}"><span class="no">{{ chapter.number_label }}</span><span class="tx">{{ chapter.title }}</span></a>
+{% if chapter.sections %}<ol>{% for section in chapter.sections %}<li class="t2"><a href="#{{ section.id }}"><span class="no">{{ section.number }}</span><span class="tx">{{ section.title }}</span></a></li>{% endfor %}</ol>{% endif %}
+</li>
 {% endfor %}
+{% if appendices %}
+<li class="t1 appx-group"><span class="lbl">{{ appendix_title }}</span><ol>
+{% for appendix in appendices %}<li class="t2"><a href="#{{ appendix.id }}"><span class="no">{{ appendix.letter }}</span><span class="tx">{{ appendix.title }}</span></a></li>
+{% endfor %}</ol></li>
+{% endif %}
 </ol></section>
 
 {% for chapter in chapters %}
 {% if draft and chapter.shows_wishes %}
-<section class="chapter" id="{{ chapter.id }}"><div class="chapter-head"><span class="chapter-num">{{ chapter.number }}</span><h2>{{ chapter.title }}</h2></div>
+<section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
 <div class="note-box"><p>{{ draft_placeholder }}</p></div>
 </section>
 {% else %}
 {% include chapter.template %}
 {% endif %}
 {% endfor %}
+
+{% if appendices %}
+<section class="chapter appendix" id="anhang"><div class="chapter-head"><span class="chapter-num">{{ appendix_range }}</span><h2>{{ appendix_title }}</h2></div>
+{% for appendix in appendices %}
+{% include appendix.template %}
+{% endfor %}
+</section>
+{% endif %}
 {% endblock %}

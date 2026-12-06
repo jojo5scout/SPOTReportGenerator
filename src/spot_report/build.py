@@ -45,8 +45,10 @@ import jinja2
 from spot_report import __version__
 from spot_report.contentpack import (
     ContentPackError,
+    load_canton_config,
     load_labels,
     load_pack_config,
+    load_references,
     load_school_config,
 )
 from spot_report.features import FeatureInputError, compute_features
@@ -72,6 +74,8 @@ from spot_report.metrics.demography import RESPONDENTS_ID
 from spot_report.metrics.types import Count, Metric, MetricError, MetricSet, Proportion
 from spot_report.metrics.wishes import SUGGESTION_ID, SUGGESTION_QUESTION
 from spot_report.present.context import build_context
+from spot_report.present.macro_context import MacroError
+from spot_report.present.macros import install_report_helpers
 from spot_report.present.privacy import PrivacyConfig, SchoolTooSmallError
 from spot_report.questionnaire import (
     QuestionnaireSpec,
@@ -85,6 +89,7 @@ from spot_report.render.pdf import (
     render_pdf,
     templates_base_url,
 )
+from spot_report.reports import INITIAL_REPORT, ReportDefinition
 from spot_report.store import Snapshot, StoreError, open_store
 
 __all__ = [
@@ -109,14 +114,13 @@ EXIT_RENDER_ERROR = 5
 
 # Report v3 is rendered for questionnaire 2026.2 and later only (ADR 0005 §3.8).
 MIN_REPORT_VERSION = "2026.2"
-REPORT_TYPE = "initial"
+REPORT_TYPE = INITIAL_REPORT.report_type
 
 MANIFEST_NAME = "manifest.json"
 REPORT_PDF = "report.pdf"
 REPORT_HTML = "report.html"
 RUN_LOG = "run.log"
 RESULT_JSON = "result.json"
-REPORT_TEMPLATE = "report.html"
 
 _MAX_FINDINGS_IN_MESSAGE = 10
 _MAX_LOGGED_WARNINGS = 20
@@ -307,19 +311,24 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
     try:
         pack_config = load_pack_config(request.content_dir)
         labels = load_labels(request.content_dir)
+        references = load_references(request.content_dir)
         school = load_school_config(request.content_dir, school_id)
-        school.wave(wave_label)  # a missing wave entry is exit code 3
+        canton = load_canton_config(request.content_dir, school.canton)
+        # A missing wave entry of the school is exit code 3 (raised by build_context).
         context = build_context(
-            school_name=manifest.school.name,
+            manifest=manifest,
             school=school,
-            wave_label=wave_label,
-            fieldwork_end=manifest.wave.fieldwork_end,
+            canton=canton,
             pack=pack_config,
             labels=labels,
+            references=references,
+            metrics=metrics,
+            privacy=privacy,
             content_dir=request.content_dir,
             report_date=request.report_date,
             draft=request.draft,
             wishes=wishes,
+            definition=INITIAL_REPORT,
             assets_url=templates_base_url(),
         )
     except ContentPackError as exc:
@@ -329,7 +338,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
     archive_path = _archive(request, bundle_dir, manifest, run)
     _store(request, manifest, spec.version, archive_path, metrics, run)
 
-    html = _render_html(request, context)
+    html = _render_html(request, INITIAL_REPORT, context)
     (out_dir / REPORT_HTML).write_text(html, encoding="utf-8")
     try:
         result = render_pdf(html)
@@ -554,13 +563,20 @@ def _store(
 # --- render ---------------------------------------------------------------------------
 
 
-def _render_html(request: BuildRequest, context: dict[str, object]) -> str:
+def _render_html(
+    request: BuildRequest, definition: ReportDefinition, context: dict[str, object]
+) -> str:
     environment = build_environment(request.content_dir)
+    install_report_helpers(environment)
     try:
-        return render_two_pass(environment, REPORT_TEMPLATE, context)
+        return render_two_pass(environment, definition.template, context)
     except jinja2.TemplateError as exc:
         raise BuildError(
             EXIT_RENDER_ERROR, f"Template error ({type(exc).__name__}): {exc}"
         ) from None
     except NumberingError as exc:
         raise BuildError(EXIT_RENDER_ERROR, f"Numbering error: {exc}") from None
+    except MacroError as exc:
+        raise BuildError(
+            EXIT_RENDER_ERROR, f"Report helper error ({type(exc).__name__}): {exc}"
+        ) from None

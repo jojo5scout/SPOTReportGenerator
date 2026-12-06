@@ -1,46 +1,84 @@
-"""The template context of the report (minimal version, roadmap R28).
+"""The template context of the report (roadmap R29, ADR 0005 appendix A.5).
 
-``build_context`` turns the inputs of a run into the dictionary the templates read: the
-layout variables of ``templates/base.html``, the cover, the table of contents and the
-chapter list. It only formats and decides; it reads no files except through the
-design tokens and the content pack paths it is given, and it renders nothing.
-
-This is the small version that the first report needs (cover, table of contents and one
-placeholder chapter). Roadmap R29 extends it into the full context (metrics, references,
-rules, labels, configuration) and moves the chapter list into the report definition
-(``reports/initial.py``).
+:func:`build_context` turns the loaded inputs of a run into the one dictionary that
+every template of the report reads: the cover and layout variables of
+``templates/base.html``, the chapter structure, and the data of A.5 and of the macros
+(``present/macro_context.py``). It is built once, so the chapter tasks of stage 4 only
+write templates. It formats and decides; it renders nothing and loads nothing: the
+loading of the content pack, the manifest and the metrics stays in ``build.py``. (The
+design tokens and the cover choice read the design file and look for the cover photo;
+a test can pass ``tokens``.)
 
 Words: no report text is written here. Everything a reader sees comes from the content
 pack: the section ``REPORT`` of ``labels.yaml`` (documented at
 :func:`load_report_text`), the other labels and the templates of the pack. Numbers that
 reach the context pass through ``present/privacy.py`` and ``present/formatting.py``.
 
-Context keys (all always present; ``None`` or an empty string where nothing applies):
+Context keys (all always present; ``None`` or an empty value where nothing applies)
 
-``lang``, ``token_css``, ``color``, ``report_title``, ``school_name``, ``page_label``,
-``of_label``, ``footer_note``, ``assets_url``
-    the variables of ``templates/base.html``; ``color`` is the colour table of the
-    design for inline SVG, which cannot read CSS custom properties in WeasyPrint.
-``draft``
-    ``True`` for ``--draft``.
-``cover``
-    ``variant`` (``"A"`` or ``"B"``), ``title``, ``subtitle``, ``meta`` (a list of
-    ``(label, value)`` rows), ``logo_uri`` and ``logo_alt`` (``None`` without a logo),
-    ``photo_uri`` (variant B only), ``draft_pill`` and ``draft_tagline``.
-``toc_title``, ``draft_placeholder``
-    the heading of the table of contents; the text that replaces the content of a
-    chapter that needs the wishes file in a draft.
-``chapters``
-    one entry per chapter: ``key``, ``number``, ``id``, ``title``, ``template`` and
-    ``shows_wishes``.
-``wishes``
-    ``None`` (draft, or no wishes file) or ``categories``: the wish categories with at
-    least 5 mentions, each with ``key``, ``label``, ``mentions`` (text) and ``examples``
-    (only for categories whose examples may be shown).
-``school``, ``wave``
-    names and dates as shown (texts): ``school.name``, ``school.name_dative``,
-    ``wave.label``, ``wave.fieldwork_end``, ``wave.report_date`` and
-    ``wave.report_date_iso`` (``YYYY-MM-DD``, for the document metadata).
+Data (A.5 and the macros of R70)
+    ``metrics`` and ``m``
+        the ``MetricSet`` of the wave; the same object under both names.
+    ``school``
+        ``name``, ``name_dative``, ``canton``, ``school_psychology``,
+        ``school_psychology_item_text``, ``school_social_work``,
+        ``school_psychology_contact``, ``school_social_work_contact``, ``cover_photo``
+        (file name or ``None``), ``enrolment`` (level code to number),
+        ``enrolment_total``, ``fieldwork_description`` (of the wave) and
+        ``specialist_services`` (the canton's services, replaced or extended by the
+        school's; entries with ``name``, ``scope`` and ``contact``).
+    ``wave``
+        ``label``, ``fieldwork_start`` (text, ``None`` if the manifest has none),
+        ``fieldwork_end`` and ``report_date`` (texts as shown), ``report_date_iso``
+        (``YYYY-MM-DD``, for the document metadata), ``questionnaire_version`` and
+        ``incomplete`` (number of unfinished questionnaires from the manifest, or
+        ``None``; a count of 1 to 4 must not be printed as is).
+    ``contact``
+        ``name`` and ``email`` (``pack.yaml``).
+    ``references``
+        the loaded ``References`` (the macros ``ref_pct`` and ``bibliography`` read it);
+        ``ref`` is the template's view: the reference values by key plus
+        ``appendix_rows`` and ``bibliography``.
+    ``wishes``
+        ``None`` (draft, or no wishes file) or ``categories``: the wish categories with
+        at least 5 mentions, each with ``key``, ``label``, ``meaning``, ``mentions``
+        (text) and ``examples`` (only for categories whose examples may be shown). The
+        number of persons who wrote a text and the total of mentions are not passed on:
+        they can be 1 to 4.
+    ``rules``
+        the comparison thresholds (``present/rules.py``, R69).
+    ``labels``
+        the loaded ``Labels``.
+    ``privacy``, ``number_format``
+        the ``PrivacyConfig`` and ``NumberFormat`` the macros use.
+    ``config``
+        ``min_group_size`` (the minimum group size of rule 1).
+    ``figures``
+        figure key to SVG markup; empty until the charts exist (stage 4). While it is
+        empty ``figure()`` raises, so a template can only call it once the chart exists.
+    ``draft``
+        ``True`` for ``--draft``.
+
+Layout and structure
+    ``lang``, ``token_css``, ``color``, ``report_title``, ``school_name``,
+    ``page_label``, ``of_label``, ``footer_note``, ``assets_url``
+        the variables of ``templates/base.html``; ``color`` is the colour table of the
+        design for inline SVG, which cannot read CSS custom properties in WeasyPrint.
+    ``cover``
+        ``variant`` (``"A"`` or ``"B"``), ``title``, ``subtitle``, ``meta`` (a list of
+        ``(label, value)`` rows), ``logo_uri`` and ``logo_alt`` (``None`` without a
+        logo), ``photo_uri`` (variant B only), ``draft_pill`` and ``draft_tagline``.
+    ``toc_title``, ``draft_placeholder``
+        the heading of the table of contents; the text that replaces the content of a
+        chapter that needs the wishes file in a draft.
+    ``chapters``
+        one entry per chapter: ``key``, ``number``, ``number_label`` (two digits),
+        ``id`` (``chap-<key>``), ``title``, ``template``, ``shows_wishes`` and
+        ``sections`` (entries ``key``, ``number`` such as ``"4.1"``, ``id``
+        ``sec-<chapter key>-<section key>`` and ``title``).
+    ``appendices``, ``appendix_title``, ``appendix_range``
+        one entry per appendix (``key``, ``letter``, ``id`` ``anh-<key>``, ``title``,
+        ``template``), the heading of the appendix part and the range of its letters.
 """
 
 from __future__ import annotations
@@ -52,22 +90,39 @@ from pathlib import Path
 from typing import Any
 
 from spot_report.contentpack import (
+    CantonConfig,
     ContentPackError,
     CoverVariant,
     Labels,
     PackConfig,
+    References,
     SchoolConfig,
+    WaveConfig,
     resolve_cover,
+    resolve_specialist_services,
 )
 from spot_report.contentpack.fields import FieldChecker
+from spot_report.ingest.manifest import Manifest
 from spot_report.ingest.wishes import Wishes
+from spot_report.metrics.types import MetricSet
 from spot_report.present.design import DesignTokens, load_design, render_token_css
-from spot_report.present.formatting import format_count, format_date
-from spot_report.present.privacy import ranked_list_entries, wish_examples_allowed
+from spot_report.present.formatting import (
+    DEFAULT_FORMAT,
+    NumberFormat,
+    format_count,
+    format_date,
+)
+from spot_report.present.privacy import (
+    PrivacyConfig,
+    ranked_list_entries,
+    wish_examples_allowed,
+)
+from spot_report.present.rules import RULES
+from spot_report.reports.base import ReportDefinition
+from spot_report.reports.initial import INITIAL_REPORT
 
 __all__ = [
-    "INITIAL_CHAPTERS",
-    "ChapterSpec",
+    "CONTEXT_KEYS",
     "ReportText",
     "build_context",
     "load_report_text",
@@ -76,6 +131,41 @@ __all__ = [
 LABELS_FILE = "labels.yaml"
 REPORT_SECTION = "REPORT"
 MONTHS_SECTION = "MONTHS"
+
+#: Every top-level key of the context (the test of A.5 compares against this list).
+CONTEXT_KEYS: tuple[str, ...] = (
+    "metrics",
+    "m",
+    "school",
+    "wave",
+    "contact",
+    "references",
+    "ref",
+    "wishes",
+    "rules",
+    "labels",
+    "privacy",
+    "number_format",
+    "config",
+    "figures",
+    "draft",
+    "lang",
+    "token_css",
+    "color",
+    "report_title",
+    "school_name",
+    "page_label",
+    "of_label",
+    "footer_note",
+    "assets_url",
+    "cover",
+    "toc_title",
+    "draft_placeholder",
+    "chapters",
+    "appendices",
+    "appendix_title",
+    "appendix_range",
+)
 
 _TEXT_KEYS = (
     "lang",
@@ -93,31 +183,15 @@ _TEXT_KEYS = (
     "draft_tagline",
     "draft_footer_note",
     "draft_chapter_placeholder",
+    "appendix_title",
 )
 
-
-@dataclass(frozen=True)
-class ChapterSpec:
-    """A chapter of the report: key, template of the content pack, wishes dependence.
-
-    ``shows_wishes`` marks a chapter that needs the wishes file; in a draft its content
-    is replaced by a placeholder (ADR 0005 §3.17, Q15).
-    """
-
-    key: str
-    template: str
-    shows_wishes: bool = False
-
-
-# Minimal chapter list of R28: one placeholder chapter that stands for the chapter with
-# the wishes (chapter 8 of the report). R29 replaces it by chapters 1 to 9 and the
-# appendices.
-INITIAL_CHAPTERS = (ChapterSpec("wishes", "reports/initial/wishes.html", True),)
+_EN_DASH = "\u2013"
 
 
 @dataclass(frozen=True)
 class ReportText:
-    """Section ``REPORT`` of ``labels.yaml``: words of cover, layout, draft marker."""
+    """Section ``REPORT`` of ``labels.yaml``: cover, layout, draft marker, headings."""
 
     lang: str
     title: str
@@ -134,12 +208,15 @@ class ReportText:
     draft_tagline: str
     draft_footer_note: str
     draft_chapter_placeholder: str
+    appendix_title: str
     months: tuple[str, ...]
     chapters: Mapping[str, str]
+    sections: Mapping[str, Mapping[str, str]]
+    appendices: Mapping[str, str]
 
 
 def load_report_text(
-    labels: Labels, chapters: tuple[ChapterSpec, ...] = INITIAL_CHAPTERS
+    labels: Labels, definition: ReportDefinition = INITIAL_REPORT
 ) -> ReportText:
     """Read the section ``REPORT`` of ``labels.yaml`` (``Labels.other``) and check it.
 
@@ -148,11 +225,12 @@ def load_report_text(
     ``wave_label``, ``fieldwork_end_label`` and ``report_date_label`` (row labels of the
     cover), ``toc_title``, ``page_label`` and ``of_label`` (footer), ``logo_alt``,
     ``draft_pill`` and ``draft_tagline`` (cover marker), ``draft_footer_note`` and
-    ``draft_chapter_placeholder``, and ``chapters`` (title by chapter key, one per
-    chapter of the report). The month names are the separate top-level section
-    ``MONTHS`` (a list of twelve names, January first), which the macros of R70 read
-    too. Raises
-    :class:`ContentPackError` naming file and field.
+    ``draft_chapter_placeholder``, ``appendix_title`` (heading of the appendix part),
+    and the headings of the definition: ``chapters`` (title by chapter key),
+    ``sections`` (by chapter key, then section key; only chapters that have sections)
+    and ``appendices`` (title by appendix key). The month names are the separate
+    top-level section ``MONTHS`` (a list of twelve names, January first), which the
+    macros of R70 read too. Raises :class:`ContentPackError` naming file and field.
     """
     check = FieldChecker(LABELS_FILE, ContentPackError)
     if REPORT_SECTION not in labels.other:
@@ -161,7 +239,7 @@ def load_report_text(
     fields = check.mapping(
         labels.other[REPORT_SECTION],
         where,
-        required=(*_TEXT_KEYS, "chapters"),
+        required=(*_TEXT_KEYS, "chapters", "sections", "appendices"),
     )
     texts = {key: check.text(fields[key], f"{where}.{key}") for key in _TEXT_KEYS}
     if MONTHS_SECTION not in labels.other:
@@ -174,15 +252,45 @@ def load_report_text(
     )
     if len(months) != 12:
         raise check.fail(MONTHS_SECTION, "must have exactly 12 names")
-    titles = check.mapping(
+    chapters = check.mapping(
         fields["chapters"],
         f"{where}.chapters",
-        required=[chapter.key for chapter in chapters],
+        required=[chapter.key for chapter in definition.chapters],
+    )
+    with_sections = [c for c in definition.chapters if c.sections]
+    sections = check.mapping(
+        fields["sections"],
+        f"{where}.sections",
+        required=[chapter.key for chapter in with_sections],
+    )
+    appendices = check.mapping(
+        fields["appendices"],
+        f"{where}.appendices",
+        required=[appendix.key for appendix in definition.appendices],
     )
     return ReportText(
         months=months,
         chapters={
-            key: check.text(titles[key], f"{where}.chapters.{key}") for key in titles
+            key: check.text(chapters[key], f"{where}.chapters.{key}")
+            for key in chapters
+        },
+        sections={
+            chapter.key: {
+                key: check.text(titles[key], f"{where}.sections.{chapter.key}.{key}")
+                for key in titles
+            }
+            for chapter in with_sections
+            for titles in (
+                check.mapping(
+                    sections[chapter.key],
+                    f"{where}.sections.{chapter.key}",
+                    required=chapter.sections,
+                ),
+            )
+        },
+        appendices={
+            key: check.text(appendices[key], f"{where}.appendices.{key}")
+            for key in appendices
         },
         **texts,
     )
@@ -190,44 +298,106 @@ def load_report_text(
 
 def build_context(
     *,
-    school_name: str,
+    manifest: Manifest,
     school: SchoolConfig,
-    wave_label: str,
-    fieldwork_end: date,
+    canton: CantonConfig,
     pack: PackConfig,
     labels: Labels,
+    references: References,
+    metrics: MetricSet,
+    privacy: PrivacyConfig,
     content_dir: Path,
     report_date: date,
     draft: bool,
     wishes: Wishes | None = None,
-    chapters: tuple[ChapterSpec, ...] = INITIAL_CHAPTERS,
+    definition: ReportDefinition = INITIAL_REPORT,
+    number_format: NumberFormat = DEFAULT_FORMAT,
     tokens: DesignTokens | None = None,
     assets_url: str = "",
 ) -> dict[str, Any]:
     """Build the template context (see the module docstring for the keys).
 
     ``wishes`` is ignored in a draft: the draft shows a placeholder instead
-    (:class:`ChapterSpec.shows_wishes`). Raises :class:`ContentPackError` if
-    the section ``REPORT`` of the labels is missing or incomplete or a wish category has
-    no label.
+    (:attr:`~spot_report.reports.base.ChapterSpec.needs_wishes`). Raises
+    :class:`ContentPackError` if the section ``REPORT`` of the labels is missing or
+    incomplete, a wish category has no label or the school has no entry for the wave.
     """
-    text = load_report_text(labels, chapters)
+    text = load_report_text(labels, definition)
     design = load_design() if tokens is None else tokens
     cover = resolve_cover(school, content_dir)
-    end_text = format_date(fieldwork_end, text.months)
+    wave_config = school.wave(manifest.wave.label)
+    start_text = (
+        None
+        if manifest.wave.fieldwork_start is None
+        else format_date(manifest.wave.fieldwork_start, text.months)
+    )
+    end_text = format_date(manifest.wave.fieldwork_end, text.months)
     report_text = format_date(report_date, text.months)
+    school_name = manifest.school.name
+    counts = manifest.responses.counts
     chapter_entries = [
         {
             "key": chapter.key,
             "number": number,
+            "number_label": f"{number:02d}",
             "id": f"chap-{chapter.key}",
             "title": text.chapters[chapter.key],
             "template": chapter.template,
-            "shows_wishes": chapter.shows_wishes,
+            "shows_wishes": chapter.needs_wishes,
+            "sections": [
+                {
+                    "key": key,
+                    "number": f"{number}.{index}",
+                    "id": f"sec-{chapter.key}-{key}",
+                    "title": text.sections[chapter.key][key],
+                }
+                for index, key in enumerate(chapter.sections, start=1)
+            ],
         }
-        for number, chapter in enumerate(chapters, start=1)
+        for number, chapter in enumerate(definition.chapters, start=1)
     ]
+    appendix_entries = [
+        {
+            "key": appendix.key,
+            "letter": chr(ord("A") + index),
+            "id": f"anh-{appendix.key}",
+            "title": text.appendices[appendix.key],
+            "template": appendix.template,
+        }
+        for index, appendix in enumerate(definition.appendices)
+    ]
+    letters = [entry["letter"] for entry in appendix_entries]
+    appendix_range = (
+        ""
+        if not letters
+        else letters[0]
+        if len(letters) == 1
+        else f"{letters[0]}{_EN_DASH}{letters[-1]}"
+    )
     return {
+        "metrics": metrics,
+        "m": metrics,
+        "school": _school_context(school_name, school, canton, wave_config),
+        "wave": {
+            "label": manifest.wave.label,
+            "fieldwork_start": start_text,
+            "fieldwork_end": end_text,
+            "report_date": report_text,
+            "report_date_iso": report_date.isoformat(),
+            "questionnaire_version": manifest.survey.questionnaire_version,
+            "incomplete": None if counts is None else counts.incomplete,
+        },
+        "contact": {"name": pack.contact.name, "email": pack.contact.email},
+        "references": references,
+        "ref": _ref_context(references),
+        "wishes": None if draft else _wishes_context(wishes, labels),
+        "rules": RULES,
+        "labels": labels,
+        "privacy": privacy,
+        "number_format": number_format,
+        "config": {"min_group_size": privacy.min_group_size},
+        "figures": {},
+        "draft": draft,
         "lang": text.lang,
         "token_css": render_token_css(design),
         "color": dict(design.color),
@@ -237,14 +407,13 @@ def build_context(
         "of_label": text.of_label,
         "footer_note": text.draft_footer_note if draft else "",
         "assets_url": assets_url,
-        "draft": draft,
         "cover": {
             "variant": cover.variant.value,
             "title": text.title,
             "subtitle": text.subtitle,
             "meta": [
                 (text.school_label, school_name),
-                (text.wave_label, wave_label),
+                (text.wave_label, manifest.wave.label),
                 (text.fieldwork_end_label, end_text),
                 (text.report_date_label, report_text),
             ],
@@ -261,15 +430,52 @@ def build_context(
         "toc_title": text.toc_title,
         "draft_placeholder": text.draft_chapter_placeholder,
         "chapters": chapter_entries,
-        "wishes": None if draft else _wishes_context(wishes, labels),
-        "school": {"name": school_name, "name_dative": school.name_dative},
-        "wave": {
-            "label": wave_label,
-            "fieldwork_end": end_text,
-            "report_date": report_text,
-            "report_date_iso": report_date.isoformat(),
-        },
+        "appendices": appendix_entries,
+        "appendix_title": text.appendix_title,
+        "appendix_range": appendix_range,
     }
+
+
+def _school_context(
+    name: str,
+    school: SchoolConfig,
+    canton: CantonConfig,
+    wave: WaveConfig,
+) -> dict[str, Any]:
+    """The school as the templates read it (A.5): names, services, wave data."""
+    services = resolve_specialist_services(school, canton)
+    return {
+        "name": name,
+        "name_dative": school.name_dative,
+        "canton": school.canton,
+        "school_psychology": school.school_psychology,
+        "school_psychology_item_text": school.school_psychology_item_text,
+        "school_social_work": school.school_social_work,
+        "school_psychology_contact": school.school_psychology_contact,
+        "school_social_work_contact": school.school_social_work_contact,
+        "cover_photo": school.cover_photo,
+        "enrolment": dict(wave.enrolment),
+        "enrolment_total": wave.enrolment_total,
+        "fieldwork_description": wave.fieldwork_description,
+        "specialist_services": [
+            {"name": s.name, "scope": s.scope, "contact": s.contact} for s in services
+        ],
+    }
+
+
+def _ref_context(references: References) -> dict[str, Any]:
+    """``ref``: reference values by key, plus the table rows and the bibliography."""
+    ref: dict[str, Any] = {key: dict(values) for key, values in references.ref.items()}
+    for extra, value in (
+        ("appendix_rows", references.appendix_rows),
+        ("bibliography", references.bibliography),
+    ):
+        if extra in ref:
+            raise ContentPackError(
+                f"references.yaml: ref must not have an entry named {extra!r}"
+            )
+        ref[extra] = value
+    return ref
 
 
 def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | None:
@@ -293,6 +499,7 @@ def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | N
             {
                 "key": key,
                 "label": labels.wish_categories[key].label,
+                "meaning": labels.wish_categories[key].meaning,
                 "mentions": format_count(mentions),
                 "examples": list(by_key[key].examples)
                 if wish_examples_allowed(mentions)

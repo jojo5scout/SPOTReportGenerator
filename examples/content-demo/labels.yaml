@@ -138,15 +138,37 @@ WISH_CATEGORIES:
     label: "Platzhalter Thema C"
     meaning: "Platzhalter Erklärung C"
 
+# Verbal share bands of rule D; the keys are the ones of present/rules.py.
 SHARE_BANDS:
-  band_a:
-    text: "Platzhalter Anteil A"
+  none:
+    text: "Platzhalter Anteil none"
+    verb: "Platzhalter-Verb (Mehrzahl)"
+  fewer_than_5:
+    text: "Platzhalter Anteil fewer_than_5"
     verb: "Platzhalter-Verb"
-  band_b:
-    text: "Platzhalter Anteil B"
+  below_20:
+    text: "Platzhalter Anteil below_20"
     verb: "Platzhalter-Verb"
-  band_c:
-    text: "Platzhalter Anteil C"
+  from_20_to_29:
+    text: "Platzhalter Anteil from_20_to_29"
+    verb: "Platzhalter-Verb"
+  from_30_to_33:
+    text: "Platzhalter Anteil from_30_to_33"
+    verb: "Platzhalter-Verb"
+  from_34_to_45:
+    text: "Platzhalter Anteil from_34_to_45"
+    verb: "Platzhalter-Verb"
+  from_46_to_54:
+    text: "Platzhalter Anteil from_46_to_54"
+    verb: "Platzhalter-Verb"
+  from_55_to_64:
+    text: "Platzhalter Anteil from_55_to_64"
+    verb: "Platzhalter-Verb"
+  from_65_to_74:
+    text: "Platzhalter Anteil from_65_to_74"
+    verb: "Platzhalter-Verb"
+  from_75:
+    text: "Platzhalter Anteil from_75"
     verb: "Platzhalter-Verb"
 
 # The twelve month names, January first (dates in the report).
@@ -164,8 +186,9 @@ MONTHS:
   - "November"
   - "Dezember"
 
-# Words of the cover, the layout and the draft marker and chapter titles
-# (read by present/context.py, load_report_text; R29 extends the context). Placeholders.
+# Words of the cover, the layout, the draft marker and the headings of chapters,
+# subsections and appendices (read by present/context.py, load_report_text).
+# Placeholders.
 REPORT:
   lang: "de-CH"
   title: "Platzhalter-Berichtstitel"
@@ -182,5 +205,128 @@ REPORT:
   draft_tagline: "Platzhalter: Dieser Bericht ist ein Entwurf."
   draft_footer_note: "Platzhalter: Entwurf"
   draft_chapter_placeholder: "Platzhalter: Dieses Kapitel erscheint erst im endgültigen Bericht."
+  appendix_title: "Platzhalter-Anhang"
   chapters:
-    wishes: "Platzhalter-Kapitel"
+    core: "Platzhalter-Kapitel Kernergebnisse"
+    intro: "Platzhalter-Kapitel Einleitung"
+    participation: "Platzhalter-Kapitel Teilnahme"
+    burden: "Platzhalter-Kapitel Belastung"
+    help: "Platzhalter-Kapitel Hilfesuche"
+    school_life: "Platzhalter-Kapitel Schulalltag"
+    resilience: "Platzhalter-Kapitel Resilienz"
+    wishes: "Platzhalter-Kapitel Wünsche"
+    conclusion: "Platzhalter-Kapitel Fazit"
+  sections:
+    burden:
+      phq9: "Platzhalter-Abschnitt PHQ-9"
+      gad7: "Platzhalter-Abschnitt GAD-7"
+      combined: "Platzhalter-Abschnitt Kombination"
+      impairment: "Platzhalter-Abschnitt Beeinträchtigung"
+      selfharm: "Platzhalter-Abschnitt Gedanken"
+    help:
+      seeking: "Platzhalter-Abschnitt Hilfesuche"
+      sources: "Platzhalter-Abschnitt Quellen"
+      diagnoses: "Platzhalter-Abschnitt Diagnosen"
+      stigma: "Platzhalter-Abschnitt Stigma"
+    school_life:
+      absences: "Platzhalter-Abschnitt Fehltage"
+      burnout: "Platzhalter-Abschnitt Burnout"
+    conclusion:
+      contacts: "Platzhalter-Abschnitt Anlaufstellen"
+  appendices:
+    method: "Platzhalter-Anhang Methodik"
+    instruments: "Platzhalter-Anhang Instrumente"
+    references: "Platzhalter-Anhang Referenzwerte"
+    items: "Platzhalter-Anhang Items"
+    tables: "Platzhalter-Anhang Tabellen"
+    literature: "Platzhalter-Anhang Literatur"
+
+# ---- Sections read by the report macros (present/macro_context.py, LABEL_SECTIONS) ----
+# Placeholders only. {name} marks a place the macro fills in.
+
+NUMBER_WORDS:
+  "1": "eins"
+  "2": "zwei"
+  "3": "drei"
+  "4": "vier"
+  "5": "fünf"
+  "6": "sechs"
+  "7": "sieben"
+  "8": "acht"
+  "9": "neun"
+  "10": "zehn"
+  "11": "elf"
+  "12": "zwölf"
+
+JOIN:
+  and: "und"
+
+SMALL_NUMBERS:
+  fewer_than_5: "weniger als 5"
+  nobody: "niemand"
+
+SENTENCES:
+  count:
+    number: "Platzhalter: Das sind {count} Personen."
+    fewer_than_5: "Platzhalter: Das sind weniger als 5 Personen."
+    zero: "Platzhalter: Niemand."
+  nobody:
+    number: "Platzhalter: {count} wandten sich an niemanden."
+    fewer_than_5: "Platzhalter: Weniger als 5 wandten sich an niemanden."
+    zero: ""
+
+COMPARISON:
+  versus: "gegenüber"
+  words:
+    effect:
+      very_small: "Platzhalter sehr klein"
+      small: "Platzhalter klein"
+      medium: "Platzhalter mittel"
+      large: "Platzhalter gross"
+
+CROSSTAB:
+  level: "Stufe"
+  w: "Schülerinnen"
+  m: "Schüler"
+  d: "Divers"
+  total: "Gesamt"
+  all_levels: "Alle Stufen"
+
+FOOTNOTES:
+  lt5: "Platzhalter: Werte unter 5 sind als <5 angegeben."
+
+NUMBERING:
+  figure: "Abbildung"
+
+RANGE_TEXT:
+  range: "{min} ({min_level}) bis {max} ({max_level})"
+  single: "{value} ({level})"
+
+LEVEL_NOTES:
+  genders:
+    w: "Schülerinnen"
+    m: "Schüler"
+  all: "Platzhalter: {gender} auf allen Stufen zwischen {min} und {max}."
+  one: "Platzhalter: {gender} nur auf Stufe {level} ({count} von {n}, {share})."
+  several: "Platzhalter: {gender} auf den Stufen {levels} zwischen {min} und {max}."
+  none: "Platzhalter: {gender} auf keiner Stufe."
+
+TOP_LISTS:
+  sources:
+    entry: "{label} ({count}; {share})"
+    fewer_than_5: "Platzhalter: keine Quelle"
+  diagnoses:
+    entry_first: "{label} ({count} Personen)"
+    entry: "{label} ({count})"
+    last_sep: "sowie"
+    none: "Platzhalter: keine Diagnose"
+  categories:
+    entry_first: "{label} ({count} Nennungen)"
+    entry: "{label} ({count})"
+    last_sep: "sowie"
+    none: "Platzhalter: keine Kategorie"
+
+HELP_LABELS:
+  SCHU: "{school_psychology}"
+  SOZI: "{school_social_work}"
+  PSYO: "Platzhalter Psychologie"

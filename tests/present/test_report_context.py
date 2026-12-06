@@ -6,7 +6,6 @@ import copy
 import shutil
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -16,18 +15,11 @@ from spot_report.contentpack import (
     ContentPackError,
     Labels,
     load_labels,
-    load_pack_config,
-    load_school_config,
 )
 from spot_report.ingest.wishes import WishCategory, Wishes
-from spot_report.present.context import (
-    INITIAL_CHAPTERS,
-    ChapterSpec,
-    build_context,
-    load_report_text,
-)
-
-DEMO_PACK = Path(__file__).resolve().parents[2] / "examples" / "content-demo"
+from spot_report.present.context import load_report_text
+from spot_report.reports import INITIAL_REPORT, ChapterSpec, ReportDefinition
+from tests.present.context_testkit import DEMO_PACK, demo_context
 
 
 def context(
@@ -36,20 +28,10 @@ def context(
     draft: bool = False,
     wishes: Wishes | None = None,
     labels: Labels | None = None,
-    chapters: tuple[ChapterSpec, ...] = INITIAL_CHAPTERS,
+    definition: ReportDefinition = INITIAL_REPORT,
 ) -> dict[str, Any]:
-    return build_context(
-        school_name="Platzhalter Schule",
-        school=load_school_config(pack_dir, "demo"),
-        wave_label="2026",
-        fieldwork_end=date(2026, 5, 15),
-        pack=load_pack_config(pack_dir),
-        labels=labels or load_labels(pack_dir),
-        content_dir=pack_dir,
-        report_date=date(2026, 12, 6),
-        draft=draft,
-        wishes=wishes,
-        chapters=chapters,
+    return demo_context(
+        pack_dir, draft=draft, wishes=wishes, labels=labels, definition=definition
     )
 
 
@@ -109,14 +91,16 @@ def test_dates_are_formatted_with_the_month_names_of_the_pack() -> None:
 
 
 def test_chapters_have_numbers_key_based_ids_and_titles() -> None:
-    (chapter,) = context()["chapters"]
+    chapter = context()["chapters"][7]
     assert chapter == {
         "key": "wishes",
-        "number": 1,
+        "number": 8,
+        "number_label": "08",
         "id": "chap-wishes",
-        "title": "Platzhalter-Kapitel",
+        "title": "Platzhalter-Kapitel Wünsche",
         "template": "reports/initial/wishes.html",
         "shows_wishes": True,
+        "sections": [],
     }
 
 
@@ -202,13 +186,17 @@ def test_the_demo_report_text_loads() -> None:
     text = load_report_text(load_labels(DEMO_PACK))
     assert text.title == "Platzhalter-Berichtstitel"
     assert len(text.months) == 12
-    assert text.chapters == {"wishes": "Platzhalter-Kapitel"}
+    assert text.chapters["wishes"] == "Platzhalter-Kapitel Wünsche"
 
 
 def test_every_chapter_needs_a_title() -> None:
-    extra = (*INITIAL_CHAPTERS, ChapterSpec("more", "reports/initial/more.html"))
+    extra = ReportDefinition(
+        "initial",
+        (*INITIAL_REPORT.chapters, ChapterSpec("more", "reports/initial/more.html")),
+        INITIAL_REPORT.appendices,
+    )
     with pytest.raises(ContentPackError, match=r"chapters\.more"):
-        context(chapters=extra)
+        context(definition=extra)
 
 
 def test_cover_variant_b_when_the_photo_exists(tmp_path: Path) -> None:

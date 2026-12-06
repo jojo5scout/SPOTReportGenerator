@@ -8,6 +8,7 @@ Every run renders the demo content pack (``examples/content-demo``) from a synth
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -29,6 +30,7 @@ DEMO_WISHES = DEMO_PACK / "wishes.yaml"
 LARGE = FIXTURES / "synthetic_2026_2_600.csv"  # 174 yes answers to ANGE1
 SMALL = FIXTURES / "synthetic_2026_2_small.csv"  # 63 responses, 17 yes answers
 REPORT_DATE = "2026-12-06"
+CHAPTER_8_TITLE = "Platzhalter-Kapitel Wünsche"
 
 
 class Run:
@@ -96,6 +98,14 @@ class Run:
     def pdf_pages(self) -> list[str]:
         return [page.extract_text() for page in PdfReader(self.pdf).pages]
 
+    def wishes_page(self) -> tuple[int, str]:
+        """Page number and text of chapter 8 (the first page after the table of
+        contents that has its heading)."""
+        for number, text in enumerate(self.pdf_pages(), start=1):
+            if number > 2 and CHAPTER_8_TITLE in text:
+                return number, text
+        raise AssertionError("chapter 8 is not in the PDF")
+
     def written_text(self) -> str:
         """Everything the run wrote as text: console, run log, result and HTML."""
         parts = [self.stdout, self.stderr]
@@ -152,7 +162,8 @@ def test_final_report_renders_without_warnings(
         "result.json",
         "run.log",
     ]
-    cover, toc, chapter = run.pdf_pages()
+    cover, toc = run.pdf_pages()[:2]
+    _, chapter = run.wishes_page()
     assert "Platzhalter-Berichtstitel" in cover
     assert "Entwurf" not in cover
     assert "6. Dezember 2026" in cover  # the fixed report date
@@ -169,7 +180,8 @@ def test_draft_has_marker_and_placeholder_instead_of_the_wishes_chapter(
 ) -> None:
     assert run.build(capsys, "--draft") == 0
     assert run.result["warnings"] == 0
-    cover, _, chapter = run.pdf_pages()
+    cover = run.pdf_pages()[0]
+    _, chapter = run.wishes_page()
     assert "Entwurf" in cover
     assert "Dieses Kapitel erscheint erst im endgültigen Bericht" in chapter
     assert "Platzhalter Thema A" not in chapter
@@ -179,7 +191,7 @@ def test_draft_with_a_wishes_file_still_shows_the_placeholder(
     run: Run, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert run.build(capsys, "--draft", "--wishes", str(DEMO_WISHES)) == 0
-    assert "Platzhalter Thema A" not in run.pdf_pages()[2]
+    assert "Platzhalter Thema A" not in run.wishes_page()[1]
 
 
 def test_the_table_of_contents_has_page_numbers(
@@ -187,17 +199,18 @@ def test_the_table_of_contents_has_page_numbers(
 ) -> None:
     assert run.build(capsys, "--wishes", str(DEMO_WISHES)) == 0
     toc = run.pdf_pages()[1]
-    assert "Platzhalter-Kapitel" in toc
-    assert toc.split()[-1] == "3"  # the chapter starts on page 3
+    number, _ = run.wishes_page()
+    assert re.search(rf"{CHAPTER_8_TITLE}\s+{number}\b", toc)
 
 
 def test_footer_and_header_words_come_from_the_content_pack(
     run: Run, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert run.build(capsys, "--wishes", str(DEMO_WISHES)) == 0
-    cover, toc, _ = run.pdf_pages()
+    pages = run.pdf_pages()
+    cover, toc = pages[:2]
     assert "Seite" not in cover  # no header or footer on the cover
-    assert "Seite 2 von 3" in toc
+    assert f"Seite 2 von {len(pages)}" in toc
     assert "Platzhalter-Berichtstitel" in toc
 
 
@@ -332,7 +345,7 @@ def test_bundle_form_with_wishes_file(
     bundle = write_bundle(tmp_path, wishes=True)
     assert build_bundle(run, capsys, bundle, "--no-archive") == 0
     assert "Platzhalter-Gymnasium" in run.pdf_pages()[0]  # the manifest's school name
-    assert "Platzhalter Thema B" in run.pdf_pages()[2]
+    assert "Platzhalter Thema B" in run.wishes_page()[1]
 
 
 def test_bundle_form_without_wishes_file_is_a_draft_only(

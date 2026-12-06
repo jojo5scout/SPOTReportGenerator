@@ -1,0 +1,16 @@
+{#- Placeholder template of chapter core (R29). It receives the whole context and the loop
+    variable `chapter`; headings come from the macros of templates/macros/headings.html,
+    every word is a placeholder. The real templates are in the private content pack. -#}
+{% import "macros/headings.html" as headings %}
+<section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
+<p class="core-intro">Platzhalter: Einleitung der Kernergebnisse {{ school.name_dative }}, {{ n("demography.respondents.count") }} Antworten.</p>
+<div class="core"><div class="core-no">1</div><div class="core-body">
+<p class="core-title">Platzhalter-Titel</p>
+<p class="core-text">Platzhalter: {{ 8 | zahlwort }} Themen, {{ pct("help.need.sought") }} suchten Hilfe.</p>
+</div></div>
+<div class="note-box"><p>Platzhalter: Hinweis zur Auswahl.</p></div>
+{% for section in chapter.sections %}
+{{ headings.section_head(section) }}
+<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
+{% endfor %}
+</section>

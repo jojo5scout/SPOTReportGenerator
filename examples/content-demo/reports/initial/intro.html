@@ -1,0 +1,12 @@
+{#- Placeholder template of chapter intro (R29). It receives the whole context and the loop
+    variable `chapter`; headings come from the macros of templates/macros/headings.html,
+    every word is a placeholder. The real templates are in the private content pack. -#}
+{% import "macros/headings.html" as headings %}
+<section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
+<p>Platzhalter: Einleitung und Lesehilfe. Befragung bis {{ wave.fieldwork_end }}, Fragebogenversion {{ wave.questionnaire_version }}.</p>
+<p>Platzhalter: Kontakt {{ contact.name }}, {{ contact.email }}; Mindestgruppengrösse {{ config.min_group_size }}.</p>
+{% for section in chapter.sections %}
+{{ headings.section_head(section) }}
+<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
+{% endfor %}
+</section>

@@ -1,0 +1,11 @@
+{#- Placeholder template of appendix references (R29). It receives the whole context and the loop
+    variable `appendix`; headings come from the macros of templates/macros/headings.html,
+    every word is a placeholder. The real templates are in the private content pack. -#}
+{% import "macros/headings.html" as headings %}
+{{ headings.appendix_head(appendix) }}
+<p class="items-title"><strong>Platzhalter Tabelle A1</strong></p>
+<div class="table-block keep"><table class="data a1 wide">
+{% for row in ref.appendix_rows %}<tr><td>{{ row.metric }}</td><td>{{ row.value_text or "–" }}</td><td>{{ row.citation_short }}</td></tr>
+{% endfor %}
+<tr><td>Platzhalter</td><td>{{ ref_pct("demo_study_a.female", 1) }}</td><td>Platzhalter</td></tr>
+</table></div>
