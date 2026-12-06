@@ -174,8 +174,8 @@ LimeSurvey API (ADR 0004, ADR 0005 §3.6).
                "counts": { "completed": 287, "incomplete": 41 } }
 ```
 
-Optional `wishes` (planned, ADR 0005 §3.17; a manifest field added without a schema
-version change, because older manifests stay valid):
+Optional `wishes` (ADR 0005 §3.17; a manifest field added without a schema version
+change, because older manifests stay valid; `ingest/manifest.py`, `ingest/wishes.py`):
 
 ```json
 "wishes": { "file": "wishes.yaml" }
@@ -375,7 +375,10 @@ SPOTReportGenerator/
 │   │   ├── manifest.py             # manifest model + loading
 │   │   ├── readers.py              # csv / xlsx → DataFrame
 │   │   ├── validate.py
-│   │   └── archive.py
+│   │   ├── archive.py
+│   │   └── wishes.py               # wishes file, checked against ANGE1 yes answers
+│   ├── contentpack/                # loaders: pack, labels, references, school, canton
+│   │                               # (not named content/: that name is gitignored)
 │   ├── questionnaire/
 │   │   ├── spec.py                 # typed access to a questionnaire version
 │   │   └── specs/
@@ -400,11 +403,12 @@ SPOTReportGenerator/
 │   ├── present/
 │   │   ├── formatting.py           # shared number formatting (filters + charts)
 │   │   ├── privacy.py              # minimum group size rule
-│   │   ├── rules.py                # comparison rules A–D (planned, R69)
+│   │   ├── rules.py                # comparison rules A–D
 │   │   ├── context.py              # MetricSet → template context
 │   │   └── charts/                 # matplotlib → SVG, shared style
 │   ├── render/
 │   │   ├── environment.py          # Jinja2 loaders (public base + content pack)
+│   │   ├── numbering.py            # table and figure numbers by key, two passes
 │   │   └── pdf.py                  # WeasyPrint
 │   └── reports/
 │       ├── base.py                 # ReportDefinition
@@ -985,7 +989,11 @@ canton's list, and optionally the cover photo (`cover_photo: cover.jpg`, a file 
 `schools/<school_id>/`). Per wave (`waves.<label>`): enrolment per level and a description of how
 the survey was conducted. `build` stops with exit code 3 when the file or the wave entry
 is missing. Contacts are business contacts of school staff; they stay in the private
-repository.
+repository. `specialist_services` has `mode: replace | extend` and `services`: `replace`
+shows only the school's services, `extend` the canton's followed by the school's; without
+it the canton's list is used. The keys of `waves` are the wave labels; enrolment is given
+for `Gym1` to `Gym4`. A missing file raises `MissingSchoolConfigError`, a missing wave
+entry `MissingWaveError` (both `ContentPackError`, exit code 3).
 
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
 conclusion (name, scope, contact), shared by all schools of a canton.
@@ -997,11 +1005,19 @@ and explanations of the categories come from `labels.yaml` by key. The file is p
 the input bundle (named in the manifest, archived with it; D13 amended), never contains
 original answers, and is validated against the number of yes answers to `ANGE1`. The
 program reads only this file, never the free text. It is written after the draft report
-(section 2.1).
+(section 2.1). Schema: `schema_version: 1`, `persons_with_text`, `mentions_total`,
+`categories` (`key`, `mentions`, `examples`). Checks: types, non-negative integers,
+unique keys, `mentions_total` equal to the sum of the categories' mentions, and
+`persons_with_text` at most the number of yes answers to `ANGE1` (the text question is
+shown only after a yes and is optional). Error messages name file, field and counts,
+never a value from the file.
 
 **References.** `references.yaml` is the only source of reference values and citations
 used by the templates, table A1 and the bibliography. Reference values never appear in
 this repository, also not in tests (section 12).
+
+The schemas of the content pack files are documented in the module docstrings of
+`contentpack/` and described in `examples/content-demo/README.md`.
 
 ### Instrument aliases
 
@@ -1068,7 +1084,12 @@ reference for classes, structure and look.
   default `.` (as in previous reports). Rounding is half-up, implemented with
   `decimal.Decimal` (Python's `round()` and Jinja's `round` filter round half to even,
   so templates never round themselves). Means are shown with one decimal, shares as
-  whole percentages, dates in German format.
+  whole percentages, dates in German format. `NumberFormat` (frozen dataclass:
+  `decimal_sep`, `percent_sep`) carries the configuration; shares are shown as `25 %`
+  (ordinary space), means and SDs with one decimal, medians as whole numbers or with one
+  decimal between two scale points, counts as plain integers, dates as `2. November 2026`
+  with the month names passed in from `labels.yaml`. Ties are rounded away from zero;
+  floats are converted by their shortest representation.
 - **Display rules**: every value a reader sees passes `present/privacy.py` (minimum group
   size, section 9; the small-number rule of ADR 0006 once accepted). Templates print
   values only through macros; raw values (`count_raw`, `sd_raw`) are for conditions only.
@@ -1076,7 +1097,9 @@ reference for classes, structure and look.
   pure functions on metrics, with the thresholds as a frozen dataclass of public method
   constants. A comparison returns `None` when a group is below 30 respondents, and the
   template then leaves the sentence out. These rules decide wording, not visibility;
-  they are not privacy rules.
+  they are not privacy rules. They return keys (`higher` / `similar` / `lower`, rule C
+  `very_small` / `small` / `medium` / `large`, ten share-phrase band keys), never
+  wording; wording lives in `labels.yaml`.
 - **Macros**: value macros (count, share, count with share, group cell with `n`, mean
   with `n`, sums and free denominators), comparison sentences, text helpers (ranked
   lists, level sentences, most frequent help source), `crosstab` (levels in rows,
@@ -1087,7 +1110,11 @@ reference for classes, structure and look.
   titles: main tables and figures in order of appearance, appendix E tables `E1` …,
   appendix C and D tables with the fixed numbers A1 to A5. References may point
   forward (e.g. to appendix E), so rendering makes a first pass that collects the keys
-  in order and a second pass that prints the numbers.
+  in order and a second pass that prints the numbers. The numbering is implemented in
+  `render/numbering.py`; the Jinja environment (`render/environment.py`,
+  `ReportEnvironment`) owns it and exposes `tab(key, appendix)`, `tab_ref(key)`,
+  `fig(key)` and `fig_ref(key)` as globals. `render_two_pass` renders twice; duplicate
+  keys and references to unknown keys are errors naming the key.
 - **Design tokens** (colours, font sizes, spacing, chart palette) are defined once in
   `templates/design.toml`, derived from the design's `report.css`; every colour, also
   in charts, comes from there (the chart palette is proposed in roadmap R27 and approved
