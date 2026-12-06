@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spot_report.ingest.archive import ArchiveError, archive_bundle
+from spot_report.ingest.archive import ArchiveError, archive_bundle, path_segment
 from spot_report.ingest.manifest import (
     Manifest,
     ManifestError,
@@ -69,6 +69,7 @@ __all__ = [
     "load_wishes",
     "parse_manifest",
     "parse_wishes",
+    "path_segment",
     "read_csv_responses",
     "read_responses",
     "read_xlsx_responses",

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{#- The report: cover, table of contents, chapters (R28). Structure only, no words.
+   The words come from the context (present/context.py) and from the chapter templates
+   of the content pack (reports/initial/). R29 extends the chapter list.
+   Context variables besides those of base.html and cover.html:
+     toc_title          heading of the table of contents
+     chapters           entries with key, number, id, title, template, shows_wishes
+     draft_placeholder  text that replaces the content of a chapter with shows_wishes in a draft
+     wave.report_date_iso  the report date (YYYY-MM-DD), written to the document metadata
+   A chapter template receives the whole context and the loop variable `chapter`.
+-#}
+{% block head_extra %}
+{#- A fixed creation date makes the PDF reproducible together with --report-date. -#}
+<meta name="dcterms.created" content="{{ wave.report_date_iso }}T00:00:00+00:00">
+<meta name="dcterms.modified" content="{{ wave.report_date_iso }}T00:00:00+00:00">
+{% endblock %}
+
+{% block body %}
+{% include "cover.html" %}
+
+<section class="toc"><h2>{{ toc_title }}</h2><ol>
+{% for chapter in chapters %}
+<li class="t1"><a href="#{{ chapter.id }}"><span class="no">{{ chapter.number }}</span><span class="tx">{{ chapter.title }}</span></a></li>
+{% endfor %}
+</ol></section>
+
+{% for chapter in chapters %}
+{% if draft and chapter.shows_wishes %}
+<section class="chapter" id="{{ chapter.id }}"><div class="chapter-head"><span class="chapter-num">{{ chapter.number }}</span><h2>{{ chapter.title }}</h2></div>
+<div class="note-box"><p>{{ draft_placeholder }}</p></div>
+</section>
+{% else %}
+{% include chapter.template %}
+{% endif %}
+{% endfor %}
+{% endblock %}

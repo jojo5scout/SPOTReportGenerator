@@ -20,12 +20,16 @@ def test_labels_demo_values(demo_pack: Path) -> None:
     assert labels.help_groups[0].options == ("FAMI", "FREU")
     assert labels.stig_items[0].compare["higher"]
     assert set(labels.share_bands["band_a"]) == {"text", "verb"}
-    assert labels.other == {}
+    # Extra sections of the demo pack: month names and the words of cover and layout
+    # (R28; R70 reads MONTHS too).
+    assert set(labels.other) == {"MONTHS", "REPORT"}
 
 
 def test_labels_extra_sections_are_kept(demo_pack: Path, edit: Edit) -> None:
     edit("labels.yaml", lambda d: d.update(EXTRA={"a": ["x", "y"], "b": "z"}))
-    assert load_labels(demo_pack).other == {"EXTRA": {"a": ["x", "y"], "b": "z"}}
+    other = load_labels(demo_pack).other
+    assert other["EXTRA"] == {"a": ["x", "y"], "b": "z"}
+    assert set(other) == {"EXTRA", "MONTHS", "REPORT"}
 
 
 def _stig(index: int = 0) -> Change:

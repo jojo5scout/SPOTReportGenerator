@@ -9,11 +9,14 @@
      page_label     footer word before the page number ("page")
      of_label       footer word between the page number and the page count ("of")
      footer_note    optional footer text, left (e.g. the draft note); omit for none
+     assets_url     optional prefix of the three stylesheet links, with a trailing slash
+                    (R28: the file URL of this directory, so that report.html also finds
+                    its stylesheets when opened on its own); omit for relative links
    Blocks:
      title, head_extra  document title; extra tags for <head> (e.g. a page-specific style)
      body               everything in <body> after the running header and footer
    Stylesheets are loaded relative to the template directory: the renderer must pass it as
-   the base URL.
+   the base URL (or set assets_url).
 -#}
 <!doctype html>
 <html lang="{{ lang | default('en') }}">
@@ -23,9 +26,9 @@
 <style>
 {{ token_css | safe }}
 </style>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/page.css">
-<link rel="stylesheet" href="css/report.css">
+<link rel="stylesheet" href="{{ assets_url | default('') }}css/fonts.css">
+<link rel="stylesheet" href="{{ assets_url | default('') }}css/page.css">
+<link rel="stylesheet" href="{{ assets_url | default('') }}css/report.css">
 {% block head_extra %}{% endblock %}
 </head>
 <body>

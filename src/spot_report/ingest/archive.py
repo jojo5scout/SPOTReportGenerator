@@ -1,8 +1,9 @@
 """Archive of processed input bundles (architecture section 3, "Archive", D13).
 
-A bundle is copied to ``<archive_root>/<school>/<wave>/<seq>/``. Only ``manifest.json``
-and the responses file named in the manifest are copied (byte for byte); anything else
-lying next to them, such as a free-text file (D14), is never archived.
+A bundle is copied to ``<archive_root>/<school>/<wave>/<seq>/``. Only ``manifest.json``,
+the responses file named in the manifest and, if the manifest names one, the wishes file
+(D13 amended, ADR 0005 §3.17) are copied (byte for byte); anything else lying next to
+them, such as a free-text file (D14), is never archived.
 
 An existing copy is never touched. The copy is first written to a hidden temporary
 directory next to the target and then renamed to the next free sequence number, so a
@@ -14,7 +15,8 @@ three digits (``001``, ``002``, ...). Gaps and other entries do not matter. Afte
 ``999`` the number simply gets more digits (``1000``).
 
 ``school.id`` and ``wave.label`` become path segments and must match
-``[A-Za-z0-9][A-Za-z0-9._-]*`` (at most 100 characters). Error messages name the field
+``[A-Za-z0-9][A-Za-z0-9._-]*`` (at most 100 characters); :func:`path_segment` is the
+check, also used for the output directory of ``build``. Error messages name the field
 but never its value.
 """
 
@@ -42,12 +44,14 @@ class ArchiveError(ValueError):
 
 def archive_bundle(bundle_dir: Path, manifest: Manifest, archive_root: Path) -> Path:
     """Copy the bundle to the next free sequence directory and return that directory."""
-    school = _segment(manifest.school.id, "school.id")
-    wave = _segment(manifest.wave.label, "wave.label")
+    school = path_segment(manifest.school.id, "school.id")
+    wave = path_segment(manifest.wave.label, "wave.label")
     sources = [
         (bundle_dir / MANIFEST_FILE, MANIFEST_FILE),
         (bundle_dir / manifest.responses.file, "responses.file"),
     ]
+    if manifest.wishes is not None:
+        sources.append((bundle_dir / manifest.wishes.file, "wishes.file"))
     for source, field in sources:
         if not source.is_file():
             raise ArchiveError(f"Cannot archive: {field} is not a file in the bundle")
@@ -82,7 +86,11 @@ def _next_number(wave_dir: Path) -> int:
     return max(numbers, default=0) + 1
 
 
-def _segment(value: str, field: str) -> str:
+def path_segment(value: str, field: str) -> str:
+    """Return ``value`` if it is usable as one directory name, else raise.
+
+    The message names ``field`` and never the value.
+    """
     if len(value) > _MAX_SEGMENT_LENGTH or not _SAFE_SEGMENT.fullmatch(value):
         raise ArchiveError(
             f"{field} is not usable as an archive directory name "
