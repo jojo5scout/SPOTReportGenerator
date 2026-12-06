@@ -19,6 +19,8 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from weasyprint import HTML
 
+from spot_report.present.charts import default_config, svg_data_uri
+from spot_report.present.charts.samples import sample_chart
 from spot_report.present.design import (
     TEMPLATES_DIR,
     load_design,
@@ -47,6 +49,10 @@ def render_test_page_html(*, draft: bool = True) -> str:
     # Inline SVG cannot read CSS custom properties in WeasyPrint: pass the colours.
     context["color"] = dict(tokens.color)
     context["draft"] = draft
+    # Charts: SVG with outlined glyphs, so they need no font and add none to the PDF.
+    config = default_config(tokens)
+    for figure in context["figures"]:
+        figure["svg_uri"] = svg_data_uri(sample_chart(figure["kind"], config))
     if not draft:
         context["footer_note"] = ""
     return environment.get_template("test_page.html").render(context)
