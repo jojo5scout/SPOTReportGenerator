@@ -1,0 +1,126 @@
+# Placeholder data of the design test page (R24). English words and made-up numbers only;
+# nothing here comes from a survey or from the content pack. Keys with `_label` are words
+# that the content pack supplies in a real report.
+
+lang: en
+report_title: Test report
+school_name: Demo School
+page_label: Page
+of_label: of
+footer_note: Draft with placeholder data
+logo_alt: Placeholder logo
+
+cover:
+  title: Test report
+  subtitle: Placeholder subtitle for the design test page, one or two lines long
+  draft_pill: Draft with placeholder data
+  draft_tagline: Placeholder tagline
+  meta:
+    - [School, Demo School]
+    - [Survey period, 1 January to 12 January]
+    - [Report date, 15 January]
+    - [Participants, 600 students]
+    - [Participation rate, 75 % (600 of 800)]
+    - [Questionnaire, Placeholder questionnaire]
+    - [Report type, Test]
+    - [Contact, Jane Doe, jane@example.org]
+
+toc_title: Table of contents
+appendix_label: Appendix
+
+chapters:
+  - id: chap-participation
+    num: "01"
+    title: Participation
+    sections: []
+  - id: chap-support
+    num: "02"
+    title: Support and help-seeking
+    sections:
+      - {id: sec-help, num: "2.1", title: Help-seeking in the last 12 months}
+      - {id: sec-sources, num: "2.2", title: Sources of support}
+appendix:
+  - {id: anh-tables, num: A, title: Further tables}
+
+participation:
+  key_finding_label: Key finding
+  key_finding: 600 students of 800 took part, a participation rate of 75 %.
+  intro: >-
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+    incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+    exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+  table:
+    id: tab-participation
+    label: "Table 1:"
+    title: Participation by level
+    head: [Level, Students in the level, Participants, Participation rate]
+    rows:
+      - [Level 1, "210", "166", 79 %]
+      - [Level 2, "205", "157", 77 %]
+      - [Level 3, "198", "156", 79 %]
+      - [Level 4, "187", "121", 65 %]
+    total: [Total, "800", "600", 75 %]
+  between: >-
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+    fugiat nulla pariatur.
+  crosstab:
+    id: tab-levels
+    label: "Table 2:"
+    title: Participants by level and gender
+    note_title: (count and share of all 600 participants)
+    head: [Level, Female, Male, Diverse, Total]
+    rows:
+      - [Level 1, 86 (14 %), 79 (13 %), "<5", 166 (28 %)]
+      - [Level 2, 97 (16 %), 59 (10 %), "<5", 157 (26 %)]
+      - [Level 3, 76 (13 %), 78 (13 %), "<5", 156 (26 %)]
+      - [Level 4, 73 (12 %), 46 (8 %), "<5", 121 (20 %)]
+    total: [Total, 332 (55 %), 262 (44 %), 6 (1 %), 600 (100 %)]
+    group_row: [Level 3 or higher, 149 (25 %), 124 (21 %), "<5", 277 (46 %)]
+    note: Values below 5 are shown as "<5"; sums may therefore not add up exactly.
+
+support:
+  key_finding: Placeholder key finding with a made-up number, 53 of 148 (36 %).
+  help_intro: >-
+    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.
+  help_table:
+    id: tab-help
+    label: "Table 3:"
+    title: Sources of help
+    note_title: (multiple answers possible)
+    head: [Source, All (n = 170), With elevated burden (n = 87)]
+    rows:
+      - {kind: grouprow, cells: [Private environment, 141 (83 %), 69 (79 %)]}
+      - {kind: sub, cells: ["– Family", 94 (55 %), 44 (51 %)]}
+      - {kind: sub, cells: ["– Friends", 99 (58 %), 52 (60 %)]}
+      - {kind: grouprow, cells: [Services at school, 34 (20 %), 21 (24 %)]}
+      - {kind: sub, cells: ["– Service A", 18 (11 %), 14 (16 %)]}
+      - {kind: sub, cells: ["– Service B", "<5", 0]}
+      - {kind: grouprow, cells: [Other, "<5", "<5"]}
+    note: The bold rows count persons who named at least one source of the group.
+  figure_intro: >-
+    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+    mollit anim id est laborum.
+  callout_title: Placeholder callout title
+  callout_items:
+    - ["000 000 00 00", Placeholder service, Placeholder opening hours]
+    - [111, Another placeholder service, Placeholder description]
+  callout_text: Placeholder text below the list of the callout.
+  note_label: Note
+  note: Placeholder note box text, for example that the order of results says nothing about importance.
+
+figures:
+  - id: fig-placeholder
+    label: "Figure 1:"
+    title: Placeholder for a chart that R27 adds
+    box: Chart placeholder
+
+appendix_tables:
+  - id: tab-appendix-example
+    label: "Table E1:"
+    title: Example table in the appendix
+    head: [Item, Mean, SD, n]
+    rows:
+      - [Item 1, "3.4", "1.1", "598"]
+      - [Item 2, "2.9", "1.3", "597"]
+      - [Item 3, "4.1", "0.9", "600"]
+    total: [Sum, "10.4", "2.2", "597"]

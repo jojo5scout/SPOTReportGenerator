@@ -1,0 +1,8 @@
+{#- Figures section of the test page. R27 replaces the placeholder boxes with the charts
+    (the same figure.fig markup with an <img> or inline SVG in place of the box). -#}
+{% for fig in figures %}
+<figure class="fig" id="{{ fig.id }}">
+<div class="fig-placeholder">{{ fig.box }}</div>
+<figcaption><strong><span class="lbl">{{ fig.label }}</span> {{ fig.title }}</strong></figcaption>
+</figure>
+{% endfor %}

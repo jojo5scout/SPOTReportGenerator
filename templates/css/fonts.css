@@ -1,0 +1,10 @@
+/* Bundled fonts (SIL OFL 1.1, see ../fonts/README.md). Paths are relative to this file. */
+
+@font-face { font-family: "Inter"; font-weight: 400; font-style: normal; src: url("../fonts/inter/Inter-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: italic; src: url("../fonts/inter/Inter-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-style: normal; src: url("../fonts/inter/Inter-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: normal; src: url("../fonts/inter/Inter-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Jost"; font-weight: 500; font-style: normal; src: url("../fonts/jost/Jost-500-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Jost"; font-weight: 600; font-style: normal; src: url("../fonts/jost/Jost-600-Semi.ttf") format("truetype"); }
+@font-face { font-family: "Jost"; font-weight: 700; font-style: normal; src: url("../fonts/jost/Jost-700-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Jost"; font-weight: 800; font-style: normal; src: url("../fonts/jost/Jost-800-Heavy.ttf") format("truetype"); }

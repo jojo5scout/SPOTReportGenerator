@@ -1,0 +1,70 @@
+# Design tokens of the SPOT report.
+#
+# Derived from the design's print stylesheet (report.css of the v3 design). Every colour
+# of the report comes from this file (ADR 0005 section 3.14, answer Q13). It is rendered
+# into CSS custom properties by spot_report.present.design (`--<section>-<name>`, e.g.
+# `--color-ink`) and read directly by the chart style (R27).
+#
+# Sizes, spacing and line widths are CSS lengths (pt, mm, em). Colours are #RRGGBB.
+# Section names are fixed: color, font, size, space, line, radius, page, chart.
+
+[color]
+ink          = "#142E1A"  # body text, headings, strong labels
+green        = "#395F3D"  # brand green: links, rules, chapter numbers, accents
+green_soft   = "#85A183"  # list markers
+muted        = "#4F6453"  # secondary text: notes, "<5" marker, header and footer
+rule         = "#D9D9D9"  # thin dividing lines
+rule_strong  = "#8FA691"  # table bottom lines, callout border
+tint         = "#EEF3EE"  # table headings, key-finding box, pills
+tint_border  = "#BECFBC"  # border of tinted boxes
+tint_soft    = "#F7FAF7"  # total rows, group rows, callout and note boxes
+tint_strong  = "#E3ECE2"  # total column of crosstabs
+
+[font]
+text    = '"Inter", sans-serif'   # running text, tables
+heading = '"Jost", sans-serif'    # headings, labels, numbers in headings
+
+[size]
+micro        = "7.5pt"   # table counts (n), small labels, header and footer
+note         = "8pt"     # notes, items, comparison lines
+table        = "8.5pt"   # tables, captions, core texts
+small        = "9pt"     # appendix text, table headings of group tables
+ui           = "9.5pt"   # table titles, cover meta, callout items
+body         = "10pt"    # running text
+heading_4    = "10.5pt"  # small headings
+lead         = "11pt"    # key-finding text
+toc_chapter  = "11.5pt"  # chapter entries of the table of contents
+callout      = "12pt"    # callout title
+heading_3    = "13pt"    # section headings
+subtitle     = "14pt"    # cover subtitle
+chapter      = "24pt"    # chapter title
+display      = "40pt"    # cover title
+chapter_num  = "48pt"    # chapter number
+
+[space]
+xs = "4pt"
+sm = "6pt"
+md = "9pt"    # paragraph gap
+lg = "12pt"
+xl = "18pt"   # gap after blocks
+
+[line]
+hair   = "0.75pt"  # thin rules and borders
+medium = "1pt"     # callout border
+thick  = "1.5pt"   # top rule of tables, chapter head, table of contents
+accent = "3pt"     # short rule on the cover
+
+[radius]
+small  = "2pt"
+medium = "3pt"
+large  = "4pt"
+
+[page]
+# A4; ADR 0005 appendix A.6.
+margin_top    = "24mm"
+margin_side   = "20mm"
+margin_bottom = "22mm"
+
+[chart]
+# Chart palette: added in R27 and approved by Johannes on the test page. Colours defined
+# here are read by present/charts/style.py and are not rendered into CSS.

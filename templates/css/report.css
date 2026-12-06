@@ -1,0 +1,222 @@
+/* ==========================================================================
+   SPOT report: print stylesheet (WeasyPrint, A4)
+   From the v3 design. Colours, fonts, sizes and spacing come from the custom properties
+   rendered from templates/design.toml (--color-*, --font-*, --size-*, --space-*,
+   --line-*, --radius-*, --page-*). No colour literals in this file. Fonts: fonts.css,
+   page rules: page.css.
+   ========================================================================== */
+
+/* ---------- Base ------------------------------------------------------------ */
+html { font-family: var(--font-text); font-size: var(--size-body); line-height: 1.5; color: var(--color-ink);
+       hyphens: auto; }
+body { margin: 0; }
+/* The design sets tabular figures on the whole page. In Inter this also widens the hyphen
+   and the full stop in running text ("made - up"), so they apply only where figures must line
+   up: table cells, the table of contents, item lists. */
+table.data td, table.data th, .cover-meta td, .toc .no, .toc a::after, ol.items, .core-no, .chapter-num
+  { font-variant-numeric: tabular-nums; }
+p { margin: 0 0 var(--space-md); orphans: 3; widows: 3; break-inside: avoid; }
+strong, b { font-weight: 600; }
+em, i { font-style: italic; }
+a { color: var(--color-green); text-decoration: none; }
+ul, ol { margin: 0 0 var(--space-md); padding-left: 15pt; }
+li { margin: 0 0 var(--space-xs); break-inside: avoid; }
+ul > li::marker { color: var(--color-green-soft); }
+ol > li::marker { color: var(--color-green); font-weight: 600; }
+
+h3 { font: 600 var(--size-heading-3)/1.3 var(--font-heading); color: var(--color-green); margin: 21pt 0 var(--space-md); break-after: avoid; }
+h4 { font: 600 var(--size-heading-4)/1.35 var(--font-heading); color: var(--color-ink); margin: 15pt 0 var(--space-sm); break-after: avoid; }
+
+/* ---------- Cover (two variants, neither with dark areas) ------------------ */
+.cover { page: cover; position: relative; height: 297mm; break-after: page; }
+.cover-logo { width: 78mm; display: block; }
+.cover-title h1 { font: 800 var(--size-display)/1.02 var(--font-heading); color: var(--color-ink); margin: 0 0 5mm; }
+.cover-title p.subtitle { font: 500 var(--size-subtitle)/1.35 var(--font-heading); color: var(--color-green); margin: 0; max-width: 150mm; }
+.cover-body { padding: 0 var(--page-margin-side); }
+.cover-meta { width: 100%; border-collapse: collapse; font-size: var(--size-ui); }
+.cover-meta th { text-align: left; font: 600 var(--size-table)/1.4 var(--font-heading); color: var(--color-green); letter-spacing: 0.04em;
+                 text-transform: uppercase; width: 52mm; padding: 7pt 0; border-bottom: var(--line-hair) solid var(--color-rule); vertical-align: top; }
+.cover-meta td { padding: var(--space-sm) 0; border-bottom: var(--line-hair) solid var(--color-rule); vertical-align: top; }
+.cover-meta tr:first-child th, .cover-meta tr:first-child td { border-top: var(--line-thick) solid var(--color-green); }
+.cover-draft { position: absolute; left: var(--page-margin-side); right: var(--page-margin-side); bottom: 14mm; display: flex; justify-content: space-between;
+               align-items: center; border-top: var(--line-hair) solid var(--color-rule); padding-top: 5mm; font-size: var(--size-micro); color: var(--color-muted); }
+.cover-draft .pill { font: 600 var(--size-micro)/1 var(--font-heading); color: var(--color-ink); background: var(--color-tint); border: var(--line-hair) solid var(--color-tint-border);
+                     border-radius: var(--radius-small); padding: 3pt var(--space-sm); letter-spacing: 0.02em; }
+/* Variant A: logo on top, title block on white, a green rule instead of a dark area */
+.cover-a .cover-band { height: 140mm; padding: 24mm var(--page-margin-side) 0; box-sizing: border-box; position: relative; }
+.cover-a .cover-title { position: absolute; left: var(--page-margin-side); right: var(--page-margin-side); bottom: 12mm; }
+.cover-a .cover-title::before { content: ""; display: block; width: 24mm; height: var(--line-accent); background: var(--color-green); border-radius: 1.5pt; margin-bottom: 8mm; }
+.cover-a .cover-body { padding-top: 8mm; }
+/* Variant B: logo on top, photo as a full-bleed band, title below */
+.cover-b .cover-top { height: 46mm; padding: 16mm var(--page-margin-side) 0; box-sizing: border-box; }
+.cover-b .cover-logo { width: 66mm; }
+.cover-b .cover-photo { height: 92mm; overflow: hidden; }
+.cover-b .cover-photo img { display: block; width: 100%; height: 92mm; object-fit: cover; object-position: 50% 45%; }
+.cover-b .cover-title { padding: 10mm var(--page-margin-side) 8mm; }
+.cover-b .cover-title h1 { font-size: 34pt; margin-bottom: 3mm; }
+.cover-b .cover-title p.subtitle { font-size: var(--size-heading-3); }
+.cover-b .cover-meta td, .cover-b .cover-meta th { padding-top: 5pt; padding-bottom: 5pt; }
+
+/* ---------- Table of contents ---------------------------------------------- */
+.toc { break-after: page; }
+.toc h2 { font: 700 var(--size-chapter)/1.1 var(--font-heading); color: var(--color-ink); margin: 0 0 var(--space-xl); string-set: chapter content(text); }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0; break-inside: avoid; }
+.toc a { color: inherit; display: block; }
+.toc .t1 > a { display: table; width: 100%; padding: var(--space-sm) 0; border-top: var(--line-hair) solid var(--color-rule);
+               font: 600 var(--size-toc-chapter)/1.3 var(--font-heading); color: var(--color-ink); }
+.toc .t1:first-child > a { border-top: var(--line-thick) solid var(--color-green); }
+.toc a > span { display: table-cell; vertical-align: baseline; }
+.toc .t1 > a .no { width: 24pt; color: var(--color-green); font-weight: 700; }
+.toc .t2 > a { display: table; width: calc(100% - 24pt); margin-left: 24pt; padding: 1.5pt 0; font-size: var(--size-small); color: var(--color-ink); }
+.toc .t2 > a .no { width: 24pt; color: var(--color-muted); }
+.toc .t2:last-child > a { padding-bottom: var(--space-sm); }
+.toc .tx { width: auto; }
+.toc a::after { content: target-counter(attr(href), page); display: table-cell; width: 24pt; text-align: right; vertical-align: baseline;
+                font: 500 var(--size-small)/1 var(--font-text); color: var(--color-green); }
+.toc .t1 > a::after { font-size: var(--size-body); }
+.toc .appx-group { border-top: var(--line-hair) solid var(--color-rule); padding-top: var(--space-sm); }
+.toc .appx-group .lbl { font: 600 var(--size-toc-chapter)/1.3 var(--font-heading); display: block; padding-bottom: 3pt; }
+
+/* ---------- Chapter head --------------------------------------------------- */
+.chapter { break-before: page; }
+.chapter-head { display: flex; align-items: flex-end; gap: var(--space-lg); padding: 0 0 var(--space-lg); margin: 0 0 var(--space-xl);
+                border-bottom: var(--line-thick) solid var(--color-green); break-after: avoid; }
+.chapter-num { white-space: nowrap; font: 800 var(--size-chapter-num)/0.8 var(--font-heading); color: var(--color-green); letter-spacing: -0.02em; }
+.chapter-head h2 { font: 700 var(--size-chapter)/1.1 var(--font-heading); color: var(--color-ink); margin: 0; string-set: chapter content(text); }
+
+/* ---------- Key-finding box ------------------------------------------------ */
+.key-finding { background: var(--color-tint); border: var(--line-hair) solid var(--color-tint-border); border-radius: var(--radius-large); padding: 10pt var(--space-lg) 11pt;
+               margin: 0 0 var(--space-xl); break-inside: avoid; }
+.key-finding .kf-label { display: block; font: 600 var(--size-micro)/1 var(--font-heading); letter-spacing: 0.12em; text-transform: uppercase;
+                         color: var(--color-green); margin: 0 0 var(--space-sm); }
+.key-finding p { font-size: var(--size-lead); line-height: 1.45; font-weight: 500; margin: 0; }
+
+/* ---------- Core results ---------------------------------------------------- */
+.core-intro { margin-bottom: var(--space-md); }
+.core { display: flex; gap: 10pt; padding: var(--space-sm) 0 5pt; border-top: var(--line-hair) solid var(--color-rule); break-inside: avoid; }
+.core:last-of-type { border-bottom: var(--line-hair) solid var(--color-rule); }
+.core-no { flex: 0 0 22pt; height: 22pt; border-radius: 11pt; background: var(--color-tint); border: var(--line-hair) solid var(--color-tint-border);
+           font: 700 var(--size-lead)/22pt var(--font-heading); color: var(--color-green); text-align: center; }
+.core-body { flex: 1; }
+.core-title { font: 600 var(--size-heading-4)/1.3 var(--font-heading); color: var(--color-ink); margin: 1pt 0 3pt; }
+.core-text { font-size: var(--size-table); line-height: 1.38; margin: 0 0 2.5pt; }
+.core-compare { font-size: var(--size-note); line-height: 1.35; margin: 0; padding: 2pt var(--space-sm); background: var(--color-tint-soft); border-radius: var(--radius-small); color: var(--color-ink); }
+.core-compare em { font-style: normal; font-weight: 600; color: var(--color-green); }
+.core-ref { font: 600 var(--size-note)/1.2 var(--font-heading); color: var(--color-green); white-space: nowrap; margin-left: var(--space-xs); }
+.note-box { font-size: var(--size-note); line-height: 1.45; color: var(--color-ink); background: var(--color-tint-soft); border: var(--line-hair) solid var(--color-rule); border-radius: var(--radius-medium);
+            padding: var(--space-sm) var(--space-md); margin: var(--space-md) 0 0; break-inside: avoid; }
+.note-box p { margin: 0; }
+
+/* ---------- Tables --------------------------------------------------------- */
+.table-block { margin: var(--space-lg) 0 var(--space-xl); }
+.table-block.keep { break-inside: avoid; }
+table.data { width: 100%; border-collapse: collapse; font-size: var(--size-table); line-height: 1.35; }
+table.data caption { caption-side: top; text-align: left; font: 400 var(--size-table)/1.4 var(--font-text); color: var(--color-ink);
+                     padding: 0 0 var(--space-sm); break-after: avoid; }
+table.data caption strong { font: 600 var(--size-ui)/1.35 var(--font-heading); color: var(--color-ink); }
+table.data caption .lbl { color: var(--color-green); }
+table.data thead { display: table-header-group; }
+table.data th { text-align: left; font-weight: 600; background: var(--color-tint); padding: 4.5pt var(--space-sm); vertical-align: bottom;
+                border-top: var(--line-thick) solid var(--color-green); border-bottom: var(--line-hair) solid var(--color-rule-strong); }
+table.data td { padding: 3.5pt var(--space-sm); border-bottom: var(--line-hair) solid var(--color-rule); vertical-align: top; }
+table.data tbody tr:last-child td { border-bottom: var(--line-hair) solid var(--color-rule-strong); }
+table.data tr { break-inside: avoid; }
+table.data .num { text-align: right; white-space: nowrap; }
+table.data th.num { text-align: right; }
+table.data tr.total td { font-weight: 600; background: var(--color-tint-soft); border-top: var(--line-hair) solid var(--color-rule-strong); }
+table.data tr.subhead td { background: var(--color-tint-soft); font-weight: 600; padding-top: 5pt; }
+/* Group row: a row that counts the people of a group of options; the rows below it (tr.sub) are the options. */
+table.data tr.grouprow td { font-weight: 600; background: var(--color-tint-soft); border-top: var(--line-hair) solid var(--color-rule-strong); padding-top: 5pt; }
+table.data tr.grouprow td strong { font-weight: inherit; }
+table.data tr.ref td { font-style: italic; color: var(--color-muted); }
+table.data tr.sub td:first-child { padding-left: 15pt; }
+table.data td.empty-head, table.data th:empty { background: var(--color-tint); }
+.lt5 { font-style: italic; color: var(--color-muted); letter-spacing: 0.02em; }
+.dash { color: var(--color-muted); }
+.n { color: var(--color-muted); font-size: var(--size-micro); }
+.table-note { font-size: var(--size-note); line-height: 1.4; color: var(--color-muted); margin: var(--space-xs) 0 0; }
+.table-note em { font-style: normal; }
+
+/* Crosstab by level and gender: levels in rows, gender in columns, totals in the last row and column */
+table.sg td:first-child, table.sg th:first-child { width: 16%; font: 600 var(--size-table)/1.35 var(--font-heading); }
+table.sg th:first-child { font-family: var(--font-text); }
+table.sg td:last-child { background: var(--color-tint-soft); font-weight: 600; }
+table.sg th:last-child { background: var(--color-tint-strong); }
+table.sg tr.total td { background: var(--color-tint-soft); }
+table.sg tr.total td:last-child { background: var(--color-tint-strong); }
+
+/* Group comparison (all / without / with elevated burden) */
+table.grp th { font-size: var(--size-note); }
+
+/* ---------- Figures -------------------------------------------------------- */
+figure.fig { margin: var(--space-lg) 0 var(--space-xl); padding: var(--space-md) var(--space-md) 7pt; border: var(--line-hair) solid var(--color-rule); border-radius: var(--radius-medium); break-inside: avoid; }
+figure.fig img { display: block; width: 100%; height: auto; }
+figure.fig figcaption { margin-top: 7pt; padding-top: var(--space-sm); border-top: var(--line-hair) solid var(--color-rule); font-size: var(--size-table); line-height: 1.4; }
+figure.fig figcaption strong { font-weight: 600; }
+figure.fig figcaption .lbl { font: 600 var(--size-small)/1.3 var(--font-heading); color: var(--color-green); }
+
+/* ---------- Callout box (places to turn to) --------------------------------- */
+.callout { border: var(--line-medium) solid var(--color-rule-strong); background: var(--color-tint-soft); border-radius: var(--radius-large); padding: var(--space-lg) 14pt 10pt; margin: 15pt 0 var(--space-sm); break-inside: avoid; }
+.callout-title { font: 700 var(--size-callout)/1.2 var(--font-heading); color: var(--color-ink); margin: 0 0 var(--space-md); display: flex; align-items: center; gap: 7pt; }
+.callout-title svg { width: 14pt; height: 14pt; }
+.callout ul { list-style: none; padding: 0; margin: 0 0 var(--space-md); }
+.callout li { padding: 5pt 0; border-top: var(--line-hair) solid var(--color-rule); margin: 0; }
+.callout li:last-child { border-bottom: var(--line-hair) solid var(--color-rule); }
+.callout li { font-size: var(--size-ui); }
+.callout .hl-no { font: 800 15pt/1 var(--font-heading); color: var(--color-green); letter-spacing: 0.01em; }
+.callout p { margin: 0; font-size: var(--size-small); }
+
+/* ---------- Appendix -------------------------------------------------------- */
+.appendix h3 { margin-top: var(--space-xl); }
+.appendix p, .appendix li { font-size: var(--size-small); line-height: 1.45; }
+.appendix table.data { font-size: var(--size-note); }
+.appendix table.wide td, .appendix table.wide th { padding: 3pt var(--space-xs); }
+table.data.a1 { font-size: var(--size-micro); }
+ol.items { list-style: none; padding: 0; margin: 0 0 var(--space-md); font-size: var(--size-note); border-top: var(--line-thick) solid var(--color-green); }
+ol.items li { display: flex; gap: var(--space-sm); padding: 3.5pt var(--space-sm); border-bottom: var(--line-hair) solid var(--color-rule); margin: 0; font-size: var(--size-note); line-height: 1.35; }
+ol.items .ino { flex: 0 0 14pt; color: var(--color-green); font-weight: 600; }
+ol.items .itx { flex: 1; }
+ol.items .ist { flex: 0 0 auto; white-space: nowrap; text-align: right; }
+ol.items li.sum { font-weight: 600; background: var(--color-tint-soft); border-bottom: var(--line-hair) solid var(--color-rule-strong); }
+.refs { list-style: none; padding: 0; }
+.refs li { padding-left: 15pt; text-indent: -15pt; font-size: var(--size-table); line-height: 1.45; margin-bottom: 4.5pt; }
+.refs a { color: var(--color-green); word-break: break-all; }
+.lit-group { font: 600 var(--size-ui)/1.3 var(--font-heading); color: var(--color-ink); margin: var(--space-lg) 0 var(--space-sm); }
+p.items-title { font: 400 var(--size-table)/1.4 var(--font-text); margin: 0 0 var(--space-sm); break-after: avoid; }
+p.items-title strong { font: 600 var(--size-ui)/1.35 var(--font-heading); }
+
+#chap-core .chapter-head { margin-bottom: var(--space-md); padding-bottom: 8pt; }
+#chap-core .chapter-num { font-size: var(--size-display); }
+#chap-core .chapter-head h2 { font-size: 21pt; }
+.core-intro { font-size: var(--size-small); margin-bottom: var(--space-sm); }
+table.grp td:first-child { width: 32%; }
+table.data td:first-child { min-width: 24mm; }
+
+table.grp { table-layout: fixed; }
+table.grp td:first-child, table.grp th:first-child { width: 28%; }
+#tab-A3 { table-layout: fixed; }
+#tab-A3 th:first-child { width: 32%; }
+#tab-A3 th { font-size: var(--size-micro); }
+#tab-wishes { table-layout: fixed; }
+#tab-wishes th:nth-child(1) { width: 21%; } #tab-wishes th:nth-child(2) { width: 19%; }
+#tab-wishes th:nth-child(3) { width: 12%; } #tab-wishes th:nth-child(4) { width: 48%; }
+#tab-A1 { table-layout: fixed; }
+#tab-A1 th:nth-child(1) { width: 15%; } #tab-A1 th:nth-child(2) { width: 22%; } #tab-A1 th:nth-child(3) { width: 21%; }
+#tab-A1 th:nth-child(4) { width: 7%; } #tab-A1 th:nth-child(5) { width: 21%; } #tab-A1 th:nth-child(6) { width: 14%; }
+table.data th.num { white-space: normal; }
+#anh-tables { break-before: page; margin-top: 0; }
+/* Core results: everything on one page */
+#chap-core .chapter-head { margin-bottom: 7pt; padding-bottom: 7pt; }
+#chap-core .core-intro { margin-bottom: var(--space-xs); }
+#chap-core .core { padding: 5pt 0 var(--space-xs); gap: var(--space-md); }
+#chap-core .core-title { margin: 0 0 2pt; line-height: 1.25; }
+#chap-core .core-text { line-height: 1.35; margin-bottom: 2pt; }
+#chap-core .core-compare { line-height: 1.32; }
+#chap-core .note-box { margin-top: 7pt; padding: 5pt var(--space-md); border-color: var(--color-tint-border); background: var(--color-tint-soft); }
+#chap-core .note-box strong { color: var(--color-green); }
+
+/* ---------- Running chapter name ------------------------------------------- */
+/* A section that has no chapter heading of its own, e.g. the appendix, names the running
+   chapter (page header, right) with data-chapter="..."; the name comes from the document. */
+[data-chapter] { string-set: chapter attr(data-chapter); }
