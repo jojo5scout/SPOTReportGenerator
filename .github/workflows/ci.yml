@@ -24,11 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Pango (WeasyPrint)
+      # HarfBuzz-Subset lets WeasyPrint subset embedded fonts; without it WeasyPrint
+      # logs a warning per font, which the render tests treat as a failure.
+      - name: Install Pango and HarfBuzz-Subset (WeasyPrint)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libpango-1.0-0 libpangoft2-1.0-0
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
 
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
