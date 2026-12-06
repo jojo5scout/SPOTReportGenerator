@@ -23,6 +23,10 @@ The existing rules stay unchanged, in particular rule 1 (minimum group size 10 v
 answers for a subgroup; no report below 10 respondents for the whole school). A new
 rule is added to architecture §9:
 
+*Amended 2026-12-06 (Johannes for SPOT):* the whole-school threshold of rule 1 follows
+the configured `min_group_size` (default 10, so nothing changes by default; if
+`min_group_size` is raised, the threshold rises with it).
+
 **Small counts.** For a group that may be shown under rule 1, every number of
 respondents that the report displays is shown as follows:
 

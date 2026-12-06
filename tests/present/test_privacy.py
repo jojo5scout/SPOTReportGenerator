@@ -99,13 +99,11 @@ def test_school_at_threshold_is_fine() -> None:
     PrivacyConfig().check_school(500)
 
 
-def test_school_threshold_is_a_fixed_10() -> None:
-    # Architecture section 9: "Below 10 answers for the whole school, no report".
+def test_school_threshold_follows_min_group_size() -> None:
     config = PrivacyConfig(min_group_size=12)
-    with pytest.raises(SchoolTooSmallError) as info:
-        config.check_school(9)
-    assert info.value.minimum == 10
-    config.check_school(10)
+    with pytest.raises(SchoolTooSmallError):
+        config.check_school(11)
+    config.check_school(12)
 
 
 def test_school_too_small_is_a_value_error() -> None:
