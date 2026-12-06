@@ -7,9 +7,13 @@ from pathlib import Path
 import pytest
 
 from spot_report.contentpack import ContentPackError, load_labels, load_references
+from spot_report.present.macro_context import LABEL_SECTIONS
 from tests.contentpack.conftest import Change, Edit, Rewrite
 
 # --- labels ----------------------------------------------------------------------
+
+#: The sections of the demo labels that are not in the loader's schema.
+DEMO_EXTRA_SECTIONS = {"REPORT", *LABEL_SECTIONS}
 
 
 def test_labels_demo_values(demo_pack: Path) -> None:
@@ -19,17 +23,17 @@ def test_labels_demo_values(demo_pack: Path) -> None:
     assert labels.help_groups[0].key == "private"
     assert labels.help_groups[0].options == ("FAMI", "FREU")
     assert labels.stig_items[0].compare["higher"]
-    assert set(labels.share_bands["band_a"]) == {"text", "verb"}
-    # Extra sections of the demo pack: month names and the words of cover and layout
-    # (R28; R70 reads MONTHS too).
-    assert set(labels.other) == {"MONTHS", "REPORT"}
+    assert set(labels.share_bands["below_20"]) == {"text", "verb"}
+    # Extra sections of the demo pack: the words of cover, layout and headings (REPORT,
+    # R28/R29) and the sections the report macros read (R70).
+    assert set(labels.other) == DEMO_EXTRA_SECTIONS
 
 
 def test_labels_extra_sections_are_kept(demo_pack: Path, edit: Edit) -> None:
     edit("labels.yaml", lambda d: d.update(EXTRA={"a": ["x", "y"], "b": "z"}))
     other = load_labels(demo_pack).other
     assert other["EXTRA"] == {"a": ["x", "y"], "b": "z"}
-    assert set(other) == {"EXTRA", "MONTHS", "REPORT"}
+    assert set(other) == {"EXTRA", *DEMO_EXTRA_SECTIONS}
 
 
 def _stig(index: int = 0) -> Change:
@@ -110,8 +114,8 @@ LABEL_CASES = [
         id="category-without-meaning",
     ),
     pytest.param(
-        lambda d: d["SHARE_BANDS"]["band_a"].update(verb=None),
-        "SHARE_BANDS.band_a.verb",
+        lambda d: d["SHARE_BANDS"]["below_20"].update(verb=None),
+        "SHARE_BANDS.below_20.verb",
         id="band-without-verb",
     ),
     pytest.param(
@@ -248,3 +252,14 @@ def test_malformed_references(
     with pytest.raises(ContentPackError, match=r"^references\.yaml: ") as info:
         load_references(demo_pack)
     assert field in str(info.value)
+
+
+def test_labels_sections_by_their_file_names(demo_pack: Path) -> None:
+    labels = load_labels(demo_pack)
+    assert labels.levels == labels.LEVELS
+    assert labels.stig_items == labels.STIG_ITEMS
+    assert labels.other["REPORT"] == labels.REPORT
+    with pytest.raises(AttributeError):
+        _ = labels.NO_SUCH_SECTION
+    with pytest.raises(AttributeError):
+        _ = labels.levels_lower_case_unknown

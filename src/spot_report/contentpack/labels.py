@@ -116,6 +116,22 @@ class Labels:
     share_bands: Mapping[str, Mapping[str, str]]
     other: Mapping[str, Any]
 
+    def __getattr__(self, name: str) -> object:
+        """A section by its ``labels.yaml`` name (``labels.LEVELS``, ``labels.REPORT``).
+
+        The report template addresses sections by their file names in upper case; a
+        known section maps to its field (``LEVELS`` -> ``levels``), any other to
+        :attr:`other`. Only called for names that are not attributes.
+        """
+        if name.startswith("_") or not name.isupper():
+            raise AttributeError(name)
+        field = name.lower()
+        if field in self.__dataclass_fields__:
+            return getattr(self, field)
+        if name in self.other:
+            return self.other[name]
+        raise AttributeError(name)
+
 
 def load_labels(pack_dir: str | Path) -> Labels:
     """Read and validate ``<pack_dir>/labels.yaml``."""

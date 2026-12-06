@@ -1,0 +1,20 @@
+{#- Headings of chapters, sections and appendices (R29). Structure only, no words: the
+   titles and numbers come from the context entries (present/context.py).
+   A chapter template starts with
+     <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
+   and writes each subsection heading with headings.section_head(section) for the
+   entries of chapter.sections. An appendix template writes
+   headings.appendix_head(appendix). The ids are key-based (chap-<key>,
+   sec-<chapter>-<section>, anh-<key>), the table of contents links to them.
+   Import with: {% import "macros/headings.html" as headings %} -#}
+{% macro chapter_head(chapter) -%}
+<div class="chapter-head"><span class="chapter-num">{{ chapter.number_label }}</span><h2>{{ chapter.title }}</h2></div>
+{%- endmacro %}
+
+{% macro section_head(section) -%}
+<h3 id="{{ section.id }}">{{ section.number }} {{ section.title }}</h3>
+{%- endmacro %}
+
+{% macro appendix_head(appendix) -%}
+<h3 id="{{ appendix.id }}">{{ appendix.letter }} {{ appendix.title }}</h3>
+{%- endmacro %}

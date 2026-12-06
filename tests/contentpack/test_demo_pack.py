@@ -29,7 +29,7 @@ def test_demo_pack_loads(demo_pack: Path) -> None:
     assert canton.specialist_services
     wave = school.wave("2026")
     assert tuple(wave.enrolment) == LEVELS
-    assert wave.enrolment_total == 340
+    assert wave.enrolment_total == 800
 
     labels = load_labels(demo_pack)
     assert tuple(labels.levels) == LEVELS

@@ -32,8 +32,8 @@ def test_demo_school_values(demo_pack: Path) -> None:
     assert school.specialist_services is None
     wave = school.wave("2026")
     assert wave.label == "2026"
-    assert wave.enrolment == {"Gym1": 100, "Gym2": 90, "Gym3": 80, "Gym4": 70}
-    assert wave.enrolment_total == 340
+    assert wave.enrolment == {"Gym1": 210, "Gym2": 205, "Gym3": 198, "Gym4": 187}
+    assert wave.enrolment_total == 800
 
 
 def test_missing_school_file_is_a_dedicated_error(demo_pack: Path) -> None:
