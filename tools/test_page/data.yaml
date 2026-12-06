@@ -108,11 +108,41 @@ support:
   note_label: Note
   note: Placeholder note box text, for example that the order of results says nothing about importance.
 
+# Charts of the test page (R27): `kind` names the hand-made sample of
+# spot_report.present.charts.samples; the numbers there are invented.
 figures:
-  - id: fig-placeholder
+  - id: fig-grouped-bars
+    kind: grouped_bars
     label: "Figure 1:"
-    title: Placeholder for a chart that R27 adds
-    box: Chart placeholder
+    title: Grouped bars with inner bars, by level and gender (placeholder data)
+  - id: fig-stacked-bars
+    kind: stacked_bars
+    label: "Figure 2:"
+    title: Stacked 100 % bars by group (placeholder data)
+  - id: fig-bubble-rows
+    kind: bubble_rows
+    label: "Figure 3:"
+    title: Bubble rows, share per answer option (placeholder data)
+  - id: fig-dumbbell
+    kind: dumbbell
+    label: "Figure 4:"
+    title: Dumbbell of two means (placeholder data)
+  - id: fig-stacked-absences
+    kind: stacked_absences
+    label: "Figure 5:"
+    title: Stacked 100 % bars with a bracket (placeholder data)
+  - id: fig-dot-panels
+    kind: dot_panels
+    label: "Figure 6:"
+    title: Dot panels with a reference line each (placeholder data)
+  - id: fig-dot-panels-references
+    kind: dot_panels_two_references
+    label: "Figure 7:"
+    title: Dots with two reference lines (placeholder data)
+  - id: fig-horizontal-bars
+    kind: horizontal_bars
+    label: "Figure 8:"
+    title: Horizontal bars of counts (placeholder data)
 
 appendix_tables:
   - id: tab-appendix-example

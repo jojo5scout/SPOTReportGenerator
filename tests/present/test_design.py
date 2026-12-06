@@ -58,8 +58,10 @@ def test_default_design_loads_with_every_section() -> None:
     assert tokens.page["margin_bottom"] == "22mm"
 
 
-def test_chart_section_is_empty_until_r27() -> None:
-    assert dict(load_design().chart) == {}
+def test_chart_section_holds_the_chart_palette_as_hex_colours() -> None:
+    chart = load_design().chart
+    assert chart  # the palette of R27; the names are checked in test_chart_style.py
+    assert all(re.fullmatch(r"#[0-9A-Fa-f]{6}", value) for value in chart.values())
 
 
 def test_variable_names_use_section_and_hyphens() -> None:

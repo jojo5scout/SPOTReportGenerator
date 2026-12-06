@@ -262,6 +262,16 @@ examples from SPOT's review appear in chapter 8; examples only from 5 mentions
 - The SPOT logo is a brand asset of the content pack; the demo pack uses a neutral
   placeholder.
 
+Amended 2026-12-06 (Johannes): the chart palette uses the colours of the prototype
+figures, defined in `templates/design.toml`; fonts, text and table colours stay from
+`report.css`. The colour `#1F5FAE` serves four roles (elevated burden, boys dark, help
+sought, the bars of figure 8) but never two in the same figure. Known limitation,
+accepted for now: in greyscale print the colours for female and male students are hard
+to tell apart (light pair the same grey, dark pair close); in figure 1 they stay
+distinguishable by position, legend and the group size under each bar. The pair "1 to
+5 days" / "no days" of figure 5 is also close in greyscale; each segment carries its
+share label.
+
 ### 3.15 Metrics the report does not use are removed (Q14)
 
 Only metrics that the template, its figures or its appendix use are kept. The others are

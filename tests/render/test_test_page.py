@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from pypdf import PdfReader
 
-from tools.render_test_page import main, render_test_page
+from tools.render_test_page import main, render_test_page, render_test_page_html
 
 EXPECTED_FONT_FAMILIES = {"Inter", "Jost"}
 
@@ -140,3 +140,20 @@ def test_command_line_writes_the_pdf(tmp_path: Path) -> None:
     assert main([str(output), "--no-draft"]) == 0
     texts = page_texts(output)
     assert not any("Draft with placeholder data" in t for t in texts)
+
+
+def test_every_chart_type_is_on_the_page_with_its_figure_box(
+    test_page_pdf: tuple[Path, list[str]],
+) -> None:
+    text = "\n".join(page_texts(test_page_pdf[0]))
+    for number in range(1, 9):
+        assert f"Figure {number}:" in text, number
+    html = render_test_page_html()
+    assert html.count('<figure class="fig"') == 8
+    assert html.count('<img src="data:image/svg+xml;base64,') == 8
+
+
+def test_charts_add_no_font_to_the_pdf(test_page_pdf: tuple[Path, list[str]]) -> None:
+    # The chart text is outlines, so the font list of the page is unchanged by them.
+    fonts = embedded_fonts(test_page_pdf[0])
+    assert {name.split("-")[0] for name in fonts} == EXPECTED_FONT_FAMILIES
