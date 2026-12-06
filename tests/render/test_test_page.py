@@ -12,6 +12,10 @@ from pypdf import PdfReader
 from tools.render_test_page import main, render_test_page
 
 EXPECTED_FONT_FAMILIES = {"Inter", "Jost"}
+# Without the optional system library HarfBuzz-Subset (>= 4.1.0), WeasyPrint logs a hint
+# for every font it embeds. That is about the machine, not about the stylesheet, and it
+# does not change the PDF, so it is not counted as a rendering warning.
+ENVIRONMENT_HINT = "Using fontTools instead of HarfBuzz-Subset"
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +26,8 @@ def test_page_pdf(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, list[
 
     class Collector(logging.Handler):
         def emit(self, record: logging.LogRecord) -> None:
-            messages.append(f"{record.levelname}: {record.getMessage()}")
+            if ENVIRONMENT_HINT not in record.getMessage():
+                messages.append(f"{record.levelname}: {record.getMessage()}")
 
     logger = logging.getLogger("weasyprint")
     handler = Collector(level=logging.WARNING)
