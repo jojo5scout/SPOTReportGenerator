@@ -12,9 +12,10 @@ Rule 1, minimum group size
     valid answers may be shown; it accepts an int or any metric with an ``n``
     (``Proportion``, ``Count``, ``Summary``, ``Distribution``). Means, SDs and medians
     follow this rule only. :meth:`PrivacyConfig.check_school` raises
-    :class:`SchoolTooSmallError` when the whole school has fewer valid respondents than
-    ``min_group_size`` (the command line maps it to exit code 4); its message contains
-    counts only.
+    :class:`SchoolTooSmallError` when the whole school has fewer than
+    :data:`WHOLE_SCHOOL_MINIMUM` (10) valid respondents, as architecture section 9
+    states it (a fixed 10, independent of ``min_group_size``); the command line maps
+    it to exit code 4, and its message contains counts only.
 
 Rule 2, small counts (for a group that rule 1 allows)
     :func:`count_decision` turns a count ``k`` (and the group size ``n`` for the share)
@@ -59,6 +60,7 @@ from spot_report.metrics.types import Distribution, Proportion
 __all__ = [
     "MIN_GROUP_SIZE_FLOOR",
     "SMALL_COUNT_LIMIT",
+    "WHOLE_SCHOOL_MINIMUM",
     "ChartKind",
     "ChartLabel",
     "CountDecision",
@@ -78,6 +80,10 @@ __all__ = [
 
 #: Lowest allowed ``min_group_size`` (rule 1); the configuration rejects smaller values.
 MIN_GROUP_SIZE_FLOOR = 10
+
+#: Rule 1: below this many valid respondents for the whole school no report is
+#: produced (architecture section 9 names a fixed 10).
+WHOLE_SCHOOL_MINIMUM = 10
 
 #: Rule 2: counts from 1 up to this value minus one are shown as ``<5``; from this
 #: value on a count is shown as a number.
@@ -155,9 +161,9 @@ class PrivacyConfig:
         return _count_arg("n", n) >= self.min_group_size
 
     def check_school(self, n_respondents: int) -> None:
-        """Raise :class:`SchoolTooSmallError` if the whole school is too small."""
-        if not self.group_shown(n_respondents):
-            raise SchoolTooSmallError(n_respondents, self.min_group_size)
+        """Raise :class:`SchoolTooSmallError` below 10 respondents for the school."""
+        if _count_arg("n_respondents", n_respondents) < WHOLE_SCHOOL_MINIMUM:
+            raise SchoolTooSmallError(n_respondents, WHOLE_SCHOOL_MINIMUM)
 
 
 # --------------------------------------------------------------------------------------
