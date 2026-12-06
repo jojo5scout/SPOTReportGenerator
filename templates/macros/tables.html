@@ -1,0 +1,30 @@
+{#- Table macros of the report: the level-by-gender table and the "<5" footnote.
+
+   Structure and CSS classes only (templates/css/report.css). The cells are decided in
+   present/macro_tables.py (privacy rules and number formatting); this file only draws
+   them: `lt5` for a count of 1 to 4, `dash` for a hidden group, `n` for the group size.
+-#}
+
+{% macro footnote(text) -%}
+<p class="table-note"><em>{{ text }}</em></p>
+{%- endmacro %}
+
+{% macro td(c) -%}
+<td class="num">{% if c.kind == "dash" %}<span class="dash">{{ c.text }}</span>{% elif c.kind == "lt5" %}<span class="lt5">{{ c.text }}</span>{% else %}{{ c.text }}{% endif %}{% if c.size %} <span class="n">{{ c.size }}</span>{% endif %}</td>
+{%- endmacro %}
+
+{# `table` is a Crosstab (present/macro_tables.py). The footnote is part of the table
+   block and appears only if a cell shows "<5". #}
+{% macro crosstab(table, caption=none) -%}
+<div class="table-block keep"><table class="data sg">
+{% if caption %}<caption>{{ caption }}</caption>{% endif %}
+<thead>
+<tr>{% for heading in table.headings %}<th{% if not loop.first %} class="num"{% endif %}>{{ heading }}</th>{% endfor %}</tr>
+</thead>
+<tbody>
+{% for row in table.rows %}
+<tr{% if row.total %} class="total"{% endif %}><td>{% if row.total %}<strong>{{ row.label }}</strong>{% else %}{{ row.label }}{% endif %}</td>{% for c in row.cells %}{{ td(c) }}{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>{% if table.has_lt5 %}{{ footnote(table.footnote) }}{% endif %}</div>
+{%- endmacro %}

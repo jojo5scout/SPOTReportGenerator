@@ -1,0 +1,34 @@
+{#- Layout macros of the report: key-finding style box, figure, bibliography.
+
+   Structure and CSS classes only (templates/css/report.css); every word arrives as an
+   argument from present/macros.py, which takes it from the content pack. Not meant to
+   be called from a chapter template directly: use box(), figure() and bibliography().
+-#}
+
+{# A call box: <aside class="callout"> with a title and the caller's content. #}
+{% macro box(title, body) -%}
+<aside class="callout">
+<p class="callout-title">{{ title }}</p>
+{{ body }}
+</aside>
+{%- endmacro %}
+
+{# A numbered figure. The number comes from the numbering (fig), so references that
+   point forward can print it in the second pass. `graphic` is trusted SVG markup of the
+   chart helpers or none. #}
+{% macro figure(key, label, title, caption, graphic) -%}
+<figure class="fig" id="fig-{{ key }}">
+{% if graphic %}{{ graphic }}{% endif %}
+<figcaption><strong><span class="lbl">{{ label }} {{ fig(key) }}:</span> {{ title }}</strong>{% if caption %} {{ caption }}{% endif %}</figcaption>
+</figure>
+{%- endmacro %}
+
+{# The bibliography: groups is a list of (heading, citations). #}
+{% macro bibliography(groups) -%}
+{% for heading, citations in groups %}
+<p class="lit-group">{{ heading }}</p>
+{% if citations %}<ul class="refs">
+{% for citation in citations %}<li>{{ citation }}</li>
+{% endfor %}</ul>{% endif %}
+{% endfor %}
+{%- endmacro %}
