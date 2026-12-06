@@ -1051,9 +1051,11 @@ not part of the scope; any change to the rules requires approval by SPOT.
 
 1. **Minimum group size.** A subgroup is only shown if it has at least
    `min_group_size` valid answers (10, as in the reviewed report). Values below 10 are
-   rejected by the configuration. Below 10 answers for the whole school, no report is
-   produced. The rule is implemented once in `present/privacy.py` and used by every
-   section.
+   rejected by the configuration. Below `min_group_size` answers for the whole school
+   (10 by default), no report is produced: the whole-school threshold follows
+   `min_group_size`, so it rises when the configuration is raised (decided by Johannes
+   for SPOT on 2026-12-06; ADR 0006). The rule is implemented once in
+   `present/privacy.py` and used by every section.
 2. **Small counts** (ADR 0006). For a group that may be shown under rule 1, every
    number of respondents the report displays follows one rule: 0 is shown as `0`; 1 to
    4 as `<5` without a share; from 5 the number, and its share rounded half-up, where a
