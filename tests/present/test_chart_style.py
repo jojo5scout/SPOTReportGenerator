@@ -39,8 +39,8 @@ def test_style_resolves_data_and_structure_colours_from_the_tokens() -> None:
         assert style.color(name) == tokens.chart[name]
     assert style.color("ink") == tokens.color["ink"]
     assert style.color("muted") == tokens.color["muted"]
-    assert style.color("grid") == tokens.color["rule"]
-    assert style.color("axis") == tokens.color["rule_strong"]
+    assert style.color("grid") == tokens.chart["grid"]
+    assert style.color("axis") == tokens.chart["axis"]
 
 
 def test_unknown_colour_name_is_an_error() -> None:

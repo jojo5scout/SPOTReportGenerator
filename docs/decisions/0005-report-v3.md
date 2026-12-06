@@ -262,6 +262,10 @@ examples from SPOT's review appear in chapter 8; examples only from 5 mentions
 - The SPOT logo is a brand asset of the content pack; the demo pack uses a neutral
   placeholder.
 
+Amended 2026-12-06 (Johannes): the chart palette uses the colours of the prototype
+figures, defined in `templates/design.toml`; fonts, text and table colours stay from
+`report.css`.
+
 ### 3.15 Metrics the report does not use are removed (Q14)
 
 Only metrics that the template, its figures or its appendix use are kept. The others are

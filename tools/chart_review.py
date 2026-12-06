@@ -217,9 +217,9 @@ def figure_2(metrics: MetricSet, config: ChartConfig) -> ReviewFigure:
         for key, label in groups
     ]
     segments = [
-        Segment("No help sought", "seq_3"),
-        Segment("No answer", "none"),
-        Segment("Help sought", "seq_1"),
+        Segment("No help sought", "help_no"),
+        Segment("No answer", "help_noans"),
+        Segment("Help sought", "help_yes"),
     ]
     return ReviewFigure(
         2,
@@ -302,10 +302,10 @@ def figure_5(metrics: MetricSet, config: ChartConfig) -> ReviewFigure:
         counts = (*buckets, reported.n - reported.k)
         rows.append(StackedRow(label, counts, reported.n, bracket))
     segments = [
-        Segment("More than 20 days", "seq_1"),
-        Segment("6 to 20 days", "seq_2"),
-        Segment("1 to 5 days", "seq_3"),
-        Segment("No days", "none"),
+        Segment("More than 20 days", "absence_20"),
+        Segment("6 to 20 days", "absence_6"),
+        Segment("1 to 5 days", "absence_1"),
+        Segment("No days", "absence_none"),
     ]
     return ReviewFigure(
         5,
@@ -440,20 +440,24 @@ def build_figures(metrics: MetricSet, config: ChartConfig) -> list[ReviewFigure]
 COLOR_ROLES: dict[str, str] = {
     "paper": "Background, gaps between segments, outline of dots",
     "nonburdened": "Without elevated burden (bubbles, dots, dumbbell)",
-    "burdened": "With elevated burden (bubbles, dots, dumbbell, bars of figure 8)",
+    "burdened": "With elevated burden (bubbles, dots, dumbbell)",
     "female_light": "Girls, outer bar (figure 1)",
     "female_dark": "Girls, inner bar (figure 1)",
     "male_light": "Boys, outer bar (figure 1)",
     "male_dark": "Boys, inner bar (figure 1)",
-    "seq_1": "Ordered categories, strongest (help sought, more than 20 days)",
-    "seq_2": "Ordered categories, middle (6 to 20 days)",
-    "seq_3": "Ordered categories, weakest (no help sought, 1 to 5 days)",
-    "none": "No answer, no days",
+    "help_no": "Figure 2: no help sought",
+    "help_noans": "Figure 2: no answer",
+    "help_yes": "Figure 2: help sought",
+    "absence_20": "Figure 5: more than 20 days",
+    "absence_6": "Figure 5: 6 to 20 days",
+    "absence_1": "Figure 5: 1 to 5 days",
+    "absence_none": "Figure 5: no days",
+    "bar": "Bars of figure 8",
     "reference_line": "Dashed reference lines (figures 6 and 7)",
     "connector": "Line between the two dots of the dumbbell (figure 4)",
     "ink": "Labels and values",
     "muted": "Secondary labels, n lines, dash marks, tick labels",
-    "grid": "Grid lines and dividers",
+    "grid": "Grid lines",
     "divider": "Dividers between groups of rows",
     "axis": "Axis lines",
 }
@@ -465,9 +469,11 @@ NEIGHBOURS: tuple[tuple[str, str], ...] = (
     ("male_light", "male_dark"),
     ("female_light", "male_light"),
     ("female_dark", "male_dark"),
-    ("seq_1", "seq_2"),
-    ("seq_2", "seq_3"),
-    ("seq_3", "none"),
+    ("help_no", "help_noans"),
+    ("help_noans", "help_yes"),
+    ("absence_20", "absence_6"),
+    ("absence_6", "absence_1"),
+    ("absence_1", "absence_none"),
     ("connector", "nonburdened"),
 )
 

@@ -1120,9 +1120,10 @@ reference for classes, structure and look.
   `fig(key)` and `fig_ref(key)` as globals. `render_two_pass` renders twice; duplicate
   keys and references to unknown keys are errors naming the key.
 - **Design tokens** (colours, font sizes, spacing, chart palette) are defined once in
-  `templates/design.toml`, derived from the design's `report.css`; every colour, also
-  in charts, comes from there (the chart palette is proposed in roadmap R27 and approved
-  on the test page). They are rendered into CSS custom properties and also read
+  `templates/design.toml`; fonts, text and table colours are derived from the design's
+  `report.css`, the chart palette uses the colours of the prototype figures (decided by
+  Johannes on 2026-12-06, ADR 0005 §3.14); every colour, also in charts, comes from
+  there. They are rendered into CSS custom properties and also read
   by the chart style, so text and charts always match. The CSS of the design uses these
   properties and key-based ids (never ids that contain a table or chapter number); the
   design's preview-only rules are not shipped.

@@ -55,15 +55,14 @@ def test_palette_table_has_every_colour_and_flags_close_greys() -> None:
     assert not any(row.grey_flag for row in rows.values())
 
 
-def test_neighbouring_pairs_of_the_default_palette_are_told_apart_in_greyscale() -> (
-    None
-):
+def test_neighbouring_pairs_are_flagged_exactly_below_the_luminance_ratio() -> None:
+    # The palette is Johannes's choice; the sheet reports what is hard to tell apart.
     colors = dict(default_config().style.colors)
     rows = pair_rows(colors)
     assert {(first, second) for first, second, *_ in rows} == set(NEIGHBOURS)
-    hard = [(a, b, ratio) for a, b, ratio, flagged in rows if flagged]
-    assert not hard, hard
-    assert all(ratio >= GREYSCALE_MIN_RATIO for _, _, ratio, _ in rows)
+    for first, second, ratio, hard in rows:
+        assert ratio == contrast_ratio(colors[first], colors[second])
+        assert hard == (ratio < GREYSCALE_MIN_RATIO), (first, second)
 
 
 def test_a_close_pair_is_flagged() -> None:

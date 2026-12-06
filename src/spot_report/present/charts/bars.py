@@ -505,7 +505,7 @@ def draw_horizontal_bars(
     items: Sequence[BarItem],
     config: ChartConfig,
     *,
-    color: str = "burdened",
+    color: str = "bar",
     axis_label: str | None = None,
 ) -> None:
     """Draw one horizontal bar per item (first item on top) with its count at the end.
@@ -561,7 +561,7 @@ def horizontal_bars(
     items: Sequence[BarItem],
     *,
     config: ChartConfig | None = None,
-    color: str = "burdened",
+    color: str = "bar",
     axis_label: str | None = None,
 ) -> str:
     """Horizontal bars of counts as SVG (figure 8: mentions per topic)."""

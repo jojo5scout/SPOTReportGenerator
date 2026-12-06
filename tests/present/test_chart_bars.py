@@ -145,7 +145,11 @@ def test_unknown_series_colour_is_an_error() -> None:
 
 # --- stacked 100 % bars -----------------------------------------------------------
 
-SEGMENTS = [Segment("A", "seq_3"), Segment("B", "none"), Segment("C", "seq_1")]
+SEGMENTS = [
+    Segment("A", "help_no"),
+    Segment("B", "help_noans"),
+    Segment("C", "help_yes"),
+]
 
 
 def stacked(*rows: StackedRow, config: ChartConfig = CONFIG) -> Axes:

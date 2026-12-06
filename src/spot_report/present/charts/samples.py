@@ -80,9 +80,9 @@ def sample_grouped_bars(config: ChartConfig) -> str:
 
 def sample_stacked_bars(config: ChartConfig) -> str:
     segments = [
-        Segment("No help sought", "seq_3"),
-        Segment("No answer", "none"),
-        Segment("Help sought", "seq_1"),
+        Segment("No help sought", "help_no"),
+        Segment("No answer", "help_noans"),
+        Segment("Help sought", "help_yes"),
     ]
     rows = [
         StackedRow.from_distribution(
@@ -152,10 +152,10 @@ def sample_dumbbell(config: ChartConfig) -> str:
 
 def sample_stacked_absences(config: ChartConfig) -> str:
     segments = [
-        Segment("More than 20 days", "seq_1"),
-        Segment("6 to 20 days", "seq_2"),
-        Segment("1 to 5 days", "seq_3"),
-        Segment("No days", "none"),
+        Segment("More than 20 days", "absence_20"),
+        Segment("6 to 20 days", "absence_6"),
+        Segment("1 to 5 days", "absence_1"),
+        Segment("No days", "absence_none"),
     ]
     bracket = Bracket("Was absent", 3)
     rows = [

@@ -66,22 +66,34 @@ margin_side   = "20mm"
 margin_bottom = "22mm"
 
 [chart]
-# Chart palette (R27), read by present/charts/style.py; not rendered into CSS. Text, grid
-# and axis colours of the charts come from [color] (ink, muted, rule, rule_strong), so the
-# colours below are the data colours only. Derived from the greens of [color]; the two
-# gender pairs are the only hues that are not green. Every pair that is drawn next to each
-# other differs in lightness, so the charts can also be read in greyscale print
-# (tools/chart_review.py prints the contrast table).
+# Chart palette (R27), read by present/charts/style.py; not rendered into CSS. Decided by
+# Johannes on 2026-12-06 (ADR 0005 section 3.14, amended): the colours of the prototype
+# figures, kept here in one place. Fonts and the text colours of charts (labels, values,
+# muted labels) stay those of [color] (ink, muted); this section holds the data colours
+# and the chart structure.
 paper             = "#FFFFFF"  # background, gaps between segments, outline of marks
-nonburdened       = "#7E9C82"  # respondents without elevated burden (mid green)
-burdened          = "#395F3D"  # respondents with elevated burden (= color.green)
-female_light      = "#F6E3D9"  # girls: all with elevated burden (outer bar)
-female_dark       = "#C0603A"  # girls: of these without a diagnosis (inner bar)
-male_light        = "#8DABC4"  # boys: all with elevated burden (outer bar)
-male_dark         = "#234B68"  # boys: of these without a diagnosis (inner bar)
-seq_1             = "#395F3D"  # ordered categories, strongest (many days, help sought)
-seq_2             = "#6E8D73"  # ordered categories, middle
-seq_3             = "#9BB49A"  # ordered categories, weakest
-none              = "#DDE7DC"  # "none" and "no answer" segments
-reference_line    = "#142E1A"  # dashed reference lines (= color.ink)
-connector         = "#BECFBC"  # line between the two dots of a dumbbell (= color.tint_border)
+# Groups
+burdened          = "#1F5FAE"  # with elevated burden
+nonburdened       = "#8F8F8F"  # without elevated burden, all other rows
+connector         = "#D0D0D0"  # line between the two dots of a dumbbell
+# Figure 1: gender (outer bar light, inner bar dark)
+female_light      = "#F2A7C6"
+female_dark       = "#C8326F"
+male_light        = "#9CC0EC"
+male_dark         = "#1F5FAE"
+# Figure 2: help seeking
+help_no           = "#8F8F8F"  # no help sought
+help_noans        = "#E3E3E3"  # no answer
+help_yes          = "#1F5FAE"  # help sought
+# Figure 5: absences (dark = many days)
+absence_20        = "#0E3D7E"  # more than 20 days
+absence_6         = "#2F7FD8"  # 6 to 20 days
+absence_1         = "#9DC8F7"  # 1 to 5 days
+absence_none      = "#E3E3E3"  # no days
+# Figure 8
+bar               = "#1F5FAE"  # horizontal bars
+# Chart structure
+axis              = "#9A9A9A"  # axis lines
+grid              = "#ECECEC"  # grid lines
+divider           = "#D9D9D9"  # dividers between groups of rows
+reference_line    = "#4D4D4D"  # dashed reference lines

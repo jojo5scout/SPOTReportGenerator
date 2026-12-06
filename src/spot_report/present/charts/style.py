@@ -1,10 +1,11 @@
 """Chart style: colours, fonts, sizes and line widths from the design tokens.
 
 Everything a chart looks like comes from ``templates/design.toml`` (ADR 0005 section
-3.14): the data colours from the ``[chart]`` section, text, grid and axis colours from
-``[color]``, sizes and line widths from ``[size]`` and ``[line]``, and the figure width
-from the page margins, so that a chart is drawn at the size it is printed (fonts then
-have the size of the tokens).
+3.14, amended 2026-12-06): data colours and chart structure (axis, grid, dividers,
+reference line) from the ``[chart]`` section, text colours from ``[color]`` (the
+``report.css`` tokens), sizes and line widths from ``[size]`` and ``[line]``, and the
+figure width from the page margins, so that a chart is drawn at the size it is printed
+(fonts then have the size of the tokens).
 
 Matplotlib is configured per chart with :func:`matplotlib.rc_context`
 (:meth:`ChartStyle.rc_params`); ``rcParams`` are never changed globally and ``pyplot``
@@ -65,21 +66,26 @@ CHART_COLOR_NAMES: Final = (
     "female_dark",
     "male_light",
     "male_dark",
-    "seq_1",
-    "seq_2",
-    "seq_3",
-    "none",
+    "help_no",
+    "help_noans",
+    "help_yes",
+    "absence_20",
+    "absence_6",
+    "absence_1",
+    "absence_none",
+    "bar",
+    "axis",
+    "grid",
+    "divider",
     "reference_line",
     "connector",
 )
 
-#: Structural colours taken from ``[color]``: chart role -> token name.
+#: Text colours taken from ``[color]`` (they stay those of ``report.css``): chart
+#: role -> token name.
 STRUCTURE_COLORS: Final = {
     "ink": "ink",  # labels, values
     "muted": "muted",  # secondary labels, "<5" and "-" marks, tick labels
-    "grid": "rule",  # grid lines
-    "divider": "rule",  # dividers between row groups
-    "axis": "rule_strong",  # axis lines
 }
 
 FontRole = Literal["text", "text_italic", "text_medium", "text_semibold", "heading"]
@@ -123,7 +129,7 @@ class ChartStyle:
     """Resolved look of the charts.
 
     ``colors`` maps names to ``#RRGGBB``: the names of :data:`CHART_COLOR_NAMES` and
-    the structural names of :data:`STRUCTURE_COLORS`. Sizes are in points, ``width_in``
+    the text names of :data:`STRUCTURE_COLORS`. Sizes are in points, ``width_in``
     in inches. ``fonts_dir`` is where the font files are.
     """
 
