@@ -22,6 +22,7 @@ spot-report = "spot_report.cli:main"
 [dependency-groups]
 dev = [
     "pre-commit>=4",
+    "pypdf>=7.2.0",
     "pytest>=8",
     "ruff>=0.8",
 ]

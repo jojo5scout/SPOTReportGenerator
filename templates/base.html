@@ -1,0 +1,38 @@
+{#- Base layout of every report (R24). R28 and R29 extend it with the report structure.
+
+   Context variables, all supplied by the caller (the words come from the content pack):
+     lang           document language, e.g. "de-CH"; used for hyphenation
+     token_css      the design tokens as CSS custom properties, from
+                    spot_report.present.design.render_token_css (inserted unescaped)
+     report_title   running header, left
+     school_name    running header, left, after the title
+     page_label     footer word before the page number ("page")
+     of_label       footer word between the page number and the page count ("of")
+     footer_note    optional footer text, left (e.g. the draft note); omit for none
+   Blocks:
+     title, head_extra  document title; extra tags for <head> (e.g. a page-specific style)
+     body               everything in <body> after the running header and footer
+   Stylesheets are loaded relative to the template directory: the renderer must pass it as
+   the base URL.
+-#}
+<!doctype html>
+<html lang="{{ lang | default('en') }}">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{{ report_title }}{% endblock %}</title>
+<style>
+{{ token_css | safe }}
+</style>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/report.css">
+{% block head_extra %}{% endblock %}
+</head>
+<body>
+{#- Running elements: they leave the flow and appear in the page margin boxes (page.css). #}
+<div class="running-head">{{ report_title }}{% if school_name %} · {{ school_name }}{% endif %}</div>
+{% if footer_note %}<div class="running-note">{{ footer_note }}</div>{% endif %}
+<div class="running-page"><span class="page-no">{{ page_label }} <span class="page-current"></span> {{ of_label }} <span class="page-total"></span></span></div>
+{% block body %}{% endblock %}
+</body>
+</html>

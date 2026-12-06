@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{#- Design test page (R24): every element of the design in one short document, with English
+    placeholder words and made-up numbers. Class names and structure follow the design pages.
+    Words come from data.yaml, none are written here. -#}
+
+{% macro table_caption(t) -%}
+<caption><strong><span class="lbl">{{ t.label }}</span> {{ t.title }}</strong>{% if t.note_title is defined %} {{ t.note_title }}{% endif %}</caption>
+{%- endmacro %}
+
+{% macro cells(values, tag='td') -%}
+{% for v in values %}<{{ tag }}{% if not loop.first %} class="num"{% endif %}>{% if v == '<5' %}<span class="lt5">&lt;5</span>{% else %}{{ v }}{% endif %}</{{ tag }}>{% endfor %}
+{%- endmacro %}
+
+{% block head_extra %}
+<style>
+/* Test page only: the box that stands in for a chart. Inline SVG cannot read CSS custom
+   properties in WeasyPrint, so the logo and icon take their colours from `color` (design.toml). */
+.fig-placeholder { height: 55mm; background: var(--color-tint-soft); border: var(--line-hair) solid var(--color-rule);
+                   border-radius: var(--radius-small); text-align: center; line-height: 55mm; color: var(--color-muted); }
+</style>
+{% endblock %}
+
+{% block body %}
+{#- Cover, variant A -#}
+<section class="cover cover-a">
+<div class="cover-band">
+<svg class="cover-logo" role="img" aria-label="{{ logo_alt }}" viewBox="0 0 156 40" width="156" height="40" xmlns="http://www.w3.org/2000/svg">
+<circle cx="20" cy="20" r="18" fill="none" stroke="{{ color.green }}" stroke-width="4"/>
+<circle cx="20" cy="20" r="7" fill="{{ color.green }}"/>
+<rect x="50" y="8" width="100" height="6" rx="3" fill="{{ color.green }}"/>
+<rect x="50" y="26" width="64" height="6" rx="3" fill="{{ color.green }}"/>
+</svg>
+<div class="cover-title">
+<h1>{{ cover.title }}</h1>
+<p class="subtitle">{{ cover.subtitle }}</p>
+</div>
+</div>
+<div class="cover-body"><table class="cover-meta">
+{% for row in cover.meta %}<tr><th>{{ row[0] }}</th><td>{{ row[1:] | join(', ') }}</td></tr>
+{% endfor %}</table></div>
+{% if draft %}<div class="cover-draft"><span class="pill">{{ cover.draft_pill }}</span><span>{{ cover.draft_tagline }}</span></div>{% endif %}
+</section>
+
+{#- Table of contents; page numbers come from target-counter in report.css -#}
+<section class="toc"><h2>{{ toc_title }}</h2><ol>
+{% for ch in chapters %}
+<li class="t1"><a href="#{{ ch.id }}"><span class="no">{{ ch.num }}</span><span class="tx">{{ ch.title }}</span></a>
+{% if ch.sections %}<ol>{% for sec in ch.sections %}<li class="t2"><a href="#{{ sec.id }}"><span class="no">{{ sec.num }}</span><span class="tx">{{ sec.title }}</span></a></li>{% endfor %}</ol>{% endif %}
+</li>
+{% endfor %}
+<li class="t1 appx-group"><span class="lbl">{{ appendix_label }}</span><ol>
+{% for item in appendix %}<li class="t2"><a href="#{{ item.id }}"><span class="no">{{ item.num }}</span><span class="tx">{{ item.title }}</span></a></li>{% endfor %}
+</ol></li>
+</ol></section>
+
+{#- Chapter 1: chapter head, key-finding box, data table, crosstab -#}
+{% set ch = chapters[0] %}
+<section class="chapter" id="{{ ch.id }}"><div class="chapter-head"><span class="chapter-num">{{ ch.num }}</span><h2>{{ ch.title }}</h2></div>
+<div class="key-finding"><span class="kf-label">{{ participation.key_finding_label }}</span><p>{{ participation.key_finding }}</p></div>
+<p>{{ participation.intro }}</p>
+
+{% set t = participation.table %}
+<div class="table-block keep"><table class="data" id="{{ t.id }}">{{ table_caption(t) }}
+<thead><tr>{{ cells(t.head, 'th') }}</tr></thead>
+<tbody>
+{% for row in t.rows %}<tr>{{ cells(row) }}</tr>
+{% endfor %}<tr class="total">{{ cells(t.total) }}</tr>
+</tbody></table></div>
+
+<p>{{ participation.between }}</p>
+
+{#- Crosstab: levels in rows, gender in columns, totals last; the grouprow is a summary row -#}
+{% set t = participation.crosstab %}
+<div class="table-block keep"><table class="data sg" id="{{ t.id }}">{{ table_caption(t) }}
+<thead><tr>{{ cells(t.head, 'th') }}</tr></thead>
+<tbody>
+{% for row in t.rows %}<tr>{{ cells(row) }}</tr>
+{% endfor %}<tr class="total">{{ cells(t.total) }}</tr>
+<tr class="grouprow">{{ cells(t.group_row) }}</tr>
+</tbody></table><p class="table-note"><em>{{ t.note }}</em></p></div>
+</section>
+
+{#- Chapter 2: sections, group table with grouprow, figures, callout -#}
+{% set ch = chapters[1] %}
+<section class="chapter" id="{{ ch.id }}"><div class="chapter-head"><span class="chapter-num">{{ ch.num }}</span><h2>{{ ch.title }}</h2></div>
+<div class="key-finding"><span class="kf-label">{{ participation.key_finding_label }}</span><p>{{ support.key_finding }}</p></div>
+<h3 id="{{ ch.sections[0].id }}">{{ ch.sections[0].num }} {{ ch.sections[0].title }}</h3>
+<p>{{ support.help_intro }}</p>
+{% set t = support.help_table %}
+<div class="table-block keep"><table class="data grp" id="{{ t.id }}">{{ table_caption(t) }}
+<thead><tr>{{ cells(t.head, 'th') }}</tr></thead>
+<tbody>
+{% for row in t.rows %}<tr class="{{ row.kind }}"><td>{% if row.kind == 'grouprow' %}<strong>{{ row.cells[0] }}</strong>{% else %}{{ row.cells[0] }}{% endif %}</td>{% for v in row.cells[1:] %}<td class="num">{% if v == '<5' %}<span class="lt5">&lt;5</span>{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table><p class="table-note"><em>{{ t.note }}</em></p></div>
+
+<h3 id="{{ ch.sections[1].id }}">{{ ch.sections[1].num }} {{ ch.sections[1].title }}</h3>
+<p>{{ support.figure_intro }}</p>
+{#- Figures: R27 adds the charts in this include -#}
+{% include "figures.html" %}
+
+<div class="callout"><p class="callout-title"><svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="6" fill="none" stroke="{{ color.ink }}" stroke-width="1.5"/><rect x="6.2" y="3" width="1.6" height="5" fill="{{ color.ink }}"/><circle cx="7" cy="10.4" r="1" fill="{{ color.ink }}"/></svg>{{ support.callout_title }}</p>
+<ul>{% for item in support.callout_items %}<li><span class="hl-no">{{ item[0] }}</span> {{ item[1] }}, {{ item[2] }}</li>{% endfor %}</ul>
+<p>{{ support.callout_text }}</p></div>
+<div class="note-box"><p><strong>{{ support.note_label }}:</strong> {{ support.note }}</p></div>
+</section>
+
+{#- Appendix: data-chapter sets the running chapter name for a section without a chapter heading -#}
+<section class="chapter appendix" data-chapter="{{ appendix_label }}">
+{% set item = appendix[0] %}
+<h3 id="{{ item.id }}">{{ item.num }} {{ item.title }}</h3>
+{% for t in appendix_tables %}
+<div class="table-block keep"><table class="data" id="{{ t.id }}">{{ table_caption(t) }}
+<thead><tr>{{ cells(t.head, 'th') }}</tr></thead>
+<tbody>
+{% for row in t.rows %}<tr>{{ cells(row) }}</tr>
+{% endfor %}<tr class="total">{{ cells(t.total) }}</tr>
+</tbody></table></div>
+{% endfor %}
+</section>
+{% endblock %}
