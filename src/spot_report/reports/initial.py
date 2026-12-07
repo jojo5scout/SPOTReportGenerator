@@ -71,6 +71,48 @@ PARTICIPATION_METRICS: tuple[str, ...] = (
     "demography.age.summary",
 )
 
+_LEVELS = ("gym1", "gym2", "gym3", "gym4")
+_NOT_DIAGNOSED = "symptoms.groups.burdened_not_diagnosed"
+_GROUPS = ("burdened_diagnosed", "burdened_not_diagnosed")
+
+#: Chapter 4, psychological burden (R76).
+BURDEN_METRICS: tuple[str, ...] = (
+    _RESPONDENTS,
+    "demography.gender.distribution",
+    "symptoms.combined.burdened",
+    *_with_subgroups("symptoms.combined.burdened", "w", "m"),
+    "symptoms.phq9.severity",
+    "symptoms.gad7.severity",
+    "symptoms.phq9.cutoff10",
+    *_with_subgroups("symptoms.phq9.cutoff10", "w", "m"),
+    "symptoms.gad7.cutoff10",
+    *_with_subgroups("symptoms.gad7.cutoff10", "w", "m"),
+    "symptoms.combined.both",
+    "symptoms.combined.only_phq9",
+    "symptoms.combined.only_gad7",
+    "symptoms.groups.burdened_diagnosed",
+    _NOT_DIAGNOSED,
+    *_with_subgroups(_NOT_DIAGNOSED, "w", "m"),
+    *_with_subgroups(_NOT_DIAGNOSED, *_LEVELS),
+    *_with_subgroups(
+        _NOT_DIAGNOSED, *(f"{level}_{g}" for level in _LEVELS for g in ("w", "m"))
+    ),
+    "demography.gender.female.burdened_not_diagnosed",
+    *_with_subgroups("help.need.none", *_GROUPS),
+    *_with_subgroups("help.source_group.school", *(f"{g}_all" for g in _GROUPS)),
+    *_with_subgroups("absences.absence.reported", *_GROUPS),
+    "absences.days.6plus.burdened_not_diagnosed",
+    "symptoms.impairment.cutoff2",
+    *_with_subgroups(
+        "symptoms.impairment.cutoff2", "burdened", "nonburdened", *_GROUPS
+    ),
+    "symptoms.impairment.distribution",
+    *_with_subgroups("symptoms.impairment.distribution", "burdened", "nonburdened"),
+    "symptoms.phq9_item9.distribution",
+    "symptoms.phq9_item9.cutoff1",
+    "symptoms.phq9_item9.cutoff2",
+)
+
 
 def _appendix(key: str) -> AppendixSpec:
     return AppendixSpec(key=key, template=f"{TEMPLATE_DIR}/appendix_{key}.html")
@@ -82,7 +124,15 @@ INITIAL_REPORT = ReportDefinition(
         _chapter("core", metrics=CORE_METRICS),  # 1 core results
         _chapter("intro", metrics=INTRO_METRICS),  # 2 introduction and reading guide
         _chapter("participation", metrics=PARTICIPATION_METRICS),  # 3 participation
-        _chapter("burden", "phq9", "gad7", "combined", "impairment", "selfharm"),  # 4
+        _chapter(  # 4 psychological burden
+            "burden",
+            "phq9",
+            "gad7",
+            "combined",
+            "impairment",
+            "selfharm",
+            metrics=BURDEN_METRICS,
+        ),
         _chapter("help", "seeking", "sources", "diagnoses", "stigma"),  # 5
         _chapter("school_life", "absences", "burnout"),  # 6
         _chapter("resilience"),  # 7

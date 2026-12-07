@@ -16,6 +16,21 @@
 {%- endif -%}
 {%- endmacro %}
 
+{% macro people_not(id, noun="Platzhalter") -%}
+{%- set k = m[id].n - count_raw(id) -%}
+{%- if k >= 5 -%}{{ kp_not(id) | replace(" (", " " ~ noun ~ " (", 1) }}
+{%- elif k > 0 -%}Platzhalter [k_gt_0] 5 {{ noun }}
+{%- else -%}Platzhalter [else_k_gt_0] {{ noun }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro share_of(id, cat=none) -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if k >= 5 or k == 0 -%}{{ pct(id, cat) }} ({{ count(id, cat) }} Platzhalter [k_ge_5_or_k_0] {{ n(id) }})
+{%- else -%}Platzhalter [else_k_ge_5_or_k_0] 5 Platzhalter {{ n(id) }}
+{%- endif -%}
+{%- endmacro %}
+
 {% macro cap(text) -%}
 {%- set text = text | string -%}{{ text[:1] | upper }}{{ text[1:] }}
 {%- endmacro %}

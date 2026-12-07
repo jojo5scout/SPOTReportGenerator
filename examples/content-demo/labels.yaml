@@ -283,6 +283,10 @@ COMPARISON:
       small: "Platzhalter klein"
       medium: "Platzhalter mittel"
       large: "Platzhalter gross"
+    frequency:
+      higher: "Platzhalter häufiger"
+      similar: "Platzhalter ähnlich häufig"
+      lower: "Platzhalter seltener"
 
 CROSSTAB:
   level: "Stufe"

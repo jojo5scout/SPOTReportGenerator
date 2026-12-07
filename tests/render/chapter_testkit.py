@@ -24,7 +24,14 @@ from spot_report.features import compute_features
 from spot_report.ingest import read_responses
 from spot_report.ingest.wishes import Wishes
 from spot_report.metrics.compute import compute_metrics
-from spot_report.metrics.types import Metric, MetricSet, Proportion, Summary
+from spot_report.metrics.types import (
+    Distribution,
+    Metric,
+    MetricSet,
+    Proportion,
+    Summary,
+)
+from spot_report.present.figures import FIGURE_KEYS
 from spot_report.present.macros import install_report_helpers
 from spot_report.present.privacy import PrivacyConfig
 from spot_report.questionnaire import load_spec
@@ -34,12 +41,22 @@ from tests.present.context_testkit import DEMO_PACK, demo_context
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_2026_2_600.csv"
 
+#: A blank chart for every figure key (the charts are tested in tests/present).
+_BLANK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
+STUB_FIGURES = dict.fromkeys(FIGURE_KEYS, _BLANK_SVG)
+
+#: Table keys of appendix E that chapters refer to; a part rendered alone declares
+#: them after itself, so its references resolve.
+APPENDIX_TABLES = ("crosstab_burdened",)
+
 _ONE = "_one_part.html"
 _ONE_TEMPLATE = (
     "{%- for chapter in chapters if chapter.key == only %}"
     "{% include chapter.template %}{% endfor -%}"
     "{%- for appendix in appendices if appendix.key == only %}"
     "{% include appendix.template %}{% endfor -%}"
+    "{%- if only != 'tables' %}{% for key in appendix_tables %}"
+    "{% set _ = tab(key, appendix='E') %}{% endfor %}{% endif -%}"
 )
 
 
@@ -91,6 +108,19 @@ def share(k: int, n: int) -> Proportion:
     return Proportion(k=k, n=n)
 
 
+def distribution(metric_id: str, **counts: int) -> Distribution:
+    """The fixture's distribution ``metric_id`` with some counts replaced."""
+    base = fixture_metrics()[metric_id]
+    assert isinstance(base, Distribution)
+    values = dict(zip(base.categories, base.counts, strict=True))
+    values.update(counts)
+    return Distribution(
+        categories=base.categories,
+        counts=tuple(values[c] for c in base.categories),
+        n_missing=base.n_missing,
+    )
+
+
 def render_part(
     key: str,
     metrics: MetricSet | None = None,
@@ -113,11 +143,12 @@ def render_part(
         draft=draft,
         wishes=wishes,
         privacy=privacy,
-        figures=figures,
+        figures=STUB_FIGURES if figures is None else figures,
         manifest=manifest,
         metrics=fixture_metrics() if metrics is None else metrics,
     )
     context["only"] = key
+    context["appendix_tables"] = APPENDIX_TABLES
     return render_two_pass(environment, _ONE, context)
 
 
@@ -132,7 +163,12 @@ def render_report(
     environment = build_environment(pack)
     install_report_helpers(environment)
     context = demo_context(
-        pack, manifest=manifest, wishes=wishes, draft=draft, metrics=fixture_metrics()
+        pack,
+        manifest=manifest,
+        wishes=wishes,
+        draft=draft,
+        metrics=fixture_metrics(),
+        figures=STUB_FIGURES,
     )
     return render_two_pass(environment, INITIAL_REPORT.template, context)
 
