@@ -413,6 +413,7 @@ SPOTReportGenerator/
 │   │   ├── macro_tables.py         # crosstab, per-table `<5` footnote state
 │   │   ├── macros.py               # install_report_helpers: Jinja globals and filters
 │   │   ├── context.py              # the whole template context, built once from loaded objects
+│   │   ├── figures.py              # the eight report figures from metrics (labels FIGURES)
 │   │   └── charts/                 # style.py (tokens → rc_context), render.py (SVG text),
 │   │                               # common.py, bars.py, bubbles.py, dots.py, samples.py
 │   ├── render/
@@ -1195,6 +1196,16 @@ reference for classes, structure and look.
   paper background; no global `rcParams`, no `pyplot`. Inter and Jost are addressed by
   file path, not registered globally. A hidden group (rule 1) shows a dash and no group
   size; rule 2 labels come from `privacy.chart_label`.
+- **Figures**: `present/figures.py` turns the `MetricSet`, `references.yaml`, the
+  questionnaire spec (scale ends) and the wishes file into the eight figures of report
+  v3 (keys `abb_es_ohne_diagnose` … `abb_wuensche`) with the chart helpers. Every word
+  comes from the section `FIGURES` of `labels.yaml` (schema in the module docstring);
+  reference lines name `ref.<key>.<field>` there, so the code knows no reference.
+  `build` draws them with the pack's minimum group size and decimal separator and
+  passes them to the context as `figures`; figure 8 is left out in a draft and without
+  a wishes file. Column labels of figure 3 are wrapped to ten characters, long words at
+  a soft hyphen, after `/` or `-`, or at a German hyphenation point (`pyphen`). A
+  missing label, metric or reference value is exit code 3 naming the key.
 - **Cover**: two variants in `templates/`. Variant B shows the school's photo from the
   content pack (`schools/<school_id>/cover.jpg`, named in the school configuration);
   without an entry or file the cover falls back to variant A without photo. The demo
@@ -1276,7 +1287,7 @@ Exit codes for the cron script:
 | 0 | success |
 | 1 | unexpected internal error (Python's default for uncaught exceptions) |
 | 2 | invalid command line (argparse) |
-| 3 | invalid input (manifest, file or validation errors; questionnaire version before 2026.2; missing school configuration or wave entry; missing or inconsistent wishes file, also `ANGE1` yes answers without a wishes file unless `--draft`; archive or store not configured) |
+| 3 | invalid input (manifest, file or validation errors; questionnaire version before 2026.2; missing school configuration or wave entry; missing or inconsistent wishes file, also `ANGE1` yes answers without a wishes file unless `--draft`; missing figure label or reference value; archive or store not configured) |
 | 4 | too few answers for a report (minimum group size) |
 | 5 | rendering error, including an error of a report helper (unknown metric id, missing label key) |
 

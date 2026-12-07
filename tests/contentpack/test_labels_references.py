@@ -13,7 +13,7 @@ from tests.contentpack.conftest import Change, Edit, Rewrite
 # --- labels ----------------------------------------------------------------------
 
 #: The sections of the demo labels that are not in the loader's schema.
-DEMO_EXTRA_SECTIONS = {"REPORT", *LABEL_SECTIONS}
+DEMO_EXTRA_SECTIONS = {"REPORT", "FIGURES", *LABEL_SECTIONS}
 
 
 def test_labels_demo_values(demo_pack: Path) -> None:

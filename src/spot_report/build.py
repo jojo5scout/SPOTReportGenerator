@@ -1,7 +1,8 @@
 """``spot-report build``: from an input bundle to ``report.pdf`` (architecture §11).
 
 The pipeline of one run (architecture section 4): ingest, validate, features, metrics,
-privacy check of the whole school, content pack and wishes, archive, store, render.
+privacy check of the whole school, content pack and wishes, figures, archive, store,
+render.
 :func:`run_build` runs it and never raises for expected problems: every problem is a
 :class:`BuildError` with the exit code of architecture section 11, and every outcome
 writes ``run.log`` and ``result.json`` to ``<out>/<school>/<wave>/`` as soon as school
@@ -12,8 +13,8 @@ Exit codes:
 3  invalid input: manifest, responses file, validation errors, questionnaire version
    before 2026.2 (ADR 0005 §3.8) or unknown, missing or invalid content pack, school
    configuration or wave entry, a wishes file that is missing (``ANGE1`` has yes answers
-   and the run is not a draft) or inconsistent, archive or store not configured or not
-   usable.
+   and the run is not a draft) or inconsistent, a figure label or reference value that
+   is missing, archive or store not configured or not usable.
 4  too few answers for a report (``SchoolTooSmallError``, architecture section 9).
 5  rendering error (template or WeasyPrint).
 1  unexpected error (a bug); the run log holds the exception type and the stack frames,
@@ -73,7 +74,9 @@ from spot_report.metrics.compute import compute_metrics
 from spot_report.metrics.demography import RESPONDENTS_ID
 from spot_report.metrics.types import Count, Metric, MetricError, MetricSet, Proportion
 from spot_report.metrics.wishes import SUGGESTION_ID, SUGGESTION_QUESTION
+from spot_report.present.charts import ChartConfig, chart_style
 from spot_report.present.context import build_context
+from spot_report.present.figures import FigureError, FigureInputs, build_figures
 from spot_report.present.formatting import NumberFormat
 from spot_report.present.macro_context import MacroError
 from spot_report.present.macros import install_report_helpers
@@ -331,6 +334,22 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
         references = load_references(request.content_dir)
         school = load_school_config(request.content_dir, school_id)
         canton = load_canton_config(request.content_dir, school.canton)
+        figures = _figures(
+            FigureInputs(
+                metrics=metrics,
+                labels=labels,
+                references=references,
+                spec=spec,
+                config=ChartConfig(
+                    style=chart_style(),
+                    privacy=privacy,
+                    number_format=number_format,
+                ),
+                school=school,
+                wishes=None if request.draft else wishes,
+            ),
+            run,
+        )
         # A missing wave entry of the school is exit code 3 (raised by build_context).
         context = build_context(
             manifest=manifest,
@@ -348,6 +367,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
             definition=INITIAL_REPORT,
             number_format=number_format,
             assets_url=templates_base_url(),
+            figures=figures,
         )
     except ContentPackError as exc:
         raise BuildError(EXIT_INVALID_INPUT, str(exc)) from None
@@ -448,6 +468,20 @@ def _prepare_out_dir(out: Path, manifest: Manifest, run: _Run) -> Path:
         (directory / stale).unlink(missing_ok=True)
     run.out_dir = directory
     return directory
+
+
+def _figures(inputs: FigureInputs, run: _Run) -> dict[str, str]:
+    """The figures of the report by key (``present/figures.py``).
+
+    A missing figure label, metric or reference value is exit code 3; the message names
+    keys and ids, never a value.
+    """
+    try:
+        figures = build_figures(inputs)
+    except FigureError as exc:
+        raise BuildError(EXIT_INVALID_INPUT, f"figures: {exc}") from None
+    run.log(f"figures: {len(figures)}")
+    return figures
 
 
 def _spec_for_report(version: str) -> QuestionnaireSpec:

@@ -65,6 +65,7 @@ def demo_context(
     definition: ReportDefinition = INITIAL_REPORT,
     manifest: dict[str, Any] | None = None,
     privacy: PrivacyConfig | None = None,
+    figures: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     school = load_school_config(pack_dir, "demo")
     return build_context(
@@ -81,4 +82,5 @@ def demo_context(
         draft=draft,
         wishes=wishes,
         definition=definition,
+        figures=figures,
     )

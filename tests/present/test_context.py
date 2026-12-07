@@ -245,8 +245,15 @@ def test_a_larger_minimum_group_size_reaches_the_configuration() -> None:
     assert ctx["config"]["min_group_size"] == 15
 
 
-def test_figures_are_empty_until_the_charts_exist() -> None:
+def test_figures_are_empty_without_charts() -> None:
     assert demo_context()["figures"] == {}
+
+
+def test_figures_given_by_the_build_reach_the_context() -> None:
+    charts = {"abb_wuensche": "<svg/>"}
+    ctx = demo_context(figures=charts)
+    assert ctx["figures"] == charts
+    assert ctx["figures"] is not charts
 
 
 def test_wishes_none_in_a_draft_and_without_a_file() -> None:
