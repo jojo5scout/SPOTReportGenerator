@@ -8,12 +8,22 @@ ref:
     sd: 10.0
     female: 40.0
     male: 30.0
+    exhaustion: 12.0
+    cynicism: 14.0
+    total: 25.0
   demo_study_b:
     n: 500
     mean: 20.0
     sd: 5.0
     female: 35.0
     male: 25.0
+    mean_age: 15.0
+    exhaustion: 14.0
+    exhaustion_sd: 4.0
+    cynicism: 17.0
+    cynicism_sd: 5.0
+    total: 31.0
+    total_sd: 8.0
   demo_study_c:
     n: 2000
     mean_age: 14.0

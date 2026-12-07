@@ -46,6 +46,13 @@
 {%- endif -%}
 {%- endmacro %}
 
+{% macro counted(k, text) -%}
+{%- if k >= 5 -%}{{ text }}
+{%- elif k > 0 -%}Platzhalter [k_gt_0] 5
+{%- else -%}Platzhalter [else_k_gt_0]
+{%- endif -%}
+{%- endmacro %}
+
 {% macro cap(text) -%}
 {%- set text = text | string -%}{{ text[:1] | upper }}{{ text[1:] }}
 {%- endmacro %}

@@ -165,6 +165,31 @@ HELP_METRICS: tuple[str, ...] = (
     *_with_subgroups("stigma.stig.item1", "w", "m"),
 )
 
+_ABSENCE = "absences.absence.reported"
+_DAYS = "absences.days.distribution"
+_SBI_TOTAL = "burnout.sbi.total"
+
+#: Chapter 6, absences and school burnout (R78).
+SCHOOL_LIFE_METRICS: tuple[str, ...] = (
+    _RESPONDENTS,
+    _ABSENCE,
+    *_with_subgroups(_ABSENCE, "burdened", "nonburdened", "w", "m"),
+    _DAYS,
+    *_with_subgroups(_DAYS, "burdened", "nonburdened"),
+    "burnout.sbi.exhaustion",
+    "burnout.sbi.cynicism",
+    _SBI_TOTAL,
+    *_with_subgroups(_SBI_TOTAL, *_LEVELS, "burdened", "nonburdened", "w", "m"),
+)
+
+_RES_TOTAL = "resilience.res.total"
+
+#: Chapter 7, resilience (R78).
+RESILIENCE_METRICS: tuple[str, ...] = (
+    _RES_TOTAL,
+    *_with_subgroups(_RES_TOTAL, "burdened", "nonburdened", "w", "m"),
+)
+
 
 def _appendix(key: str) -> AppendixSpec:
     return AppendixSpec(key=key, template=f"{TEMPLATE_DIR}/appendix_{key}.html")
@@ -193,8 +218,10 @@ INITIAL_REPORT = ReportDefinition(
             "stigma",
             metrics=HELP_METRICS,
         ),
-        _chapter("school_life", "absences", "burnout"),  # 6
-        _chapter("resilience"),  # 7
+        _chapter(  # 6 absences and school burnout
+            "school_life", "absences", "burnout", metrics=SCHOOL_LIFE_METRICS
+        ),
+        _chapter("resilience", metrics=RESILIENCE_METRICS),  # 7
         _chapter("wishes", needs_wishes=True),  # 8
         _chapter("conclusion", "contacts"),  # 9
     ),
