@@ -1,11 +1,49 @@
-{#- Placeholder template of chapter resilience (R29). It receives the whole context and the loop
-    variable `chapter`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's resilience.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
+{% import "reports/initial/_words.html" as w with context %}
+{% set R = "resilience.res.total" %}
+{% set H = ref.demo_study_c %}{% set E = ref.demo_study_d %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<p>Platzhalter: Siehe Tabelle {{ tab_ref("help_seeking") }}.</p>
-{% for section in chapter.sections %}
-{{ headings.section_head(section) }}
-<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
+<div class="key-finding"><span class="kf-label">Platzhalter</span><p>Platzhalter {{ mean(R) }} Platzhalter 40 Platzhalter; Platzhalter {{ mean(R ~ ".burdened") }}, Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter.</p></div>
+<p>Platzhalter 10 Platzhalter (Platzhalter10) Platzhalter. Platzhalter: Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter. Platzhalter. Platzhalter 0 Platzhalter 40; Platzhalter.</p>
+{% set k_en = m[R].n_missing %}
+{% if k_en > 0 %}<p>Platzhalter [k_en_gt_0]. Platzhalter {{ n(R) }} Platzhalter; Platzhalter {{ w.amount(k_en) }} Platzhalter.</p>{% endif %}
+
+<div class="table-block keep"><table class="data" id="tab-res"><caption><strong><span class="lbl">Platzhalter {{ tab("res") }}:</span> Platzhalter, Platzhalter (0 Platzhalter 40 Platzhalter)</strong></caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for suffix, label in [("", "Platzhalter (Platzhalter)"), (".nonburdened", "Platzhalter"), (".burdened", "Platzhalter"), (".w", "Platzhalter"), (".m", "Platzhalter")] %}
+<tr><td>{{ label }}</td><td class="num">{{ n(R ~ suffix) }}</td><td class="num">{{ mean(R ~ suffix) }}</td><td class="num">{{ sd(R ~ suffix) }}</td></tr>
 {% endfor %}
+<tr class="ref"><td><em>Platzhalter (Platzhalter)</em></td><td class="num"><em>{{ num(H.n) }}</em></td><td class="num"><em>{{ num(H.mean, 1) }}</em></td><td class="num"><em>≈ {{ num(H.sd, 1) }}</em></td></tr>
+</tbody>
+</table></div>
+
+{% set v = cmp_mean(R ~ ".burdened", R ~ ".nonburdened", R) %}
+{% set e = cmp_word("effect", effect(R ~ ".burdened", R ~ ".nonburdened", sd_raw(R))) %}
+<p>{% if v == "lower" %}Platzhalter [v_lower] ({{ mean(R ~ ".burdened") }} Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter). Platzhalter {{ e }}.
+{%- elif v == "similar" %}Platzhalter [v_similar] ({{ mean(R ~ ".burdened") }} Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter).
+{%- elif v == "higher" %}Platzhalter [v_higher] ({{ mean(R ~ ".burdened") }} Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter). Platzhalter {{ e }}.
+{%- endif %} Platzhalter {{ tab_ref("crosstab_res") }} Platzhalter.</p>
+
+<p>{{ gender_sentence(R, "mean", unit="Punkte",
+     higher="Platzhalter [res_higher]",
+     similar="Platzhalter [res_similar]",
+     lower="Platzhalter [res_lower]") }}</p>
+
+<p><strong>Platzhalter.</strong> Platzhalter {{ num(H.n) }} Platzhalter (Platzhalter. 2020; 11–18 Platzhalter, Platzhalter {{ num(H.mean_age, 1) }} Platzhalter): Platzhalter {{ num(H.mean, 1) }} Platzhalter; Platzhalter {{ num(H.male, 1) }}, Platzhalter {{ num(H.female, 1) }}; Platzhalter 15 Platzhalter {{ num(H.male_15plus, 1) }}, Platzhalter {{ num(H.female_15plus, 1) }}. Platzhalter: Platzhalter (Platzhalter. 2011; Platzhalter {{ num(E.mean_age, 1) }} Platzhalter): Platzhalter {{ num(E.mean, 1) }} Platzhalter; Platzhalter {{ num(E.male, 1) }}, Platzhalter {{ num(E.female, 1) }}. Platzhalter: Platzhalter; Platzhalter, Platzhalter. Platzhalter.</p>
+
+{% set mu = mean_raw(R) %}
+{% if mu is not none %}
+{%- set d1 = mu - H.mean %}{% set d2 = mu - E.mean %}
+{%- set z1 = (d1 | abs) < 0.05 %}{% set z2 = (d2 | abs) < 0.05 %}
+{%- set e1 = effect_value(d1 / H.sd) %}{% set e2 = effect_value(d2 / E.sd) %}
+<p>Platzhalter {% if z1 %}Platzhalter [z1]{% else %}{{ num(d1 | abs, 1) }} Platzhalter [else_z1] {{ "Platzhalter" if d1 > 0 else "unter" }} Platzhalter{% endif %} Platzhalter {% if z2 %}Platzhalter [z2]{% else %}{{ num(d2 | abs, 1) }} Platzhalter [else_z2] {{ "Platzhalter" if d2 > 0 else "unter" }} Platzhalter{% endif %} Platzhalter. {% if e1 == e2 %}Platzhalter [e1_e2] {{ cmp_word("effect", e1) }}.{% else %}Platzhalter [else_e1_e2] {{ cmp_word("effect", e1) }}, Platzhalter {{ cmp_word("effect", e2) }}.{% endif %}
+{%- if e1 in ("very_small", "small") and e2 in ("very_small", "small") %} Platzhalter [e1_in_very_small_small_and_e2_in_very_small_small].{% endif %} Platzhalter.</p>
+{% endif %}
+
+{{ figure("abb_resilienz_gruppen", "Platzhalter, Platzhalter (0 Platzhalter 40 Platzhalter), Platzhalter.", "Platzhalter = Platzhalter. Platzhalter = Platzhalter (Platzhalter).") }}
 </section>
