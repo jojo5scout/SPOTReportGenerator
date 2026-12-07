@@ -5,6 +5,8 @@ extend the list in its own configuration (:mod:`spot_report.contentpack.school`)
 
 Schema::
 
+    name: <string>                      # optional, the canton's name as printed
+                                        # (default: the canton key)
     specialist_services:                # required, may be an empty list
       - name: <string>                  # required
         scope: <string>                 # required, what the service is for
@@ -45,6 +47,7 @@ class SpecialistService:
 class CantonConfig:
     canton: str
     specialist_services: tuple[SpecialistService, ...]
+    name: str | None = None
 
 
 def parse_specialist_services(
@@ -75,9 +78,10 @@ def load_canton_config(pack_dir: str | Path, canton: str) -> CantonConfig:
     if not path.is_file():
         raise ContentPackError(f"{file_name}: canton configuration not found")
     data = load_yaml(path, ContentPackError)
-    top = check.mapping(data, "", required=("specialist_services",))
+    top = check.mapping(data, "", required=("specialist_services",), optional=("name",))
     return CantonConfig(
         canton=canton,
+        name=check.optional_text(top.get("name"), "name"),
         specialist_services=parse_specialist_services(
             top["specialist_services"], "specialist_services", check
         ),

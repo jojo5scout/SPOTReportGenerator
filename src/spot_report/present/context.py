@@ -20,7 +20,8 @@ Data (A.5 and the macros of R70)
     ``metrics`` and ``m``
         the ``MetricSet`` of the wave; the same object under both names.
     ``school``
-        ``name``, ``name_dative``, ``canton``, ``school_psychology``,
+        ``name``, ``name_dative``, ``canton`` (the key), ``canton_name`` (the canton's
+        ``name``, default the key), ``school_psychology``,
         ``school_psychology_item_text``, ``school_social_work``,
         ``school_psychology_contact``, ``school_social_work_contact``, ``cover_photo``
         (file name or ``None``), ``enrolment`` (level code to number),
@@ -454,6 +455,7 @@ def _school_context(
         "name": name,
         "name_dative": school.name_dative,
         "canton": school.canton,
+        "canton_name": canton.name or school.canton,
         "school_psychology": school.school_psychology,
         "school_psychology_item_text": school.school_psychology_item_text,
         "school_social_work": school.school_social_work,

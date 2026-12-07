@@ -137,6 +137,13 @@ WISH_CATEGORIES:
   demo_c:
     label: "Platzhalter Thema C"
     meaning: "Platzhalter Erklärung C"
+  # Two keys the chapter template names (themes linked to chapter 5).
+  visibility:
+    label: "Platzhalter Thema Sichtbarkeit"
+    meaning: "Platzhalter Erklärung Sichtbarkeit"
+  counselling:
+    label: "Platzhalter Thema Beratung"
+    meaning: "Platzhalter Erklärung Beratung"
 
 # Verbal share bands of rule D; the keys are the ones of present/rules.py.
 SHARE_BANDS:

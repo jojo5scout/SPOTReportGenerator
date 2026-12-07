@@ -27,6 +27,18 @@ def test_canton_services_are_read(demo_pack: Path) -> None:
     assert canton.specialist_services[1].contact == "0000 000 00 00"
 
 
+def test_canton_name_is_optional(demo_pack: Path, edit: Edit) -> None:
+    assert load_canton_config(demo_pack, "demo-canton").name == "Platzhalter-Kanton"
+    edit(CANTON, lambda doc: doc.pop("name"))
+    assert load_canton_config(demo_pack, "demo-canton").name is None
+
+
+def test_canton_name_must_be_text(demo_pack: Path, edit: Edit) -> None:
+    edit(CANTON, lambda doc: doc.update(name=""))
+    with pytest.raises(ContentPackError, match=r"demo-canton\.yaml.*name"):
+        load_canton_config(demo_pack, "demo-canton")
+
+
 def test_canton_may_have_no_services(demo_pack: Path, edit: Edit) -> None:
     edit(CANTON, lambda doc: doc.update(specialist_services=[]))
     assert load_canton_config(demo_pack, "demo-canton").specialist_services == ()

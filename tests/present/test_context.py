@@ -42,6 +42,7 @@ A5_SCHOOL = {
     "name",
     "name_dative",
     "canton",
+    "canton_name",
     "school_psychology",
     "school_psychology_item_text",
     "school_social_work",
@@ -125,6 +126,7 @@ def test_school_has_the_configuration_of_the_school_and_the_wave() -> None:
     assert school["name"] == "Platzhalter Schule"  # from the manifest
     assert school["name_dative"] == "am Platzhalter-Gymnasium"
     assert school["canton"] == "demo-canton"
+    assert school["canton_name"] == "Platzhalter-Kanton"
     assert school["school_psychology_item_text"] == "die Platzhalter-Schulpsychologin"
     assert school["school_social_work_contact"] == "schulsozialarbeit@example.org"
     assert school["cover_photo"] is None
