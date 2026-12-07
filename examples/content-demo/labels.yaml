@@ -341,6 +341,12 @@ HELP_LABELS:
   SCHU: "{school_psychology}"
   SOZI: "{school_social_work}"
   PSYO: "Platzhalter Psychologie"
+  FAMI: "Platzhalter Familie"
+  FREU: "Platzhalter Freunde"
+  LEHR: "Platzhalter Lehrperson"
+  PSYA: "Platzhalter Psychiatrie"
+  HAUS: "Platzhalter Hausarzt"
+  BERA: "Platzhalter Beratungsstelle"
 
 # ---- Words of the figures (present/figures.py, section FIGURES). Placeholders only. ----
 FIGURES:

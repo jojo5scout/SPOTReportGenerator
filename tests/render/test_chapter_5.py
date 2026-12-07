@@ -277,4 +277,4 @@ def test_the_references_to_appendices_resolve_in_the_whole_report() -> None:
     html = render_report()
     part = text(section(html, 'id="chap-help"', "</section>"))
     found = re.findall(r"\b[AE]\d+\b", part)
-    assert found == ["E5", "E1", "A1", "E3", "E6", "E7"]
+    assert found == ["E5", "E1", "A4", "E3", "E6", "E7"]

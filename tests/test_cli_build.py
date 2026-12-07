@@ -298,6 +298,21 @@ def test_a_pack_without_the_report_section_is_invalid_input(
     assert "REPORT" in str(run.result["message"])
 
 
+def test_a_template_using_a_missing_reference_value_is_invalid_input(
+    run: Run, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_copy(tmp_path)
+    references = pack / "references.yaml"
+    data = yaml.safe_load(references.read_text(encoding="utf-8"))
+    del data["ref"]["demo_study_d"]["mean_age"]
+    references.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    assert run.build(capsys, "--draft", content=pack) == 3
+    message = str(run.result["message"])
+    assert "reports/initial/resilience.html: reference value demo_study_d.mean_age" in (
+        message
+    )
+
+
 def test_a_pack_without_figure_labels_is_invalid_input(
     run: Run, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

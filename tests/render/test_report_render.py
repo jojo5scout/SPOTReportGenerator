@@ -81,8 +81,8 @@ def test_the_demo_report_uses_the_macros_with_numbering() -> None:
     # in chapters 6 and 7
     for number in (7, 8, 9):
         assert f"Platzhalter {number}:" in html
-    assert "Platzhalter Tabelle E1" in html  # tab(..., appendix="E") in appendix E
-    assert "Platzhalter Tabelle E11" in html
+    assert "Platzhalter E1:" in html  # tab(..., appendix="E") in appendix E
+    assert "Platzhalter E11:" in html
     assert '<aside class="callout">' in html
     assert '<p class="lit-group">' in html  # bibliography
 

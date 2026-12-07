@@ -125,7 +125,7 @@
 </thead>
 <tbody>
 {% for code, label in labels.PHQ9_ANSWERS.items() %}
-<tr><td>{{ label }}</td>{{ t.num_td(count(Q9, code)) }}{{ t.num_td(pct(Q9, code)) }}</tr>
+<tr><td>{{ label }}</td>{{ t.num_td(count(Q9, code)) }}{{ w.share_td(Q9, code) }}</tr>
 {% endfor %}
 </tbody>
 </table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
@@ -135,9 +135,9 @@
 
 {% call box("Platzhalter") %}
 <ul>
-<li><strong><span class="hl-no">147</span> – Platzhalter:</strong> Platzhalter, Platzhalter, Platzhalter, Platzhalter (Platzhalter.147.Platzhalter)</li>
-<li><strong><span class="hl-no">143</span> – Platzhalter:</strong> Platzhalter, Platzhalter (Platzhalter.143.Platzhalter)</li>
-<li><strong><span class="hl-no">144</span> – Platzhalter:</strong> Platzhalter</li>
+<li><strong><span class="hl-no">000</span> – Platzhalter:</strong> Platzhalter, Platzhalter, Platzhalter, Platzhalter (Platzhalter)</li>
+<li><strong><span class="hl-no">000</span> – Platzhalter:</strong> Platzhalter, Platzhalter (Platzhalter)</li>
+<li><strong><span class="hl-no">000</span> – Platzhalter:</strong> Platzhalter</li>
 </ul>
 <p>Platzhalter, Platzhalter, Platzhalter. Platzhalter.</p>
 {% endcall %}

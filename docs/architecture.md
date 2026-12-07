@@ -1053,7 +1053,12 @@ never a value from the file.
 
 **References.** `references.yaml` is the only source of reference values and citations
 used by the templates, table A1 and the bibliography. Reference values never appear in
-this repository, also not in tests (section 12).
+this repository, also not in tests (section 12). Before rendering, `build` checks that
+every reference value (`ref.<group>.<field>`, through an alias, or `ref_pct(...)`) and
+every bibliography section a template of the pack uses has an entry in
+`references.yaml` (`contentpack/reference_keys.py`, R39); a missing one is invalid
+input (exit 3), and the message names the template and the key. Whether each value
+also has a row in table A1 and a bibliography entry is part of the content review.
 
 The schemas of the content pack files are documented in the module docstrings of
 `contentpack/` and described in `examples/content-demo/README.md`.
