@@ -60,6 +60,13 @@ Thresholds confirmed on 2026-11-27; they are the same for every school:
 No statistical tests are computed. A level's participation rate below 50 % triggers a
 caution sentence. The wording of the bands is report text and lives in the content pack.
 
+Amended 2026-12-07 (Johannes): rules A and D work with the shares as the report prints
+them, rounded half-up to whole percentages, so that text and numbers agree (rule D as
+in the template and its appendix A; rule A so that "similar" never stands next to two
+printed shares 5 or more points apart). Rules B and C use the exact means (rule C
+against a reference value uses the mean rounded to one decimal, 3.12). The minimum of
+30 counts the valid answers `n` of each compared metric.
+
 ### 2.4 Structure and numbering
 
 - Chapters 1 to 9 and appendices A to F. Chapter 5 holds help-seeking (5.1, 5.2),

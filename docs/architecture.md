@@ -1127,8 +1127,10 @@ reference for classes, structure and look.
 - **Comparison rules**: `present/rules.py` implements rules A to D of ADR 0005 §2.3 as
   pure functions on metrics, with the thresholds as a frozen dataclass of public method
   constants. A comparison returns `None` when a group is below 30 respondents, and the
-  template then leaves the sentence out. These rules decide wording, not visibility;
-  they are not privacy rules. They return keys (`higher` / `similar` / `lower`, rule C
+  template then leaves the sentence out (30 valid answers `n` of the metric). Rules A
+  and D compare the shares as printed, rounded half-up to whole percentages; rules B
+  and C use the exact means (ADR 0005 §2.3, amended 2026-12-07). These rules decide
+  wording, not visibility; they are not privacy rules. They return keys (`higher` / `similar` / `lower`, rule C
   `very_small` / `small` / `medium` / `large`, ten share-phrase band keys), never
   wording; wording lives in `labels.yaml`.
 - **Macros**: value macros (count, share, count with share, group cell with `n`, mean

@@ -32,11 +32,13 @@ Conventions:
   points is **not** "similar", a standardised difference of exactly 0.2 SD is **not**
   "similar" and is "small", and so on. Rule D bands include their lower edge (a rounded
   share of 30 % is in ``from_30_to_33``).
-* Shares of rule A are compared exactly (integer arithmetic on ``k`` and ``n``), not
-  after rounding to whole percentages. Means of rule B are compared as the metrics
-  carry them. Standardised differences are rounded half-up to 9 decimals before they
-  are compared with an edge, so that binary floating-point noise (``0.7 - 0.5`` is
-  ``0.19999999999999996``) cannot move a value across a band edge.
+* Shares of rule A are compared as the report prints them: each share rounded half-up
+  to a whole percent (``present/formatting.py``), so that the sentence and the printed
+  numbers agree (decided by Johannes on 2026-12-07). Means of rules B and C are
+  compared exactly, as the metrics carry them. Standardised differences are rounded
+  half-up to 9 decimals before they are compared with an edge, so that binary
+  floating-point noise (``0.7 - 0.5`` is ``0.19999999999999996``) cannot move a value
+  across a band edge.
 * Rule D uses the *rounded* whole-percent share (half-up, ``present/formatting.py``).
 * Rounded means feed comparisons with reference values (ADR 0005 section 3.12); use
   :func:`effect_vs_reference`, which rounds half-up and never with ``round()``.
@@ -182,17 +184,15 @@ def cmp_share(
 ) -> str | None:
     """Rule A: is the share of group ``a`` higher, similar or lower than that of ``b``?
 
-    A difference below ``rules.share_pp`` percentage points is "similar" (exactly that
-    many is not). ``None`` unless both groups have at least ``rules.min_compare_n``
-    valid answers (this also covers ``n == 0``). Shares are compared exactly.
+    Both shares are rounded half-up to whole percentages first, as the report prints
+    them; a difference of the rounded values below ``rules.share_pp`` percentage points
+    is "similar" (exactly that many is not). ``None`` unless both groups have at least
+    ``rules.min_compare_n`` valid answers (this also covers ``n == 0``).
     """
     if min(a.n, b.n) < max(rules.min_compare_n, 1):
         return None
-    # share_a - share_b = (k_a * n_b - k_b * n_a) / (n_a * n_b), exact in integers.
-    numerator = a.k * b.n - b.k * a.n
-    denominator = a.n * b.n
-    similar = abs(numerator) * 100 < to_decimal(rules.share_pp) * denominator
-    return _direction(Decimal(numerator), similar)
+    difference = percent_value(Fraction(a.k, a.n)) - percent_value(Fraction(b.k, b.n))
+    return _direction(difference, abs(difference) < to_decimal(rules.share_pp))
 
 
 def cmp_mean(
