@@ -12,6 +12,22 @@ ref:
     n: 500
     mean: 20.0
     sd: 5.0
+  demo_study_c:
+    n: 2000
+    mean_age: 14.0
+    mean: 22.0
+    sd: 6.0
+    female: 21.0
+    male: 23.0
+    female_15plus: 20.5
+    male_15plus: 23.5
+  demo_study_d:
+    n: 300
+    mean_age: 20.0
+    mean: 26.0
+    sd: 6.0
+    female: 25.0
+    male: 27.0
 appendix_rows:
   - metric: "Platzhalter-Kennzahl A"
     value_text: "50.0"
@@ -34,6 +50,10 @@ bibliography:
       citation: "Platzhalter, B. (2020). Platzhalter-Titel einer Studie A."
     - key: demo_study_b
       citation: "Platzhalter, C. (2021). Platzhalter-Titel einer Studie B."
+    - key: demo_study_c
+      citation: "Platzhalter, E. (2020). Platzhalter-Titel einer Studie C."
+    - key: demo_study_d
+      citation: "Platzhalter, F. (2011). Platzhalter-Titel einer Studie D."
   "Weitere Literatur":
     - key: demo_other
       citation: "Platzhalter, D. (2022). Platzhalter-Titel weiterer Literatur."

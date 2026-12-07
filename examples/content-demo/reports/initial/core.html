@@ -1,16 +1,58 @@
-{#- Placeholder template of chapter core (R29). It receives the whole context and the loop
-    variable `chapter`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's core.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
+{% import "reports/initial/_words.html" as w with context %}
+{% set R = "resilience.res.total" %}
+{% set HB = "help.need.distribution.burdened" %}
+{% set HB2 = "help.need.distribution.burdened_not_diagnosed" %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<p class="core-intro">Platzhalter: Einleitung der Kernergebnisse {{ school.name_dative }}, {{ n("demography.respondents.count") }} Antworten.</p>
+<p class="core-intro">Platzhalter {{ count("demography.respondents.count") }} Platzhalter. Platzhalter:</p>
+
 <div class="core"><div class="core-no">1</div><div class="core-body">
-<p class="core-title">Platzhalter-Titel</p>
-<p class="core-text">Platzhalter: {{ 8 | zahlwort }} Themen, {{ pct("help.need.sought") }} suchten Hilfe.</p>
-</div></div>
-<div class="note-box"><p>Platzhalter: Hinweis zur Auswahl.</p></div>
-{% for section in chapter.sections %}
-{{ headings.section_head(section) }}
-<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
-{% endfor %}
+<p class="core-title">{{ pct("symptoms.combined.burdened") }} Platzhalter.</p>
+<p class="core-text">{{ w.cap(w.people("symptoms.combined.burdened")) }} Platzhalter (Platzhalter9) Platzhalter (Platzhalter7) Platzhalter 10 Platzhalter. Platzhalter «Platzhalter».</p>
+<p class="core-compare"><em>Platzhalter:</em> Platzhalter9 Platzhalter {{ pct("symptoms.phq9.cutoff10.w") }} Platzhalter {{ pct("symptoms.phq9.cutoff10.m") }} Platzhalter 10 Platzhalter. Platzhalter 2022 Platzhalter 15- Platzhalter 24-Platzhalter {{ ref_pct("demo_study_a.female") }} Platzhalter {{ ref_pct("demo_study_a.male") }} Platzhalter. Platzhalter: Platzhalter. <span class="core-ref">→ Platzhalter 4</span></p></div></div>
+
+<div class="core"><div class="core-no">2</div><div class="core-body">
+<p class="core-title">{{ pct("symptoms.phq9_item9.cutoff2") }} Platzhalter, Platzhalter.</p>
+<p class="core-text">{{ sentence_count("symptoms.phq9_item9.cutoff2") }} Platzhalter, Platzhalter.</p>
+<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 4.5 Platzhalter</span></p></div></div>
+
+<div class="core"><div class="core-no">3</div><div class="core-body">
+<p class="core-title">Platzhalter: {{ pct("symptoms.combined.burdened.w") }} Platzhalter, {{ pct("symptoms.combined.burdened.m") }} Platzhalter.</p>
+<p class="core-text">Platzhalter (Platzhalter = {{ n("symptoms.combined.burdened.w") }}) Platzhalter. Platzhalter (Platzhalter = {{ n("symptoms.combined.burdened.m") }}). Platzhalter.
+{%- set v = cmp_share("symptoms.combined.burdened.w", "symptoms.combined.burdened.m") %}
+{%- if v == "higher" %} Platzhalter [v_higher].
+{%- elif v == "lower" %} Platzhalter [v_lower].
+{%- elif v == "similar" %} Platzhalter [v_similar].
+{%- endif %}</p>
+<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 4.3</span></p></div></div>
+
+<div class="core"><div class="core-no">4</div><div class="core-body">
+<p class="core-title">{{ pct("absences.absence.reported") }} Platzhalter 3 Platzhalter.</p>
+<p class="core-text">{{ w.cap(w.people("absences.absence.reported")) }} Platzhalter 3 Platzhalter. Platzhalter {{ n("absences.absence.reported.burdened") }} Platzhalter {{ kp_words("absences.absence.reported.burdened") }} Platzhalter, Platzhalter {{ n("absences.absence.reported.nonburdened") }} Platzhalter {{ kp_words("absences.absence.reported.nonburdened") }}.</p>
+<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 6.1</span></p></div></div>
+
+{% set sp = share_phrase(HB, "HNEIN") %}
+<div class="core"><div class="core-no">5</div><div class="core-body">
+<p class="core-title">{% if sp %}{{ sp.text }} Platzhalter [sp] {{ sp.verb }} Platzhalter.{% else %}Platzhalter [else_sp].{% endif %}</p>
+<p class="core-text">{{ w.cap(w.number(HB, "HNEIN")) }} Platzhalter {{ n(HB) }} Platzhalter{% if count_raw(HB, "HNEIN") >= 5 %} ({{ pct(HB, "HNEIN") }}){% endif %} Platzhalter, Platzhalter 12 Platzhalter. Platzhalter {{ w.number(HB2, "HNEIN") }} Platzhalter {{ n(HB2) }}{% if count_raw(HB2, "HNEIN") >= 5 %} ({{ pct(HB2, "HNEIN") }}){% endif %}. Platzhalter, Platzhalter «{{ school.school_psychology }}» Platzhalter (1 = Platzhalter, 10 = Platzhalter), Platzhalter {{ mean("stigma.stig.item5.burdened") }}; Platzhalter {{ mean("stigma.stig.item5.nonburdened") }}.</p>
+<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 5</span></p></div></div>
+
+<div class="core"><div class="core-no">6</div><div class="core-body">
+<p class="core-title">Platzhalter: Platzhalter {{ mean(R ~ ".burdened") }} Platzhalter 40 Platzhalter, Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter 40 Platzhalter.</p>
+<p class="core-text">Platzhalter (0 Platzhalter 40 Platzhalter; Platzhalter) Platzhalter {{ mean(R ~ ".burdened") }} Platzhalter, Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter.
+{%- set v = cmp_mean(R ~ ".burdened", R ~ ".nonburdened", R) %}
+{%- set e = cmp_word("effect", effect(R ~ ".burdened", R ~ ".nonburdened", R)) %}
+{%- if v in ("lower", "higher") and e %} Platzhalter [v_in_lower_higher_and_e] {{ e }}.
+{%- elif v == "similar" %} Platzhalter [v_similar].
+{%- endif %}</p>
+{% set mu = mean_raw(R) %}{% set a = ref.demo_study_c.mean %}{% set b = ref.demo_study_d.mean %}
+<p class="core-compare"><em>Platzhalter:</em> {% if mu is not none %}Platzhalter [mu_is_not_none] {{ mean(R) }} Platzhalter,
+{%- if a <= mu <= b %} Platzhalter [a_le_mu_le_b]
+{%- elif mu < a %} Platzhalter [mu_lt_a]
+{%- else %} Platzhalter [else_mu_lt_a]
+{%- endif %} Platzhalter ({{ num(a, 1) }}) Platzhalter ({{ num(b, 1) }}). Platzhalter: Platzhalter; Platzhalter, Platzhalter.{% else %}Platzhalter [else_mu_is_not_none].{% endif %} <span class="core-ref">→ Platzhalter 7</span></p></div></div>
+
+<div class="note-box"><p><strong>Platzhalter:</strong> Platzhalter. Platzhalter. Platzhalter.</p></div>
 </section>

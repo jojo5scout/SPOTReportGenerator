@@ -401,7 +401,7 @@ def test_a_missing_reference_value_names_key_and_field(inputs: FigureInputs) -> 
         inputs.labels,
         lambda f: f["resilience"]["references"][0].update({"field": "nothing"}),
     )
-    with pytest.raises(FigureError, match=r"ref\.demo_study_b\.nothing"):
+    with pytest.raises(FigureError, match=r"ref\.demo_study_c\.nothing"):
         figures_module.figure_resilience(dataclasses.replace(inputs, labels=labels))
 
 

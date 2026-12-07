@@ -1134,7 +1134,10 @@ reference for classes, structure and look.
   size and small counts, section 9). It returns decisions (`PrivacyConfig`,
   `count_decision`, `proportion_decision`, `chart_label`, …), not text; the formatting
   stays in `present/formatting.py`. Templates print values only through macros; raw
-  values (`count_raw`, `sd_raw`) are for conditions only.
+  values (`count_raw`, `sd_raw`, `mean_raw`) are for conditions only. `mean_raw` is the
+  mean as shown (half-up to one decimal), for comparisons with reference values (ADR
+  0005 §3.12). Hand-written table cells use `num_td` of `templates/macros/tables.html`,
+  which gives `<5`, the dash and `(n = …)` the classes of the crosstab cells.
 - **Comparison rules**: `present/rules.py` implements rules A to D of ADR 0005 §2.3 as
   pure functions on metrics, with the thresholds as a frozen dataclass of public method
   constants. A comparison returns `None` when a group is below 30 respondents, and the
@@ -1209,7 +1212,16 @@ reference for classes, structure and look.
 - **Cover**: two variants in `templates/`. Variant B shows the school's photo from the
   content pack (`schools/<school_id>/cover.jpg`, named in the school configuration);
   without an entry or file the cover falls back to variant A without photo. The demo
-  pack uses variant A.
+  pack uses variant A. The rows of the cover table come from the content pack's
+  `reports/<type>/cover_meta.html` (written with the macros, e.g. the participation
+  rate); without that template `templates/cover_meta.html` prints the default rows of
+  `cover.meta`.
+- **Chapter templates** (stage 4): the content pack's templates under
+  `reports/initial/` hold the report text; `examples/content-demo/` has placeholder
+  versions with the same Jinja logic, in which the first text of every `if` branch
+  carries a marker derived from the condition (`[v_higher]`), so that CI tests can
+  render every text variant. `ChapterSpec.metrics` lists the ids a chapter reads; a test
+  renders each demo chapter with only those metrics.
 - **PDF**: WeasyPrint with CSS Paged Media: A4, margins 24 mm (top), 20 mm (sides) and
   22 mm (bottom), a running header with the report title and school on the left and the
   current chapter (`string-set`) on the right, a footer with "page X of Y", a cover page

@@ -1,0 +1,10 @@
+{#- Placeholder version of the content pack's cover_meta.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
+<tr><th>Platzhalter</th><td>{{ school.name }}</td></tr>
+<tr><th>Platzhalter</th><td>{% if wave.fieldwork_start %}{{ wave.fieldwork_start }} Platzhalter [wave_fieldwork_start] {% endif %}{{ wave.fieldwork_end }}</td></tr>
+<tr><th>Platzhalter</th><td>{{ wave.report_date }}</td></tr>
+<tr><th>Platzhalter</th><td>{{ count("demography.respondents.count") }} Platzhalter</td></tr>
+<tr><th>Platzhalter</th><td>{{ pct_of("demography.respondents.count", none, school.enrolment_total) }} ({{ count("demography.respondents.count") }} Platzhalter {{ school.enrolment_total }})</td></tr>
+<tr><th>Platzhalter</th><td>Platzhalter{{ wave.questionnaire_version }}</td></tr>
+<tr><th>Platzhalter</th><td>Platzhalter</td></tr>
+<tr><th>Platzhalter</th><td>{{ contact.name }}, {{ contact.email }}</td></tr>

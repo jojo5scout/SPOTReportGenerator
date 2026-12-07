@@ -13,10 +13,9 @@ from pypdf import PdfReader
 
 from spot_report.build import EXIT_OK, EXIT_RENDER_ERROR, BuildRequest, run_build
 from spot_report.ingest.wishes import load_wishes
-from spot_report.present.macros import install_report_helpers
-from spot_report.render.environment import build_environment, render_two_pass
 from spot_report.reports import INITIAL_REPORT
-from tests.present.context_testkit import DEMO_PACK, demo_context
+from tests.present.context_testkit import DEMO_PACK
+from tests.render.chapter_testkit import render_report
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_2026_2_600.csv"
 WISHES = DEMO_PACK / "wishes.yaml"
@@ -28,11 +27,8 @@ TITLES = {
 
 
 def render_html(*, draft: bool = False) -> str:
-    environment = build_environment(DEMO_PACK)
-    install_report_helpers(environment)
     wishes = None if draft else load_wishes(WISHES, yes_count=174)
-    context = demo_context(draft=draft, wishes=wishes)
-    return render_two_pass(environment, INITIAL_REPORT.template, context)
+    return render_report(draft=draft, wishes=wishes)
 
 
 @pytest.mark.parametrize("draft", [False, True])
@@ -81,8 +77,9 @@ def test_the_draft_replaces_the_wishes_chapter_but_keeps_its_heading() -> None:
 
 def test_the_demo_report_uses_the_macros_with_numbering() -> None:
     html = render_html()
-    assert "Platzhalter Tabelle 1" in html  # tab("sought") in chapter 5
-    assert "Siehe Tabelle 1" in html  # tab_ref("sought") in chapter 7
+    # tables 1 and 2 are in chapter 3, tab("sought") in chapter 5 is the third
+    assert "Platzhalter Tabelle 3" in html
+    assert "Siehe Tabelle 3" in html  # tab_ref("sought") in chapter 7
     assert "Platzhalter Tabelle E1" in html  # tab(..., appendix="E") in appendix E
     assert '<aside class="callout">' in html
     assert '<p class="lit-group">' in html  # bibliography

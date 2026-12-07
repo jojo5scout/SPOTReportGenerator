@@ -22,7 +22,8 @@ group is always a dash:
 * ``cell``: ``0 % (n = 59)``, ``<5 (n = 59)``, ``25 % (n = 59)``;
 * ``kp_words``: the word for "nobody", the word for "fewer than 5", ``102 (17 %)``.
 
-``count_raw``, ``sd_raw`` and ``count_sum_raw`` return numbers for conditions only. They
+``count_raw``, ``sd_raw``, ``mean_raw`` and ``count_sum_raw`` return numbers for
+conditions only. They
 are :class:`RawNumber` and :class:`RawSd`, which raise :class:`RawValueError` when a
 template tries to print them (and ``num`` refuses them), so a raw count cannot reach
 the report by accident. Arithmetic with them gives a raw number again, a division a
@@ -41,12 +42,14 @@ from fractions import Fraction
 from spot_report.metrics.types import Count, Distribution, Proportion, Summary
 from spot_report.present import privacy
 from spot_report.present.formatting import (
+    MEAN_DIGITS,
     Number,
     format_decimal,
     format_mean,
     format_median,
     format_percent,
     format_sd,
+    round_half_up,
     to_decimal,
 )
 from spot_report.present.macro_context import (
@@ -81,6 +84,7 @@ __all__ = [
     "lt5",
     "mcell",
     "mean",
+    "mean_raw",
     "median",
     "n_of",
     "num",
@@ -503,6 +507,19 @@ def count_sum_raw(
 ) -> RawNumber:
     """The exact sum of the counts of ``(metric id, category)`` pairs."""
     return RawNumber(sum(tally(mc, metric_id, cat).k for metric_id, cat in pairs))
+
+
+def mean_raw(mc: MacroContext, metric_id: str) -> RawSd | None:
+    """The mean rounded half-up to one decimal, as shown, for conditions only.
+
+    Comparisons with reference values use the shown mean (ADR 0005 section 3.12).
+    ``None`` for a hidden group or an undefined mean. Printing it raises; arithmetic
+    with it gives a plain number (a difference to show with ``num``).
+    """
+    summary = _summary(mc, metric_id)
+    if not mc.privacy.group_shown(summary.n) or summary.mean is None:
+        return None
+    return RawSd(float(round_half_up(summary.mean, MEAN_DIGITS)))
 
 
 def sd_raw(mc: MacroContext, metric_id: str) -> RawSd | None:

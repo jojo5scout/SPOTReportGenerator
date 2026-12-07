@@ -1,13 +1,53 @@
-{#- Placeholder template of chapter participation (R29). It receives the whole context and the loop
-    variable `chapter`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's participation.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
+{% import "macros/tables.html" as t %}
+{% import "reports/initial/_words.html" as w with context %}
+{% set RESP = "demography.respondents.count" %}
+{% set LEVEL = "demography.level.distribution" %}
+{% set GENDER = "demography.gender.distribution" %}
+{% set LG = "demography.level_gender.distribution" %}
+{% set N = count_raw(RESP) %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<p>Platzhalter: Teilnahme {{ n("demography.respondents.count") }} von {{ school.enrolment_total }} ({{ num(100 * count_raw("demography.respondents.count") / school.enrolment_total) }} %).</p>
-{% if wave.incomplete is not none %}<p>Platzhalter: Unvollständige Fragebögen vorhanden.</p>{% endif %}
-<p>Platzhalter: Alter im Mittel {{ mean("demography.age.summary") }} (n = {{ n("demography.age.summary") }}).</p>
-{% for section in chapter.sections %}
-{{ headings.section_head(section) }}
-<p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>
+<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ count(RESP) }} Platzhalter {{ school.enrolment_total }} Platzhalter, Platzhalter {{ num(100 * N / school.enrolment_total) }} %.</p></div>
+<p>Platzhalter, Platzhalter. Platzhalter, Platzhalter.
+{%- set low = [] %}
+{%- for code, label in labels.LEVELS.items() %}
+{%- if 100 * count_raw(LEVEL, code) / school.enrolment[code] < rules.low_participation %}{% set _ = low.append(label) %}{% endif %}
+{%- endfor %}
+{%- if low %} Platzhalter [low] {{ low | join_de }} Platzhalter. Platzhalter {{ "Platzhalter" if low | length == 1 else "Platzhalter" }} Platzhalter.{% endif %}</p>
+
+<div class="table-block keep"><table class="data" id="tab-teilnahme"><caption><strong><span class="lbl">Platzhalter {{ tab("teilnahme") }}:</span> Platzhalter</strong></caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for code, label in labels.LEVELS.items() %}
+<tr><td>{{ label }}</td><td class="num">{{ school.enrolment[code] }}</td>{{ t.num_td(count(LEVEL, code)) }}<td class="num">{{ num(100 * count_raw(LEVEL, code) / school.enrolment[code]) }} %</td></tr>
 {% endfor %}
+<tr class="total"><td><strong>Platzhalter</strong></td><td class="num">{{ school.enrolment_total }}</td>{{ t.num_td(count(RESP)) }}<td class="num">{{ num(100 * N / school.enrolment_total) }} %</td></tr>
+</tbody>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+
+{% set nd = count_raw(GENDER, "D") %}
+<p>Platzhalter {{ w.people(GENDER, "W", "Platzhalter") }} Platzhalter {{ w.people(GENDER, "M", "Platzhalter") }}.
+{%- if nd == 0 %}
+{%- elif nd < config.min_group_size %} {{ w.cap(w.number(GENDER, "D")) }} Platzhalter [nd_lt_config_min_group_size]{% if nd >= 5 %} ({{ pct(GENDER, "D") }}){% endif %} Platzhalter «Platzhalter» Platzhalter. Platzhalter; Platzhalter.
+{%- else %} {{ kp(GENDER, "D") }} Platzhalter [else_nd_lt_config_min_group_size] «Platzhalter» Platzhalter. Platzhalter.
+{%- endif %}
+{%- if count_raw("demography.language.distribution", "en") > 0 %} {{ w.cap(w.number("demography.language.distribution", "de")) }} Platzhalter [count_raw_demography_language_distribution_en_gt_0], {{ w.number("demography.language.distribution", "en") }} Platzhalter.{% endif %}</p>
+
+<div class="table-block keep"><table class="data sg" id="tab-teilnehmende"><caption><strong><span class="lbl">Platzhalter {{ tab("teilnehmende") }}:</span> Platzhalter</strong> (Platzhalter {{ count(RESP) }} Platzhalter)</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for code, label in labels.LEVELS.items() %}
+<tr><td>{{ label }}</td>{{ t.num_td(kp_of_all(LG, code ~ "_W")) }}{{ t.num_td(kp_of_all(LG, code ~ "_M")) }}{{ t.num_td(kp_of_all(LG, code ~ "_D")) }}{{ t.num_td(kp(LEVEL, code)) }}</tr>
+{% endfor %}
+<tr class="total"><td><strong>Platzhalter</strong></td>{{ t.num_td(kp(GENDER, "W")) }}{{ t.num_td(kp(GENDER, "M")) }}{{ t.num_td(kp(GENDER, "D")) }}{{ t.num_td(kp_of_all(RESP)) }}</tr>
+</tbody>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+
+<p>Platzhalter {{ num(m["demography.age.summary"].min) }} Platzhalter {{ num(m["demography.age.summary"].max) }} Platzhalter, Platzhalter {{ mean("demography.age.summary") }} Platzhalter.</p>
 </section>
