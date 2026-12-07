@@ -625,7 +625,8 @@ SPOT separately (R52).
 - **Done when:** a simulated connection failure is logged with timestamp and reported.
 
 ### R44 Server installation of the generator
-- Install this program at a path without spaces with uv; Pango and fonts; environment variables
+- Install this program at a path without spaces with uv; Pango, HarfBuzz-Subset
+  (`libharfbuzz-subset0`) and fonts; environment variables
   for content pack, store and archive; locations of log, store and archive; backup of
   the SQLite file and the archive.
 - **Done when:** the cron job produces a report for a registered test survey on the

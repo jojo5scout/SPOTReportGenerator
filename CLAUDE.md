@@ -60,14 +60,19 @@ uv run pytest                    # all tests
 uv run pytest tests/metrics -q   # one area
 uv run ruff check . --fix        # lint
 uv run ruff format .             # format
-uv run spot-report build --responses tests/fixtures/<file> \
+uv run spot-report build --responses tests/fixtures/synthetic_2026_2_600.csv \
     --school demo --wave 2026 --fieldwork-end 2026-05-15 \
-    --questionnaire-version 2026.1 \
-    --content-dir examples/content-demo   # render a demo report
+    --questionnaire-version 2026.2 --content-dir examples/content-demo \
+    --wishes examples/content-demo/wishes.yaml \
+    --store out/demo-store.sqlite --no-archive   # render a demo report
 ```
 
-WeasyPrint needs system libraries (Pango). On Ubuntu:
-`sudo apt install libpango-1.0-0 libpangoft2-1.0-0`.
+`build` refuses questionnaire versions before 2026.2 and needs a snapshot store
+(`--store` or `SPOT_STORE`) and an archive directory (`SPOT_ARCHIVE_DIR`, or
+`--no-archive` for a local run). Without `--wishes` add `--draft`.
+
+WeasyPrint needs system libraries (Pango and HarfBuzz-Subset for font subsetting). On
+Ubuntu: `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`.
 
 ## Workflow
 
