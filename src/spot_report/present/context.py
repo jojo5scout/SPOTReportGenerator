@@ -54,8 +54,9 @@ Data (A.5 and the macros of R70)
     ``config``
         ``min_group_size`` (the minimum group size of rule 1).
     ``figures``
-        figure key to SVG markup; empty until the charts exist (stage 4). While it is
-        empty ``figure()`` raises, so a template can only call it once the chart exists.
+        figure key to SVG markup (``present/figures.py``, drawn by the build). A key
+        without an entry makes ``figure()`` raise; figure 8 has none in a draft or
+        without a wishes file.
     ``draft``
         ``True`` for ``--draft``.
 
@@ -315,6 +316,7 @@ def build_context(
     number_format: NumberFormat = DEFAULT_FORMAT,
     tokens: DesignTokens | None = None,
     assets_url: str = "",
+    figures: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Build the template context (see the module docstring for the keys).
 
@@ -397,7 +399,7 @@ def build_context(
         "privacy": privacy,
         "number_format": number_format,
         "config": {"min_group_size": privacy.min_group_size},
-        "figures": {},
+        "figures": dict(figures or {}),
         "draft": draft,
         "lang": text.lang,
         "token_css": render_token_css(design),

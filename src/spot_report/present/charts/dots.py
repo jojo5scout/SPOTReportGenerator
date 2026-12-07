@@ -335,7 +335,8 @@ def _draw_panel(
             panel.title,
             fontproperties=style.font("heading", style.title_size),
             color=style.color("ink"),
-            pad=4,
+            # Above the reference labels, which reach a little over the top row.
+            pad=4 + (style.small_size if panel.references else 0),
         )
     style_axes(ax, config)
     ax.spines["left"].set_visible(False)

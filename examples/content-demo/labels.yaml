@@ -330,3 +330,92 @@ HELP_LABELS:
   SCHU: "{school_psychology}"
   SOZI: "{school_social_work}"
   PSYO: "Platzhalter Psychologie"
+
+# ---- Words of the figures (present/figures.py, section FIGURES). Placeholders only. ----
+FIGURES:
+  burdened_by_level:
+    all_levels: "Alle Stufen"
+    series:
+      w:
+        label: "Platzhalter Schülerinnen gesamt"
+        inner_label: "Platzhalter davon ohne Diagnose"
+      m:
+        label: "Platzhalter Schüler gesamt"
+        inner_label: "Platzhalter davon ohne Diagnose"
+  help_seeking:
+    rows:
+      nonburdened: "Platzhalter Gruppe A"
+      burdened_diagnosed: "Platzhalter Gruppe B"
+      burdened_not_diagnosed: "Platzhalter Gruppe C"
+    segments:
+      HNEIN: "Platzhalter nein"
+      HNOAN: "Platzhalter keine Antwort"
+      HJA: "Platzhalter ja"
+  help_sources:
+    rows:
+      seekers_nonburdened: "Platzhalter Gruppe A"
+      seekers_burdened: "Platzhalter Gruppe B"
+    columns:
+      FAMI: "Platzh.\nFAMI"
+      FREU: "Platzh.\nFREU"
+      SCHU: "{school_psychology}"
+      SOZI: "{school_social_work}"
+      LEHR: "Platzh.\nLEHR"
+      PSYO: "Platzh.\nPSYO"
+      PSYA: "Platzh.\nPSYA"
+      HAUS: "Platzh.\nHAUS"
+      BERA: "Platzh.\nBERA"
+      NIEM: "Platzh.\nNIEM"
+    column_groups:
+      private: "Platzhalter privat"
+      school: "Platzhalter Schule"
+      professional: "Platzhalter Fachpersonen"
+  stigma_means:
+    rows:
+      - "Platzhalter Frage 1"
+      - "Platzhalter Frage 2"
+      - "Platzhalter Frage 3"
+      - "Platzhalter Frage 4"
+      - "Platzhalter Frage 5 ({school_psychology})"
+    series:
+      nonburdened: "Platzhalter Gruppe A"
+      burdened: "Platzhalter Gruppe B"
+    axis: "Platzhalter Mittelwert (1 bis 10)"
+  absences:
+    rows:
+      nonburdened: "Platzhalter Gruppe A"
+      burdened: "Platzhalter Gruppe B"
+    segments:
+      - {label: "Platzhalter viele Tage", codes: [FE20]}
+      - {label: "Platzhalter mittlere Tage", codes: [FE06, FE11]}
+      - {label: "Platzhalter wenige Tage", codes: [FE01, FE03]}
+    none: "Platzhalter keine Tage"
+    bracket: "Platzhalter gefehlt"
+  burnout:
+    rows:
+      all: "Platzhalter alle"
+      nonburdened: "Platzhalter Gruppe A"
+      burdened: "Platzhalter Gruppe B"
+    panels:
+      - measure: exhaustion
+        title: "Platzhalter Bereich 1"
+        reference: {key: demo_study_b, field: mean, label: "Platzhalter Referenz"}
+      - measure: cynicism
+        title: "Platzhalter Bereich 2"
+        reference: {key: demo_study_b, field: mean, label: "Platzhalter Referenz"}
+      - measure: total
+        title: "Platzhalter Gesamt"
+        reference: {key: demo_study_a, field: male, label: "Platzhalter Referenz"}
+  resilience:
+    rows:
+      all: "Platzhalter alle"
+      w: "Platzhalter Schülerinnen"
+      m: "Platzhalter Schüler"
+      nonburdened: "Platzhalter Gruppe A"
+      burdened: "Platzhalter Gruppe B"
+    axis: "Platzhalter Summenwert"
+    references:
+      - {key: demo_study_b, field: mean, label: "Platzhalter A"}
+      - {key: demo_study_a, field: male, label: "Platzhalter B"}
+  wishes:
+    axis: "Platzhalter Anzahl Nennungen"

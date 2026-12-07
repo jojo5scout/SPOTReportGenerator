@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+import yaml
 from pypdf import PdfReader
 
 from spot_report import __version__
@@ -290,10 +291,23 @@ def test_a_pack_without_the_report_section_is_invalid_input(
 ) -> None:
     pack = demo_pack_copy(tmp_path)
     labels = pack / "labels.yaml"
-    text = labels.read_text(encoding="utf-8")
-    labels.write_text(text[: text.index("\nREPORT:")], encoding="utf-8")
+    data = yaml.safe_load(labels.read_text(encoding="utf-8"))
+    del data["REPORT"]
+    labels.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
     assert run.build(capsys, "--draft", content=pack) == 3
     assert "REPORT" in str(run.result["message"])
+
+
+def test_a_pack_without_figure_labels_is_invalid_input(
+    run: Run, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_copy(tmp_path)
+    labels = pack / "labels.yaml"
+    data = yaml.safe_load(labels.read_text(encoding="utf-8"))
+    del data["FIGURES"]["absences"]
+    labels.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    assert run.build(capsys, "--draft", content=pack) == 3
+    assert "FIGURES.absences" in str(run.result["message"])
 
 
 # --- the bundle form ------------------------------------------------------------------

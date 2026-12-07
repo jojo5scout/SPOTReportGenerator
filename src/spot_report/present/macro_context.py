@@ -26,9 +26,10 @@ template (:func:`context_from_jinja`), so ``present/context.py`` (R29) has to pu
     ``ref`` (the reference values) is ``references.ref``; ``ref_pct`` reads the values
     from ``references`` and ``bibliography(ref, sections)`` takes the entries from it.
 ``figures``  (optional)
-    Mapping figure key -> SVG markup, drawn by the chart helpers. If the key is absent
-    ``figure()`` renders the caption without a graphic (single macro in a test); if it
-    is present a figure without an entry is an error.
+    Mapping figure key -> SVG markup, drawn by the chart helpers; ``figure()`` prints it
+    as an ``<img>`` with a ``data:`` URI. If the key is absent ``figure()`` renders the
+    caption without a graphic (single macro in a test); if it is present a figure
+    without an entry is an error.
 
 Every metric id a helper receives is looked up in ``metrics``; an id that is not
 there raises :class:`UnknownMetricError` naming the id (never a value).

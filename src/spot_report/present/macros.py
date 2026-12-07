@@ -45,6 +45,7 @@ from markupsafe import Markup
 
 from spot_report.contentpack.references import References
 from spot_report.present import macro_compare, macro_tables, macro_text, macro_values
+from spot_report.present.charts.render import svg_data_uri
 from spot_report.present.macro_context import (
     MacroError,
     MissingContextError,
@@ -174,9 +175,11 @@ def install_report_helpers(env: ReportEnvironment) -> TableState:
         graphic = None
         if mc.figures is not None:
             try:
-                graphic = Markup(mc.figures[key])
+                svg = mc.figures[key]
             except KeyError:
                 raise MacroError(f"no chart was given for figure {key!r}") from None
+            # The stylesheet sizes ``figure.fig img`` to the width of the figure box.
+            graphic = Markup('<img alt="" src="{}">').format(svg_data_uri(svg))
         label = label_text(mc, "NUMBERING", "figure")
         return _macro(ctx.environment, _LAYOUT, "figure")(
             key, label, title, caption, graphic

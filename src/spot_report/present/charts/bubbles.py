@@ -138,7 +138,7 @@ def draw_bubble_rows(
     ax.set_xlim(-0.6, len(columns) - 0.4)
     ax.set_ylim(-0.75, len(rows) - 0.35)
     set_tick_labels(
-        ax, "x", range(len(columns)), columns, config, size=style.value_size
+        ax, "x", range(len(columns)), columns, config, size=style.small_size
     )
     set_tick_labels(ax, "y", range(len(rows)), list(reversed(labels)), config)
     ax.xaxis.tick_top()
