@@ -11,6 +11,7 @@ import jinja2
 import pytest
 
 from spot_report.metrics.types import MetricSet
+from spot_report.present.charts.render import svg_data_uri
 from spot_report.present.formatting import DEFAULT_FORMAT
 from spot_report.present.macro_context import (
     MacroError,
@@ -334,7 +335,11 @@ def test_figure_numbers_and_forward_references(tmp_path: Path) -> None:
 def test_figure_graphic_comes_from_the_context(tmp_path: Path) -> None:
     ctx = context(figures={"first": "<svg>chart</svg>"})
     out = collapse(render(tmp_path, "{{ figure('first', 'T', 'C') }}", ctx))
-    assert '<figure class="fig" id="fig-first"> <svg>chart</svg> <figcaption>' in out
+    uri = svg_data_uri("<svg>chart</svg>")
+    assert (
+        f'<figure class="fig" id="fig-first"> <img alt="" src="{uri}"> <figcaption>'
+        in out
+    )
     with pytest.raises(MacroError, match="second"):
         render(tmp_path, "{{ figure('second', 'T', 'C') }}", ctx)
 
