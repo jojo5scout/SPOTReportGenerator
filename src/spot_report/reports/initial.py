@@ -113,6 +113,58 @@ BURDEN_METRICS: tuple[str, ...] = (
     "symptoms.phq9_item9.cutoff2",
 )
 
+_HELP = "help.need.distribution"
+_ASSOCIATION = (
+    "association.medium.diagnosis_status",
+    "association.mildnone.diagnosis_status",
+)
+_STIG_ITEMS = tuple(f"stigma.stig.item{i}" for i in range(1, 6))
+
+#: Chapter 5, help-seeking, sources, diagnoses and stigma (R77).
+HELP_METRICS: tuple[str, ...] = (
+    _HELP,
+    *_with_subgroups(_HELP, "burdened", "nonburdened", "diagnosed"),
+    *_with_subgroups("help.need.none", *_GROUPS),
+    "help.need.sought",
+    *_with_subgroups("help.need.sought", "w", "m"),
+    *_with_subgroups(
+        "help.source_group.school", "burdened_all", "seekers", "seekers_diagnosed"
+    ),
+    *_with_subgroups("help.source_group.private", "seekers", "seekers_diagnosed"),
+    *_with_subgroups("help.source_group.professional", "seekers", "seekers_diagnosed"),
+    *_with_subgroups(
+        "help.source.niem", "seekers", "seekers_burdened", "seekers_diagnosed"
+    ),
+    *_with_subgroups("help.source.schu", "seekers_diagnosed", "burdened_all"),
+    *(f"help.source.{option}.seekers" for option in ("psyo", "psya", "haus", "bera")),
+    "diagnoses.diagnosis.distribution",
+    *_with_subgroups("diagnoses.treatment", "any.diagnosed", "notrn.diagnosed"),
+    *(
+        f"diagnoses.type.{code}"
+        for code in (
+            "depr",
+            "angs",
+            "esst",
+            "adhs",
+            "ptbs",
+            "bipo",
+            "psyc",
+            "bord",
+            "other",
+        )
+    ),
+    *_with_subgroups("symptoms.combined.burdened", "diagnosed", "not_diagnosed_no"),
+    *_ASSOCIATION,
+    *_STIG_ITEMS,
+    *(
+        f"{item}.{group}"
+        for item in _STIG_ITEMS
+        for group in ("burdened", "nonburdened")
+    ),
+    *_with_subgroups("stigma.stig.item5", "w", "m"),
+    *_with_subgroups("stigma.stig.item1", "w", "m"),
+)
+
 
 def _appendix(key: str) -> AppendixSpec:
     return AppendixSpec(key=key, template=f"{TEMPLATE_DIR}/appendix_{key}.html")
@@ -133,7 +185,14 @@ INITIAL_REPORT = ReportDefinition(
             "selfharm",
             metrics=BURDEN_METRICS,
         ),
-        _chapter("help", "seeking", "sources", "diagnoses", "stigma"),  # 5
+        _chapter(  # 5 help-seeking and stigma
+            "help",
+            "seeking",
+            "sources",
+            "diagnoses",
+            "stigma",
+            metrics=HELP_METRICS,
+        ),
         _chapter("school_life", "absences", "burnout"),  # 6
         _chapter("resilience"),  # 7
         _chapter("wishes", needs_wishes=True),  # 8

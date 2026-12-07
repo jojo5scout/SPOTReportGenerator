@@ -45,9 +45,27 @@ FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_2026_2_6
 _BLANK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
 STUB_FIGURES = dict.fromkeys(FIGURE_KEYS, _BLANK_SVG)
 
-#: Table keys of appendix E that chapters refer to; a part rendered alone declares
-#: them after itself, so its references resolve.
-APPENDIX_TABLES = ("crosstab_burdened",)
+#: Table keys of the appendices (key, letter) that chapters refer to; a part rendered
+#: alone declares them after itself, so its references resolve.
+APPENDIX_TABLES: tuple[tuple[str, str], ...] = (
+    *(
+        (key, "E")
+        for key in (
+            "sources_detail",
+            "absence_detail",
+            "diagnosis_detail",
+            "crosstab_burdened",
+            "crosstab_help",
+            "crosstab_stig5",
+            "crosstab_stig1",
+            "crosstab_absence",
+            "sbi_groups",
+            "crosstab_sbi",
+            "crosstab_res",
+        )
+    ),
+    ("diagnoses_list", "A"),
+)
 
 _ONE = "_one_part.html"
 _ONE_TEMPLATE = (
@@ -55,8 +73,8 @@ _ONE_TEMPLATE = (
     "{% include chapter.template %}{% endfor -%}"
     "{%- for appendix in appendices if appendix.key == only %}"
     "{% include appendix.template %}{% endfor -%}"
-    "{%- if only != 'tables' %}{% for key in appendix_tables %}"
-    "{% set _ = tab(key, appendix='E') %}{% endfor %}{% endif -%}"
+    "{%- if only not in ('tables', 'items') %}{% for key, letter in appendix_tables %}"
+    "{% set _ = tab(key, appendix=letter) %}{% endfor %}{% endif -%}"
 )
 
 
