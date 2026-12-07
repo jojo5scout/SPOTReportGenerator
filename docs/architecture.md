@@ -1270,8 +1270,10 @@ Exit codes for the cron script:
 | 4 | too few answers for a report (minimum group size) |
 | 5 | rendering error, including an error of a report helper (unknown metric id, missing label key) |
 
-Guidance for the automation script: codes 3 and 4 are final (retrying cannot help);
-they produce an error e-mail with the message from `result.json`. Only the LimeSurvey
+Guidance for the automation script: codes 2, 3 and 4 are final (retrying cannot help;
+code 2 means the script called the program wrongly); they produce an error e-mail with
+the message from `result.json` (for code 2 the message on standard error, because
+argparse stops before `result.json` is written). Only the LimeSurvey
 export (network) should be retried, not the report generation.
 
 ## 12. Testing
