@@ -1,4 +1,5 @@
 # Demo canton configuration: fictitious services, placeholder texts.
+name: "Platzhalter-Kanton"
 specialist_services:
   - name: "Platzhalter Fachstelle A"
     scope: "Platzhalter Angebot A"

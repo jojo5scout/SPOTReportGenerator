@@ -372,7 +372,11 @@ def diagnosis_codes_sorted(mc: MacroContext) -> list[str]:
 
 
 def _category_fields(mc: MacroContext, category: object) -> tuple[str, int]:
-    """Label and mentions of a wish category (object or mapping)."""
+    """Label and mentions of a wish category (object or mapping).
+
+    The mentions are a whole number, or its text as the render context passes it (the
+    shown categories have at least 5 mentions, so the text is the plain number).
+    """
     if isinstance(category, Mapping):
         get = category.get
     else:
@@ -381,6 +385,8 @@ def _category_fields(mc: MacroContext, category: object) -> tuple[str, int]:
             return getattr(category, name, default)
 
     mentions = get("mentions")
+    if isinstance(mentions, str) and mentions.isdigit():
+        mentions = int(mentions)
     if isinstance(mentions, bool) or not isinstance(mentions, int):
         raise MacroError("a wish category needs a whole number of mentions")
     label = get("label")

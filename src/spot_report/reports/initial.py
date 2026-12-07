@@ -191,6 +191,10 @@ RESILIENCE_METRICS: tuple[str, ...] = (
 )
 
 
+#: Chapter 8, wishes (R79); the categories come from the wishes file.
+WISHES_METRICS: tuple[str, ...] = ("wishes.suggestion.reported",)
+
+
 def _appendix(key: str) -> AppendixSpec:
     return AppendixSpec(key=key, template=f"{TEMPLATE_DIR}/appendix_{key}.html")
 
@@ -222,7 +226,7 @@ INITIAL_REPORT = ReportDefinition(
             "school_life", "absences", "burnout", metrics=SCHOOL_LIFE_METRICS
         ),
         _chapter("resilience", metrics=RESILIENCE_METRICS),  # 7
-        _chapter("wishes", needs_wishes=True),  # 8
+        _chapter("wishes", needs_wishes=True, metrics=WISHES_METRICS),  # 8
         _chapter("conclusion", "contacts"),  # 9
     ),
     appendices=(

@@ -12,7 +12,7 @@ private content pack and never in this repository.
 | `references.yaml` | `contentpack.load_references` | reference numbers, rows of table A1, bibliography |
 | `reports/initial/<key>.html`, `reports/initial/appendix_<key>.html` | | one placeholder template per chapter (1 to 9) and appendix (A to F) of `reports/initial.py`; headings come from `templates/macros/headings.html`, a few macros are called to exercise the wiring |
 | `schools/demo.yaml` | `contentpack.load_school_config` | school configuration with the wave `2026` |
-| `cantons/demo-canton.yaml` | `contentpack.load_canton_config` | specialist services of the canton |
+| `cantons/demo-canton.yaml` | `contentpack.load_canton_config` | printed name (optional) and specialist services of the canton |
 | `wishes.yaml` | `ingest.load_wishes` | wishes file; in a real run it is part of the input bundle and named in the manifest (`"wishes": {"file": "wishes.yaml"}`) |
 | `assets/logo.svg` | | placeholder logo |
 

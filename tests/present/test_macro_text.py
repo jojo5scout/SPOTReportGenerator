@@ -315,6 +315,15 @@ def test_top_categories_objects_and_mappings() -> None:
     assert t.top_categories(mc, [], 3) == "no category"
 
 
+def test_top_categories_reads_the_mentions_text_of_the_context() -> None:
+    # The render context passes the mentions of a shown category as formatted text.
+    mc = make_mc({})
+    cats = [{"key": "stress", "mentions": "30"}, {"label": "Alpha", "mentions": "12"}]
+    assert t.top_categories(mc, cats, 3) == "Stress (30 mentions) as well as Alpha (12)"
+    with pytest.raises(MacroError, match="whole number"):
+        t.top_categories(mc, [{"label": "Alpha", "mentions": "<5"}], 3)
+
+
 def test_top_categories_sorts_by_mentions() -> None:
     mc = make_mc({})
     cats = [
@@ -329,7 +338,7 @@ def test_top_categories_errors() -> None:
     with pytest.raises(MacroError, match="unknown"):
         t.top_categories(mc, [{"key": "unknown", "mentions": 9}], 1)
     with pytest.raises(MacroError, match="mentions"):
-        t.top_categories(mc, [{"label": "x", "mentions": "9"}], 1)
+        t.top_categories(mc, [{"label": "x", "mentions": "9.5"}], 1)
 
 
 # -- help labels ---------------------------------------------------------------------

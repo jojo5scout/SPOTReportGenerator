@@ -1032,7 +1032,8 @@ the report (`decimal_separator`, `.` or `,`, default `.`) are set here and nowhe
 check of section 9, so the configured minimum also applies to it.
 
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
-conclusion (name, scope, contact), shared by all schools of a canton.
+conclusion (name, scope, contact), shared by all schools of a canton, and optionally the
+canton's name as printed (`name`; without it the templates get the canton key).
 
 **Wishes file**. SPOT's manual review of the `ANGE2` answers (D14) produces
 `wishes.yaml` per wave: schema version, number of persons with a text, number of
