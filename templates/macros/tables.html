@@ -13,6 +13,16 @@
 <td class="num">{% if c.kind == "dash" %}<span class="dash">{{ c.text }}</span>{% elif c.kind == "lt5" %}<span class="lt5">{{ c.text }}</span>{% else %}{{ c.text }}{% endif %}{% if c.size %} <span class="n">{{ c.size }}</span>{% endif %}</td>
 {%- endmacro %}
 
+{# A number cell of a hand-written table: `text` is what a value macro returned (count,
+   kp, pct, cell, mcell, ...). A leading "<5" and a dash get the classes of the crosstab
+   cells, a trailing "(n = ...)" the class `n`. Import the file to use it:
+     {% import "macros/tables.html" as t %} ... {{ t.num_td(kp("...")) }} #}
+{% macro num_td(text) -%}
+{%- set text = text | string -%}
+{%- set head, sep, size = text.partition(" (n = ") -%}
+<td class="num">{% if head == "<5" %}<span class="lt5">{{ head }}</span>{% elif head == "–" %}<span class="dash">{{ head }}</span>{% else %}{{ head }}{% endif %}{% if sep %} <span class="n">(n = {{ size }}</span>{% endif %}</td>
+{%- endmacro %}
+
 {# `table` is a Crosstab (present/macro_tables.py). The footnote is part of the table
    block and appears only if a cell shows "<5". #}
 {% macro crosstab(table, caption=none) -%}

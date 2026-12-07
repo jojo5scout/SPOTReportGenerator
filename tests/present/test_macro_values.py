@@ -32,6 +32,7 @@ def metrics() -> dict[str, Metric]:
         "m.d.small": dist(A=2, B=8),
         "m.d.hidden": dist(A=4, B=5),
         "m.s.ok": summ(576, 25.64, 6.04),
+        "m.s.half": summ(576, 21.95, 6.0),
         "m.s.hidden": summ(9, 20.0),
         "m.s.one": summ(1, 3.0, None),
         "m.s.empty": summ(0, None),
@@ -275,6 +276,17 @@ def test_raw_helpers_return_numbers_for_conditions(mc) -> None:  # noqa: ANN001
     assert v.count_sum_raw(mc, [("m.p.one", None), ("m.d.group", "HNEIN")]) == 4
     assert v.sd_raw(mc, "m.s.ok") == pytest.approx(6.04)
     assert v.sd_raw(mc, "m.s.one") is None
+
+
+def test_mean_raw_is_the_shown_mean_for_conditions(mc) -> None:  # noqa: ANN001
+    assert v.mean_raw(mc, "m.s.ok") == pytest.approx(25.6)
+    assert v.mean_raw(mc, "m.s.half") == pytest.approx(22.0)  # half-up, not to even
+    assert v.mean_raw(mc, "m.s.hidden") is None
+    assert v.mean_raw(mc, "m.s.empty") is None
+    with pytest.raises(v.RawValueError):
+        str(v.mean_raw(mc, "m.s.ok"))
+    difference = v.mean_raw(mc, "m.s.ok") - 24.7
+    assert v.num(mc, abs(difference), 1) == "0.9"
 
 
 def test_raw_numbers_cannot_be_printed(mc) -> None:  # noqa: ANN001

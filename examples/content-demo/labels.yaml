@@ -415,7 +415,7 @@ FIGURES:
       burdened: "Platzhalter Gruppe B"
     axis: "Platzhalter Summenwert"
     references:
-      - {key: demo_study_b, field: mean, label: "Platzhalter A"}
-      - {key: demo_study_a, field: male, label: "Platzhalter B"}
+      - {key: demo_study_c, field: mean, label: "Platzhalter A"}
+      - {key: demo_study_d, field: mean, label: "Platzhalter B"}
   wishes:
     axis: "Platzhalter Anzahl Nennungen"

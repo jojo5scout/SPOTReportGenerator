@@ -67,7 +67,9 @@ Layout and structure
         design for inline SVG, which cannot read CSS custom properties in WeasyPrint.
     ``cover``
         ``variant`` (``"A"`` or ``"B"``), ``title``, ``subtitle``, ``meta`` (a list of
-        ``(label, value)`` rows), ``logo_uri`` and ``logo_alt`` (``None`` without a
+        ``(label, value)`` rows, used unless the content pack has the template
+        ``meta_template``, ``reports/<type>/cover_meta.html``, which writes the rows
+        itself with the macros), ``logo_uri`` and ``logo_alt`` (``None`` without a
         logo), ``photo_uri`` (variant B only), ``draft_pill`` and ``draft_tagline``.
     ``toc_title``, ``draft_placeholder``
         the heading of the table of contents; the text that replaces the content of a
@@ -420,6 +422,7 @@ def build_context(
                 (text.fieldwork_end_label, end_text),
                 (text.report_date_label, report_text),
             ],
+            "meta_template": f"reports/{definition.report_type}/cover_meta.html",
             "logo_uri": None if pack.logo is None else pack.logo.resolve().as_uri(),
             "logo_alt": text.logo_alt,
             "photo_uri": (

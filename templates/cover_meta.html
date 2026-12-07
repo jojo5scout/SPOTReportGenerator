@@ -1,0 +1,4 @@
+{#- Default rows of the cover table (cover.html): the rows of cover.meta. A content pack
+   replaces them with reports/<type>/cover_meta.html. -#}
+{% for label, value in cover.meta %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}

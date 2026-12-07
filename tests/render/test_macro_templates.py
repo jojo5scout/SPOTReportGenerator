@@ -543,3 +543,28 @@ def test_the_scan_would_find_a_round(tmp_path: Path) -> None:
     assert pattern.search("{{ x | round(1) }}")
     assert pattern.search("{{ round(x) }}")
     assert not pattern.search("{{ ground }} {{ rounded }}")
+
+
+@pytest.mark.parametrize(
+    ("value", "cell"),
+    [
+        ("148 (25 %)", '<td class="num">148 (25 %)</td>'),
+        ("<5", '<td class="num"><span class="lt5">&lt;5</span></td>'),
+        ("\N{EN DASH}", '<td class="num"><span class="dash">\N{EN DASH}</span></td>'),
+        (
+            "<5 (n = 59)",
+            '<td class="num"><span class="lt5">&lt;5</span> '
+            '<span class="n">(n = 59)</span></td>',
+        ),
+        (
+            "25 % (n = 86)",
+            '<td class="num">25 % <span class="n">(n = 86)</span></td>',
+        ),
+    ],
+)
+def test_num_td_marks_small_counts_dashes_and_group_sizes(
+    tmp_path: Path, value: str, cell: str
+) -> None:
+    source = '{% import "macros/tables.html" as t %}{{ t.num_td(value) }}'
+    out = render(tmp_path, source, context(value=value))
+    assert out.strip() == cell

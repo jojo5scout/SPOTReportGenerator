@@ -1,0 +1,21 @@
+{#- Placeholder version of the content pack's _words.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
+{% macro people(id, cat=none, noun="Platzhalter") -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if k >= 5 -%}{{ kp(id, cat) | replace(" (", " " ~ noun ~ " (", 1) }}
+{%- elif k > 0 -%}Platzhalter [k_gt_0] 5 {{ noun }}
+{%- else -%}Platzhalter [else_k_gt_0] {{ noun }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro number(id, cat=none) -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if k >= 5 -%}{{ count(id, cat) }}
+{%- elif k > 0 -%}Platzhalter [k_gt_0] 5
+{%- else -%}Platzhalter [else_k_gt_0]
+{%- endif -%}
+{%- endmacro %}
+
+{% macro cap(text) -%}
+{%- set text = text | string -%}{{ text[:1] | upper }}{{ text[1:] }}
+{%- endmacro %}

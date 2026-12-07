@@ -10,7 +10,7 @@ and the label sections are documented in ``macro_context``.
 
 Registered globals (the template's names)
     Values: ``count pct kp pk pk_sum kp_words cell n mean sd median mcell num ref_pct``.
-    Raw helpers (conditions only): ``count_raw sd_raw count_sum_raw``.
+    Raw helpers (conditions only): ``count_raw sd_raw mean_raw count_sum_raw``.
     Sums and free denominators: ``count_sum pct_sum_of kp_sum_of pct_of kp_of kp_not
     kp_of_all``.
     Comparison: ``cmp_share cmp_mean effect effect_value share_phrase gender_sentence
@@ -79,6 +79,7 @@ _CONTEXT_GLOBALS: dict[str, Callable[..., Any]] = {
     "ref_pct": macro_values.ref_pct,
     # raw helpers
     "count_raw": macro_values.count_raw,
+    "mean_raw": macro_values.mean_raw,
     "sd_raw": macro_values.sd_raw,
     "count_sum_raw": macro_values.count_sum_raw,
     # sums and free denominators

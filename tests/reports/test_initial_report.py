@@ -73,8 +73,10 @@ def test_the_demo_pack_has_exactly_these_templates() -> None:
     on_disk = {
         p.relative_to(DEMO_PACK).as_posix()
         for p in (DEMO_PACK / "reports" / "initial").glob("*.html")
+        if not p.name.startswith("_")  # partials imported by the chapters
     }
-    assert on_disk == set(INITIAL_REPORT.templates)
+    cover_rows = "reports/initial/cover_meta.html"
+    assert on_disk == {*INITIAL_REPORT.templates, cover_rows}
 
 
 def test_the_demo_pack_has_a_title_for_every_heading() -> None:
@@ -100,7 +102,9 @@ def test_metrics_of_the_parts_are_listed_once_in_report_order() -> None:
     assert definition.required_metrics() == ("x.y.z", "x.y.w", "q.r.s")
     assert definition.missing_metrics(["x.y.z", "other"]) == ("q.r.s", "x.y.w")
     assert definition.missing_metrics(definition.required_metrics()) == ()
-    assert INITIAL_REPORT.required_metrics() == ()  # the chapter tasks fill them in
+    parts = (*INITIAL_REPORT.chapters, *INITIAL_REPORT.appendices)
+    listed = [m for part in parts for m in part.metrics]
+    assert INITIAL_REPORT.required_metrics() == tuple(dict.fromkeys(listed))
 
 
 @pytest.mark.parametrize("key", ["", "Core", "1core", "core-x", "a b", "kernä"])

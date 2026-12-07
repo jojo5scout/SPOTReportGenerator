@@ -66,6 +66,7 @@ def demo_context(
     manifest: dict[str, Any] | None = None,
     privacy: PrivacyConfig | None = None,
     figures: dict[str, str] | None = None,
+    metrics: MetricSet | None = None,
 ) -> dict[str, Any]:
     school = load_school_config(pack_dir, "demo")
     return build_context(
@@ -75,7 +76,7 @@ def demo_context(
         pack=load_pack_config(pack_dir),
         labels=labels or load_labels(pack_dir),
         references=load_references(pack_dir),
-        metrics=METRICS,
+        metrics=METRICS if metrics is None else metrics,
         privacy=privacy or PrivacyConfig(),
         content_dir=pack_dir,
         report_date=date(2026, 12, 6),

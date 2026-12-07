@@ -2,19 +2,16 @@
    Included by report.html. No words here: every text comes from the context.
      cover.variant    "A" or "B"
      cover.title, cover.subtitle
-     cover.meta       list of (label, value) rows
+     cover.meta       list of (label, value) rows: the default rows
+     cover.meta_template  the content pack's template of the rows (reports/<type>/
+                      cover_meta.html); if it exists it replaces the default rows and
+                      writes <tr><th>label</th><td>value</td></tr> with the macros
      cover.logo_uri   file URL of the logo, or none
      cover.logo_alt   alternative text of the logo
      cover.photo_uri  file URL of the photo (variant B)
      draft            true for a draft: the marker at the bottom of the cover
      cover.draft_pill, cover.draft_tagline   the words of that marker
 -#}
-{% macro meta_table(rows) -%}
-<div class="cover-body"><table class="cover-meta">
-{% for label, value in rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>
-{% endfor %}</table></div>
-{%- endmacro %}
-
 {% macro logo(cover) -%}
 {% if cover.logo_uri %}<img class="cover-logo" alt="{{ cover.logo_alt }}" src="{{ cover.logo_uri }}">{% endif %}
 {%- endmacro %}
@@ -31,7 +28,9 @@
 <h1>{{ cover.title }}</h1>
 <p class="subtitle">{{ cover.subtitle }}</p>
 </div>
-{{ meta_table(cover.meta) }}
+<div class="cover-body"><table class="cover-meta">
+{% include [cover.meta_template, "cover_meta.html"] %}
+</table></div>
 {{ draft_marker(cover) }}
 </section>
 {% else %}
@@ -43,7 +42,9 @@
 <p class="subtitle">{{ cover.subtitle }}</p>
 </div>
 </div>
-{{ meta_table(cover.meta) }}
+<div class="cover-body"><table class="cover-meta">
+{% include [cover.meta_template, "cover_meta.html"] %}
+</table></div>
 {{ draft_marker(cover) }}
 </section>
 {% endif %}
