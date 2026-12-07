@@ -8,6 +8,7 @@ import pytest
 
 from spot_report.contentpack import (
     ContentPackError,
+    PackSettings,
     load_canton_config,
     load_pack_config,
 )
@@ -75,6 +76,22 @@ def test_malformed_canton(
 # --- pack.yaml ----------------------------------------------------------------------
 
 
+def test_settings_of_the_demo_pack(demo_pack: Path) -> None:
+    assert load_pack_config(demo_pack).settings == PackSettings(10, ".")
+
+
+def test_settings_default_without_the_section(demo_pack: Path, edit: Edit) -> None:
+    edit("pack.yaml", lambda doc: doc.pop("settings"))
+    assert load_pack_config(demo_pack).settings == PackSettings(10, ".")
+
+
+def test_settings_keys_are_each_optional(demo_pack: Path, edit: Edit) -> None:
+    edit("pack.yaml", lambda doc: doc.update(settings={"decimal_separator": ","}))
+    assert load_pack_config(demo_pack).settings == PackSettings(10, ",")
+    edit("pack.yaml", lambda doc: doc.update(settings={"min_group_size": 12}))
+    assert load_pack_config(demo_pack).settings == PackSettings(12, ".")
+
+
 def test_pack_without_logo(demo_pack: Path, edit: Edit) -> None:
     edit("pack.yaml", lambda doc: doc.pop("logo"))
     assert load_pack_config(demo_pack).logo is None
@@ -94,6 +111,22 @@ def test_pack_without_logo(demo_pack: Path, edit: Edit) -> None:
         (lambda d: d.update(logo="missing.svg"), "logo"),
         (lambda d: d.update(logo="../logo.svg"), "logo"),
         (lambda d: d.update(extra=1), "document"),
+        (lambda d: d.update(settings="x"), "settings"),
+        (lambda d: d.update(settings={"other": 1}), "settings"),
+        (lambda d: d.update(settings={"min_group_size": 9}), "settings.min_group_size"),
+        (lambda d: d.update(settings={"min_group_size": 0}), "settings.min_group_size"),
+        (
+            lambda d: d.update(settings={"min_group_size": "10"}),
+            "settings.min_group_size",
+        ),
+        (
+            lambda d: d.update(settings={"min_group_size": True}),
+            "settings.min_group_size",
+        ),
+        (
+            lambda d: d.update(settings={"decimal_separator": ";"}),
+            "settings.decimal_separator",
+        ),
     ],
 )
 def test_malformed_pack_config(

@@ -4,3 +4,8 @@ contact:
   name: "Platzhalter Kontaktperson"
   email: "kontakt@example.org"
 logo: "logo.svg"
+# Report settings (the one place for them): minimum group size of rule 1 (at least
+# 10) and the decimal separator of numbers in the report ("." or ",").
+settings:
+  min_group_size: 10
+  decimal_separator: "."

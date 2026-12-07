@@ -15,12 +15,14 @@ Schema (all keys required)::
         mentions: <integer >= 0>
         examples: [<string>, ...]        # paraphrased; may be empty
 
-Checks, all of them following from this definition: types, non-negative integers,
-unique category keys, ``mentions_total`` equal to the sum of the categories'
-``mentions``, and (:func:`check_against_yes_answers`) ``persons_with_text`` at most
-the number of yes answers to ``ANGE1`` (the follow-up text question is shown only after
-a yes and is not mandatory). The caller counts the yes answers from the responses; this
-module never reads responses.
+Checks: types, non-negative integers, unique category keys, ``mentions_total`` equal
+to the sum of the categories' ``mentions`` and at least ``persons_with_text`` (every
+person with a text has at least one mention; decided by Johannes on 2026-12-07),
+(:func:`check_against_yes_answers`) ``persons_with_text`` at most the number of yes
+answers to ``ANGE1`` (the follow-up text question is shown only after a yes and is not
+mandatory), and (:func:`check_category_keys`) every category key known to
+``WISH_CATEGORIES`` of ``labels.yaml``. The caller counts the yes answers from the
+responses and passes the known keys; this module never reads responses or labels.
 
 Messages name the file, the field path (``categories[2].mentions``) and counts. They
 never contain a category key, an example or any other value from the file, and an
@@ -29,6 +31,7 @@ unexpected key is reported by count only.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +44,7 @@ __all__ = [
     "Wishes",
     "WishesError",
     "check_against_yes_answers",
+    "check_category_keys",
     "load_wishes",
     "parse_wishes",
 ]
@@ -109,6 +113,11 @@ def parse_wishes(data: object, *, file_name: str = "wishes.yaml") -> Wishes:
             "mentions_total",
             f"({total}) must equal the sum of the categories' mentions ({summed})",
         )
+    if total < persons:
+        raise check.fail(
+            "mentions_total",
+            f"({total}) must be at least persons_with_text ({persons})",
+        )
     return Wishes(
         schema_version=version,
         persons_with_text=persons,
@@ -153,4 +162,25 @@ def check_against_yes_answers(
         raise WishesError(
             f"{file_name}: persons_with_text ({wishes.persons_with_text}) is greater "
             f"than the number of yes answers to {SUGGESTION_QUESTION} ({yes_count})"
+        )
+
+
+def check_category_keys(
+    wishes: Wishes, known: Iterable[str], *, file_name: str = "wishes.yaml"
+) -> None:
+    """Raise :class:`WishesError` if a category key is not in ``known``.
+
+    ``known`` are the keys of ``WISH_CATEGORIES`` in ``labels.yaml``. The message names
+    the positions of the unknown keys and their number, never a key.
+    """
+    allowed = set(known)
+    unknown = [
+        f"categories[{index}].key"
+        for index, category in enumerate(wishes.categories)
+        if category.key not in allowed
+    ]
+    if unknown:
+        raise WishesError(
+            f"{file_name}: {len(unknown)} category key(s) have no entry in "
+            f"WISH_CATEGORIES of labels.yaml: {', '.join(unknown)}"
         )

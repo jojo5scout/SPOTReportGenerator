@@ -22,7 +22,12 @@ from spot_report.contentpack.errors import (
     MissingWaveError,
 )
 from spot_report.contentpack.labels import Labels, load_labels
-from spot_report.contentpack.pack import Contact, PackConfig, load_pack_config
+from spot_report.contentpack.pack import (
+    Contact,
+    PackConfig,
+    PackSettings,
+    load_pack_config,
+)
 from spot_report.contentpack.references import References, load_references
 from spot_report.contentpack.school import (
     LEVELS,
@@ -48,6 +53,7 @@ __all__ = [
     "MissingSchoolConfigError",
     "MissingWaveError",
     "PackConfig",
+    "PackSettings",
     "References",
     "SchoolConfig",
     "ServicesMode",

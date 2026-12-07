@@ -67,13 +67,14 @@ from spot_report.ingest import (
     read_responses,
     validate,
 )
-from spot_report.ingest.wishes import Wishes
+from spot_report.ingest.wishes import Wishes, check_category_keys
 from spot_report.metrics import METRICS_VERSION
 from spot_report.metrics.compute import compute_metrics
 from spot_report.metrics.demography import RESPONDENTS_ID
 from spot_report.metrics.types import Count, Metric, MetricError, MetricSet, Proportion
 from spot_report.metrics.wishes import SUGGESTION_ID, SUGGESTION_QUESTION
 from spot_report.present.context import build_context
+from spot_report.present.formatting import NumberFormat
 from spot_report.present.macro_context import MacroError
 from spot_report.present.macros import install_report_helpers
 from spot_report.present.privacy import PrivacyConfig, SchoolTooSmallError
@@ -300,7 +301,19 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
     respondents = metrics[RESPONDENTS_ID]
     assert isinstance(respondents, Count)
     run.log(f"respondents: {respondents.n}")
-    privacy = PrivacyConfig()  # min_group_size 10; not configurable yet (open question)
+    # The settings of the content pack (pack.yaml) decide the minimum group size of the
+    # whole-school check, so the pack configuration is read first.
+    try:
+        pack_config = load_pack_config(request.content_dir)
+    except ContentPackError as exc:
+        raise BuildError(EXIT_INVALID_INPUT, str(exc)) from None
+    settings = pack_config.settings
+    privacy = PrivacyConfig(min_group_size=settings.min_group_size)
+    number_format = NumberFormat(decimal_sep=settings.decimal_separator)
+    run.log(
+        f"settings: min_group_size={settings.min_group_size} "
+        f"decimal_separator={settings.decimal_separator}"
+    )
     try:
         privacy.check_school(respondents.n)
     except SchoolTooSmallError as exc:
@@ -309,8 +322,12 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
     wishes = _wishes(request, manifest, bundle_dir, metrics.get(SUGGESTION_ID), run)
 
     try:
-        pack_config = load_pack_config(request.content_dir)
         labels = load_labels(request.content_dir)
+        if wishes is not None:
+            try:
+                check_category_keys(wishes, labels.wish_categories)
+            except WishesError as exc:
+                raise BuildError(EXIT_INVALID_INPUT, str(exc)) from None
         references = load_references(request.content_dir)
         school = load_school_config(request.content_dir, school_id)
         canton = load_canton_config(request.content_dir, school.canton)
@@ -329,6 +346,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
             draft=request.draft,
             wishes=wishes,
             definition=INITIAL_REPORT,
+            number_format=number_format,
             assets_url=templates_base_url(),
         )
     except ContentPackError as exc:
