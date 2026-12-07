@@ -539,8 +539,10 @@ snapshots. `comparable_since` (ADR 0005 §3.8, Q8) is the first questionnaire ve
 whose numbers are comparable under the id, set for ids whose questions changed meaning
 between versions: the absence ids get `2026.2` (roadmap R64), and so does every id whose
 `items` include a column of `DIAGQ0` or `DIAGQ3` (`DIAGQ0` gained "prefer not to answer",
-`DIAGQ3` asks about current treatment with changed options; decided 2026-12-06), which
-`default_registry` applies when it assembles the domains; the default `None` means
+`DIAGQ3` asks about current treatment with changed options; decided 2026-12-06), and
+the two ids `symptoms.phq9.cutoff10.depression_diagnosis` and
+`symptoms.gad7.cutoff10.anxiety_diagnosis`, which rest on `DIAGQ1` only (decided
+2026-12-07); `default_registry` applies this when it assembles the domains; the default `None` means
 "the same as `since`", and `MetricDefinition.comparable_from` returns the effective
 version. It is validated like `since`; versions are not ordered by the registry. The
 comparison engine reads it (R46).

@@ -86,6 +86,8 @@ def test_ids_resting_on_diagq0_or_diagq3_are_comparable_since_2026_2(
         "symptoms.combined.burdened.not_diagnosed_no",
         "symptoms.impairment.cutoff2.burdened_not_diagnosed",
         "demography.gender.female.burdened_not_diagnosed",
+        "symptoms.phq9.cutoff10.depression_diagnosis",
+        "symptoms.gad7.cutoff10.anxiety_diagnosis",
     ],
 )
 def test_named_diagnosis_ids_are_comparable_since_2026_2(
@@ -102,7 +104,7 @@ def test_named_diagnosis_ids_are_comparable_since_2026_2(
     [
         "demography.respondents.count",
         "symptoms.combined.burdened",
-        "symptoms.phq9.cutoff10.depression_diagnosis",
+        "symptoms.phq9.cutoff10",
     ],
 )
 def test_ids_not_resting_on_diagq0_or_diagq3_keep_their_since(

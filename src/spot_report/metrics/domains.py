@@ -14,7 +14,10 @@ whose ``items`` include a column of ``DIAGQ0`` or ``DIAGQ3`` is comparable only 
 questionnaire 2026.2 (``comparable_since``, ADR 0005 §3.8). With 2026.2, ``DIAGQ0``
 gained "prefer not to answer" and ``DIAGQ3`` asks about current treatment with changed
 options, so every number that rests on them changed meaning (decided by Johannes on
-2026-12-06). An id that already sets ``comparable_since`` keeps its value.
+2026-12-06). The same holds for the ids in :data:`DIAGNOSIS_CUTOFF_IDS`, which rest on
+``DIAGQ1`` only (the diagnosis option ticked) but describe the same group of persons
+with a diagnosis (decided by Johannes on 2026-12-07). An id that already sets
+``comparable_since`` keeps its value.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "CHANGED_IN_2026_2",
+    "DIAGNOSIS_CUTOFF_IDS",
     "DOMAINS",
     "default_registry",
 ]
@@ -65,6 +69,12 @@ DOMAINS: tuple[ModuleType, ...] = (
 CHANGED_IN_2026_2: tuple[str, ...] = ("DIAGQ0", "DIAGQ3")
 COMPARABLE_SINCE_2026_2 = "2026.2"
 
+#: Ids that rest on ``DIAGQ1`` only and are comparable since 2026.2 all the same.
+DIAGNOSIS_CUTOFF_IDS: tuple[str, ...] = (
+    "symptoms.phq9.cutoff10.depression_diagnosis",
+    "symptoms.gad7.cutoff10.anxiety_diagnosis",
+)
+
 
 def default_registry(spec: QuestionnaireSpec) -> MetricRegistry:
     """The registry of all metrics of all domains for ``spec`` (duplicate ids raise)."""
@@ -82,7 +92,7 @@ def _with_comparability(definition: MetricDefinition) -> MetricDefinition:
     """``definition``, comparable since 2026.2 if it rests on a changed question."""
     if definition.comparable_since is not None:
         return definition
-    if any(
+    if definition.id in DIAGNOSIS_CUTOFF_IDS or any(
         _rests_on(item, question)
         for item in definition.items
         for question in CHANGED_IN_2026_2
