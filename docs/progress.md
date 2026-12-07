@@ -45,7 +45,7 @@ the prototype computes the same number. Recorded deviations: R65 (42, legacy: ST
 1 and 3 reversed) and R64 (12, prototype: absence buckets by burden group among those
 who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal).
 
-## Stage 3 (presentation foundation): done except R51
+## Stage 3 (presentation foundation): done
 
 | Task | State | PR | Issue |
 |---|---|---|---|
@@ -58,7 +58,7 @@ who answered `FEHLTAGQ1` instead of the whole group; the bucket counts are equal
 | R27 Chart style and chart helpers | done (palette approved 2026-12-06) | #117 | #103 |
 | R28 PDF pipeline, `build` and demo content pack | done | #118 | #104 |
 | R29 Report definition and context | done | #120 | #105 |
-| R51 Content pack v3 (private repository) | waiting for Johannes's review | SPOTReportContent#1 | #106 |
+| R51 Content pack v3 (private repository) | done (approved 2026-12-07) | SPOTReportContent#1 | #106 |
 
 Also merged: #107 (dependencies `jinja2`, `weasyprint`, `matplotlib` and the empty
 packages `present` and `render`, so that parallel tasks do not conflict in `uv.lock`),
@@ -81,8 +81,77 @@ in the private repository). Architecture changes proposed by the tasks are colle
 their pull requests ("Architecture follow-up") and applied in one docs pull request,
 because `docs/architecture.md` is a shared file.
 
+## Stage 4 (figures and chapters): done, content pull requests waiting for review
+
+| Task | State | PR | Issue |
+|---|---|---|---|
+| R72 Figures of chapters 4 and 5 | done | #137 | #127 |
+| R73 Figures of chapters 6 and 7 | done | #137 | #128 |
+| R74 Figure of chapter 8 (wishes file) | done | #137 | #129 |
+| R75 Cover and chapters 1 to 3 | done | #138 | #130 |
+| R76 Chapter 4 psychological burden | done | #139 | #131 |
+| R77 Chapter 5 help, diagnoses and stigma | done | #140 | #132 |
+| R78 Chapters 6 and 7 school life and resilience | done | #141 | #133 |
+| R79 Chapters 8 and 9 wishes and conclusion | done | #142 | #134 |
+| R80 Appendices A, B, D and E | done | #143 | #135 |
+| R39 References appendix (C and F), reference-key check | done | #143 | #136 |
+
+Before the stage, the answers of Johannes to the stage 3 questions (2026-12-07) were
+applied: rule A on the printed whole percentages, rule D on the rounded share (#123);
+HarfBuzz-Subset, a working demo command and exit code 2 as final (#124);
+`comparable_since` `2026.2` for the two `*_diagnosis` cut-off ids (#125); `min_group_size`
+and `decimal_separator` in the `settings` of `pack.yaml`, and the checks of the wishes
+file (#126); R51 merged in the content repository (SPOTReportContent#1).
+
+The chapter and appendix templates are in the private content repository, as stacked
+pull requests that Johannes reviews and merges (not merged by the orchestrator):
+SPOTReportContent#2 (figure labels, example wishes file) ← #3 (cover, chapters 1–3) ←
+#4 (chapter 4) ← #5 (chapter 5) ← #6 (chapters 6, 7) ← #7 (chapters 8, 9) ← #8
+(appendices). Each lists where it deviates from `report-v3-template.md`.
+
+`main` after #143: 2674 tests pass; ruff and format check clean.
+
+**Full build (2026-12-07).** `spot-report build` with the 600-response fixture, the
+example school `gymnasium-beispiel`, the content pack of SPOTReportContent#8 (all
+content pull requests) and its example wishes file: exit code 0, 0 warnings, 35 pages
+(the design has 34), cover variant A (the example school has no photo).
+
+**Comparison with the 34 design pages.** Text, numbers and layout were compared block by
+block. Everything else matches.
+- Cover and appendix A: the fieldwork period shows only its end, because `build` has no
+  fieldwork start. The contact is the one of `pack.yaml` (decided in R51), not the
+  design's placeholder.
+- Table 3: the design shows 80 girls (GAD-7), 26 boys (PHQ-9) and 18 boys (GAD-7) at 10
+  or more points; the report shows 79, 25 and 19, which are also the prototype's numbers
+  (`tests/fixtures/expected/synthetic_2026_2_600.json`). The shares are equal.
+- 4.3, group without diagnosis: the design says the group differs little from the
+  diagnosed group in absences and impairment; rule A gives "less often" for absences
+  (55 % against 60 %) and "similarly often" for impairment (35 % against 37 %).
+- Chapter 7 and table 9: a five-digit reference sample size has a thousands separator
+  in the design and none in the report (counts have no separator, R25).
+- Chapter 8: the design says the answers contain "two" suggestions, the template (and
+  the report) "several".
+- Table A4: the two rows with «<5» that follow each other are ordered by their exact
+  counts; the design has the opposite order.
+- Layout: pages 3–11 start exactly as in the design. In 4.5 the help box (kept
+  together) no longer fits on page 11, so chapter 5 starts on page 13 and every later
+  page is one page later than in the design. The callout title has no icon. The
+  crosstab tables of appendix E have no `id`. Links in the bibliography are plain text.
+
 ## Notes for the next session
 
+- Stage 4 conventions: the demo templates in `examples/content-demo/reports/initial/`
+  carry the Jinja logic of the content pack's templates with every word a placeholder and
+  one `Platzhalter [marker]` per if/elif/else branch (`chapter_testkit.markers`); the
+  chapter tests check which variant is chosen. When a content template changes, its demo
+  must be regenerated the same way (the conversion script was a local helper, not in the
+  repository). Per-chapter metric lists in `reports/initial.py` were traced from a render.
+- `chapter_testkit.APPENDIX_TABLES` lists the A and E table keys with the appendix that
+  numbers them; a part rendered alone declares the others (and, for an appendix, the
+  figure keys), so cross-references resolve.
+- `build` checks before rendering that every reference value and bibliography section
+  the pack's templates use exists in `references.yaml` (`contentpack/reference_keys.py`).
+- Canton files may have `name` (printed name, `school.canton_name`).
 - Stage 3 interfaces for the chapter tasks of stage 4: the template context is built
   once in `present/context.py` (`CONTEXT_KEYS`; chapters add no keys); helpers take
   metric ids (`present/macro_*.py`, registered by `install_report_helpers`); words come
@@ -145,43 +214,34 @@ because `docs/architecture.md` is a shared file.
 
 ## Open questions
 
-- `comparable_since` (#109): `symptoms.phq9.cutoff10.depression_diagnosis` and
-  `symptoms.gad7.cutoff10.anxiety_diagnosis` rest on `DIAGQ1` only (option ticked;
-  `DIAGQ0` is not consulted), so they keep `comparable_since` unset. Should they also get
-  `2026.2`?
-- Medians (R25): `format_median` shows a whole number when the median is whole and one
-  decimal otherwise (e.g. `5.5`); the design pages show whole numbers only and the
-  reference script rounds to 0 digits. Keep, or always round to a whole number?
-- Wishes file (R71): the number of persons with a text must be at most the number of yes
-  answers to `ANGE1` (orchestrator's reading of "validated against the number of yes
-  answers": `ANGE2` is shown only after a yes and is not mandatory). Confirm? Not
-  implemented, because not documented: total mentions at least the persons with a text;
-  examples per category at most its mentions; every category key present in
-  `labels.yaml`; enrolment of 0.
-- Comparison rules (R69), implemented as noted, to confirm: rule A compares exact shares
-  (not the rounded whole percentages the reader sees); rules B and C between groups use
-  exact means (reference distances use the mean rounded to one decimal, ADR 0005 §3.12);
-  the minimum of 30 counts the valid answers `n` of the metric; rule C keys `very_small`,
-  `small`, `medium`, `large`.
-- Server: WeasyPrint needs `libharfbuzz-subset0` besides Pango for font subsetting (CI
-  installs it since #111); `CLAUDE.md`'s install line names only Pango. Should it be
-  extended?
-- Configuration (R26, R25): where `min_group_size` and the decimal separator are set;
-  so far `build` uses the defaults (10 and `.`).
-- `build` (R28): `result.json` is not written when the output directory cannot be
-  determined (unreadable manifest, unsafe school id or wave label; message on standard
-  error); command-line errors exit with argparse's code 2; the additional options
-  `--wishes`, `--school-name`, `--no-archive`, `--report-date`, `--draft`, `--out`;
-  archive and store are written before rendering (a rendering error keeps both).
-  Confirm?
-- Charts (R27): a group hidden by rule 1 shows "–" without its `n`. Confirm?
-- Macros (R70): which helpers the template still needs that are not in ADR 0005 A.4
-  (`top_diagnoses`, `range_text`, `level_gender_note`, `top_source`, `bibliography`
-  arguments), and the label sections R51 has to adopt (`LABEL_SECTIONS`).
-- Report definition (R29): subsections 4.1–4.5, 5.1–5.4, 6.1–6.2 and 9.1 as in ADR 0005
-  §2.4; appendices under one heading `appendix_title`; chapter numbers printed with two
-  digits as on the design pages; `wave.incomplete` is a raw number; metric lists per
-  chapter are still empty (filled by the chapter tasks).
-- Content pack (R51, SPOTReportContent#1): nine open points listed in its pull request;
-  it has to add the sections `REPORT` and `MONTHS` and the macro sections, and use R69's
-  keys in `SHARE_BANDS`.
+- Fieldwork start: the design shows a period from start to end. Should `build` get
+  `--fieldwork-start` (or the manifest carry it in every bundle)?
+- Chapter 6, V17: the sentence "they were also absent longer" follows only a "higher"
+  result; for "similar" and "lower" the long absences of the burdened group are named
+  without it. Is this the wording wanted?
+- 4.3 (V22): rule A gives "less often" for 55 % against 60 % (a difference of exactly 5
+  points); the design text says the groups differ little. Keep the rule?
+- Table 3: the design numbers (80, 26, 18) differ from the prototype's and the
+  generator's (79, 25, 19). Were the design numbers edited by hand?
+- Numbers with five digits in running text and tables (reference sample sizes): print a
+  thousands separator (space) as in the design? R25 prints counts without one.
+- Table A4: order the «<5» rows by their exact counts (as now) or in questionnaire
+  order (as in the design)?
+- Chapter 8: the number of themes in the text counts the themes shown (5 or more
+  mentions). Should themes below 5 mentions also be counted?
+- `references.yaml` does not link a reference group (`ref.<group>`) to its row in table
+  A1 or its bibliography entry, so «every value has a row and a citation» is part of the
+  content review. Add an optional `source` key to check it automatically?
+- The design's callout title has an svg icon, and its bibliography has links. Wanted in
+  the report?
+
+## What stage 5 (R38) needs
+
+- Johannes's review and merge of SPOTReportContent#2 to #8 (in this order), with the
+  deviation lists in each pull request.
+- Answers to the open questions above; the fieldwork start needs a small generator change
+  (option and manifest) if wanted.
+- Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
+  check the page breaks again against all 34 pages; check the figures page by page.
+- A build with a cover photo (variant B) from a school configuration, for approval.
+- Then Johannes's approval of the full report (R38 «done when»).
