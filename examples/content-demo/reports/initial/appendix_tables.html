@@ -5,3 +5,5 @@
 {{ headings.appendix_head(appendix) }}
 {% set number = tab("sought_by_level", appendix="E") %}
 {{ crosstab("help.need.sought", "share", "Platzhalter Tabelle " ~ number) }}
+{% set number = tab("crosstab_burdened", appendix="E") %}
+{{ crosstab("symptoms.combined.burdened", "share", "Platzhalter Tabelle " ~ number) }}

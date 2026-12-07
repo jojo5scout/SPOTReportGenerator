@@ -12,6 +12,8 @@ ref:
     n: 500
     mean: 20.0
     sd: 5.0
+    female: 35.0
+    male: 25.0
   demo_study_c:
     n: 2000
     mean_age: 14.0

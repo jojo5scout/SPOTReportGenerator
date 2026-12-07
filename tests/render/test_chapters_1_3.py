@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from spot_report.metrics.types import Distribution
 from spot_report.reports import INITIAL_REPORT
 from tests.present.context_testkit import DEMO_PACK, demo_context, manifest_data
 from tests.render.chapter_testkit import (
     blocks,
+    distribution,
     fixture_metrics,
     markers,
     only,
@@ -26,20 +26,6 @@ from tests.render.chapter_testkit import (
     summary,
     text,
 )
-
-
-def distribution(metric_id: str, **counts: int) -> Distribution:
-    """The fixture's distribution ``metric_id`` with some counts replaced."""
-    base = fixture_metrics()[metric_id]
-    assert isinstance(base, Distribution)
-    values = dict(zip(base.categories, base.counts, strict=True))
-    values.update(counts)
-    return Distribution(
-        categories=base.categories,
-        counts=tuple(values[c] for c in base.categories),
-        n_missing=base.n_missing,
-    )
-
 
 # --- the metric lists of the report definition ---------------------------------------
 
