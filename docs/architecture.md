@@ -974,7 +974,7 @@ Content pack structure (v3, ADR 0005 §4):
 
 ```
 content/
-├── pack.yaml               # SPOT contact, logo file, content pack version
+├── pack.yaml               # SPOT contact, logo file, content pack version, settings
 ├── reports/
 │   ├── initial/            # one template per chapter (<key>.html) and appendix
 │   │                       # (appendix_<key>.html) of reports/initial.py (v3)
@@ -1024,6 +1024,12 @@ read, listed in the docstring of `present/macro_context.py` (`LABEL_SECTIONS`).
 `templates/report.html` and `cover.html` contain structure only; every word comes from
 here.
 
+**Settings** (`settings` in `pack.yaml`). The minimum group size of rule 1
+(`min_group_size`, default 10, values below 10 rejected) and the decimal separator of
+the report (`decimal_separator`, `.` or `,`, default `.`) are set here and nowhere else
+(decided by Johannes on 2026-12-07). `build` reads `pack.yaml` before the whole-school
+check of section 9, so the configured minimum also applies to it.
+
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
 conclusion (name, scope, contact), shared by all schools of a canton.
 
@@ -1036,9 +1042,11 @@ original answers, and is validated against the number of yes answers to `ANGE1`.
 program reads only this file, never the free text. It is written after the draft report
 (section 2.1). Schema: `schema_version: 1`, `persons_with_text`, `mentions_total`,
 `categories` (`key`, `mentions`, `examples`). Checks: types, non-negative integers,
-unique keys, `mentions_total` equal to the sum of the categories' mentions, and
-`persons_with_text` at most the number of yes answers to `ANGE1` (the text question is
-shown only after a yes and is optional). Error messages name file, field and counts,
+unique keys, `mentions_total` equal to the sum of the categories' mentions and at least
+`persons_with_text`, `persons_with_text` at most the number of yes answers to `ANGE1`
+(the text question is shown only after a yes and is optional), and every category key
+present in `WISH_CATEGORIES` of `labels.yaml` (also in a draft); each failure is exit
+code 3. Error messages name file, field and counts,
 never a value from the file.
 
 **References.** `references.yaml` is the only source of reference values and citations
@@ -1078,7 +1086,7 @@ not part of the scope; any change to the rules requires approval by SPOT.
 
 1. **Minimum group size.** A subgroup is only shown if it has at least
    `min_group_size` valid answers (10, as in the reviewed report). Values below 10 are
-   rejected by the configuration. Below `min_group_size` answers for the whole school
+   rejected by the configuration (`settings.min_group_size` in `pack.yaml`, section 8). Below `min_group_size` answers for the whole school
    (10 by default), no report is produced: the whole-school threshold follows
    `min_group_size`, so it rises when the configuration is raised (decided by Johannes
    for SPOT on 2026-12-06; ADR 0006). The rule is implemented once in
@@ -1111,8 +1119,8 @@ Claude Design (print stylesheet and 34 example pages in the content pack) is the
 reference for classes, structure and look.
 
 - **Formatting**: all number formatting lives in `present/formatting.py`. Jinja filters
-  and macros and chart labels call these functions. Decimal separator is configurable,
-  default `.` (as in previous reports). Rounding is half-up, implemented with
+  and macros and chart labels call these functions. Decimal separator is configurable
+  (`settings.decimal_separator` in `pack.yaml`), default `.` (as in previous reports). Rounding is half-up, implemented with
   `decimal.Decimal` (Python's `round()` and Jinja's `round` filter round half to even,
   so templates never round themselves). Means are shown with one decimal, shares as
   whole percentages, dates in German format. `NumberFormat` (frozen dataclass:

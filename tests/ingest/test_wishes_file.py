@@ -20,6 +20,7 @@ from spot_report.ingest import (
     load_wishes,
     parse_wishes,
 )
+from spot_report.ingest.wishes import check_category_keys
 
 DEMO_FILE = (
     Path(__file__).resolve().parents[2] / "examples" / "content-demo" / "wishes.yaml"
@@ -56,7 +57,9 @@ def test_valid_document_is_parsed() -> None:
 
 
 def test_no_categories_with_zero_mentions_is_valid() -> None:
-    doc = document(lambda d: d.update(mentions_total=0, categories=[]))
+    doc = document(
+        lambda d: d.update(persons_with_text=0, mentions_total=0, categories=[])
+    )
     assert parse_wishes(doc).categories == ()
 
 
@@ -259,3 +262,36 @@ def test_load_wishes_checks_the_yes_count_when_given(tmp_path: Path) -> None:
 def test_invalid_yes_count_is_a_programming_error(yes_count: int) -> None:
     with pytest.raises(ValueError, match="yes_count"):
         check_against_yes_answers(parse_wishes(VALID), yes_count)
+
+
+# --- mentions against persons and category keys (decided 2026-12-07) ------------------
+
+
+def test_fewer_mentions_than_persons_with_text_is_rejected() -> None:
+    doc = document(lambda d: d.update(persons_with_text=10))
+    with pytest.raises(WishesError) as info:
+        parse_wishes(doc)
+    message = str(info.value)
+    assert message == (
+        "wishes.yaml: mentions_total (9) must be at least persons_with_text (10)"
+    )
+
+
+def test_as_many_mentions_as_persons_is_valid() -> None:
+    assert parse_wishes(document(lambda d: d.update(persons_with_text=9)))
+
+
+def test_known_category_keys_pass() -> None:
+    check_category_keys(parse_wishes(document()), ["alpha", "beta", "gamma"])
+
+
+def test_unknown_category_keys_are_named_by_position_only() -> None:
+    doc = document(lambda d: d["categories"][1].update(key=SECRET))
+    with pytest.raises(WishesError) as info:
+        check_category_keys(parse_wishes(doc), ["alpha"])
+    message = str(info.value)
+    assert message == (
+        "wishes.yaml: 1 category key(s) have no entry in WISH_CATEGORIES of "
+        "labels.yaml: categories[1].key"
+    )
+    assert SECRET not in message

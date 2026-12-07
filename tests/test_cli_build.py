@@ -447,6 +447,22 @@ def test_a_wish_category_without_a_label_is_invalid_input(
         encoding="utf-8",
     )
     assert run.build(capsys, "--wishes", str(wishes)) == 3
+    message = str(run.result["message"])
+    assert "WISH_CATEGORIES" in message
+    assert "categories[0].key" in message
+    assert "unknown_key" not in run.written_text()
+
+
+def test_an_unknown_wish_category_is_invalid_input_also_in_a_draft(
+    tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    wishes = tmp_path / "wishes.yaml"
+    wishes.write_text(
+        "schema_version: 1\npersons_with_text: 6\nmentions_total: 6\n"
+        "categories:\n  - {key: unknown_key, mentions: 6, examples: []}\n",
+        encoding="utf-8",
+    )
+    assert run.build(capsys, "--draft", "--wishes", str(wishes)) == 3
     assert "WISH_CATEGORIES" in str(run.result["message"])
 
 
@@ -578,6 +594,37 @@ def test_a_school_below_ten_respondents_gets_no_report(
     )
     assert not run.pdf.exists()
     assert not run.store.exists()
+
+
+def test_the_minimum_group_size_comes_from_the_content_pack(
+    tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_copy(tmp_path)
+    config = pack / "pack.yaml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(
+        text.replace("min_group_size: 10", "min_group_size: 12"), encoding="utf-8"
+    )
+    path = fixture_rows(tmp_path, SMALL, 11)
+    assert run.build(capsys, "--draft", responses=path, content=pack) == 4
+    assert run.result["message"] == (
+        "Too few respondents for a report: 11 valid, at least 12 required"
+    )
+    assert "settings: min_group_size=12 decimal_separator=." in run.written_text()
+
+
+def test_the_decimal_separator_comes_from_the_content_pack(
+    tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_copy(tmp_path)
+    config = pack / "pack.yaml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(
+        text.replace('decimal_separator: "."', 'decimal_separator: ","'),
+        encoding="utf-8",
+    )
+    assert run.build(capsys, "--draft", content=pack) == 0
+    assert "decimal_separator=," in run.written_text()
 
 
 def test_a_school_with_exactly_ten_respondents_gets_a_report(
