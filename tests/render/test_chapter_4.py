@@ -211,7 +211,7 @@ def test_v1_compares_girls_and_boys(w: object, m: object, marker: str | None) ->
 def test_the_reference_to_appendix_e_resolves_in_the_whole_report() -> None:
     html = render_report()
     chapter = section(html, 'id="chap-burden"', "</section>")
-    assert "Platzhalter E2 Platzhalter" in text(chapter)
+    assert "Platzhalter E4 Platzhalter" in text(chapter)
 
 
 # --- 4.4 impairment ------------------------------------------------------------------

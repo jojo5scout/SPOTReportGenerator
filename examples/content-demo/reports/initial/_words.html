@@ -31,6 +31,21 @@
 {%- endif -%}
 {%- endmacro %}
 
+{% macro of(id, cat=none) -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if k >= 5 -%}{{ count(id, cat) }} Platzhalter [k_ge_5] {{ n(id) }} ({{ pct(id, cat) }})
+{%- elif k > 0 -%}Platzhalter [k_gt_0] 5 Platzhalter {{ n(id) }}
+{%- else -%}0 Platzhalter [else_k_gt_0] {{ n(id) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro amount(value) -%}
+{%- if value >= 5 -%}{{ value | lt5 }}
+{%- elif value > 0 -%}Platzhalter [value_gt_0] 5
+{%- else -%}Platzhalter [else_value_gt_0]
+{%- endif -%}
+{%- endmacro %}
+
 {% macro cap(text) -%}
 {%- set text = text | string -%}{{ text[:1] | upper }}{{ text[1:] }}
 {%- endmacro %}

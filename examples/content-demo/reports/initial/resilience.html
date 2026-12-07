@@ -3,7 +3,7 @@
     every word is a placeholder. The real templates are in the private content pack. -#}
 {% import "macros/headings.html" as headings %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<p>Platzhalter: Siehe Tabelle {{ tab_ref("sought") }}.</p>
+<p>Platzhalter: Siehe Tabelle {{ tab_ref("help_seeking") }}.</p>
 {% for section in chapter.sections %}
 {{ headings.section_head(section) }}
 <p>Platzhalter: Text des Abschnitts {{ section.number }}.</p>

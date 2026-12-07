@@ -77,12 +77,12 @@ def test_the_draft_replaces_the_wishes_chapter_but_keeps_its_heading() -> None:
 
 def test_the_demo_report_uses_the_macros_with_numbering() -> None:
     html = render_html()
-    # tables 1 and 2 are in chapter 3, 3 to 6 in chapter 4; tab("sought") in
+    # tables 1 and 2 are in chapter 3, 3 to 6 in chapter 4; tab("help_seeking") in
     # chapter 5 is the seventh
-    assert "Platzhalter Tabelle 7" in html
-    assert "Siehe Tabelle 7" in html  # tab_ref("sought") in chapter 7
+    assert "Platzhalter 7:" in html
+    assert "Siehe Tabelle 7" in html  # tab_ref("help_seeking") in chapter 7
     assert "Platzhalter Tabelle E1" in html  # tab(..., appendix="E") in appendix E
-    assert "Platzhalter Tabelle E2" in html
+    assert "Platzhalter Tabelle E11" in html
     assert '<aside class="callout">' in html
     assert '<p class="lit-group">' in html  # bibliography
 

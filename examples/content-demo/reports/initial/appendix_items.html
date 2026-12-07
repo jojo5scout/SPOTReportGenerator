@@ -6,3 +6,6 @@
 <ol class="items">
 {% for item in labels.sbi_items_short %}<li><span class="ino">{{ loop.index }}</span><span class="itx">{{ item.short }}</span></li>
 {% endfor %}</ol>
+<div class="table-block keep"><table class="data"><caption>Platzhalter Tabelle {{ tab("diagnoses_list", appendix="A") }}</caption>
+{% for code in diagnosis_codes_sorted() %}<tr><td>{{ code }}</td><td class="num">{{ count("diagnoses.type." ~ code | lower) }}</td></tr>
+{% endfor %}</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
