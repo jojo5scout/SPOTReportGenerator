@@ -83,24 +83,49 @@ def test_rule_a_edge_of_five_percentage_points(
     assert cmp_share(a, b) == expected
 
 
-def test_rule_a_compares_exact_shares_not_rounded_ones() -> None:
-    # 39.5 % (79/200) and 34.6 % (173/500) differ by 4.9 pp; rounded to 40 % and 35 %
-    # they would differ by exactly 5 pp and no longer be "similar".
-    assert cmp_share(prop(79, 200), prop(173, 500)) == "similar"
+def test_rule_a_compares_the_printed_rounded_shares() -> None:
+    # 39.5 % (79/200) and 34.6 % (173/500) differ by 4.9 pp exactly, but the report
+    # prints 40 % and 35 %: 5 pp, so the sentence must not say "similar".
+    assert cmp_share(prop(79, 200), prop(173, 500)) == "higher"
+    assert cmp_share(prop(173, 500), prop(79, 200)) == "lower"
+    # 45.4 % (227/500) and 39.6 % (198/500) differ by 5.8 pp exactly; printed 45 % and
+    # 40 %: exactly 5 pp, not similar either.
+    assert cmp_share(prop(227, 500), prop(198, 500)) == "higher"
+    # 44.6 % (223/500) and 39.4 % (197/500) differ by 5.2 pp exactly; printed 45 % and
+    # 39 %: 6 pp.
+    assert cmp_share(prop(223, 500), prop(197, 500)) == "higher"
+    # 44.4 % (222/500) and 39.6 % (198/500): printed 44 % and 40 %, 4 pp: similar.
+    assert cmp_share(prop(222, 500), prop(198, 500)) == "similar"
+
+
+def test_rule_a_rounds_half_up_before_comparing() -> None:
+    # 44.5 % (89/200) is printed as 45 %, 40 % stays 40 %: exactly 5 pp.
+    assert cmp_share(prop(89, 200), prop(80, 200)) == "higher"
+    # 44.4 % (111/250) is printed as 44 %: 4 pp, similar.
+    assert cmp_share(prop(111, 250), prop(80, 200)) == "similar"
+
+
+def test_rule_a_shares_printed_as_below_one_percent_are_zero() -> None:
+    # 0.4 % is printed as "<1 %" (rounded 0); against 4 % that is 4 pp: similar.
+    assert cmp_share(prop(2, 500), prop(4, 100)) == "similar"
+    assert cmp_share(prop(2, 500), prop(5, 100)) == "lower"
 
 
 def test_rule_a_exactly_five_points_with_different_group_sizes() -> None:
-    # 45 % of 220 against 40 % of 60: exactly 5 pp, no floating-point noise involved.
+    # 45 % of 220 against 40 % of 60: exactly 5 pp.
     assert cmp_share(prop(99, 220), prop(24, 60)) == "higher"
     assert cmp_share(prop(24, 60), prop(99, 220)) == "lower"
     assert cmp_share(prop(27, 60), prop(24, 60)) == "higher"
-    assert cmp_share(prop(98, 220), prop(24, 60)) == "similar"
+    # 44.5 % (98/220) is printed as 45 %: exactly 5 pp against 40 %.
+    assert cmp_share(prop(98, 220), prop(24, 60)) == "higher"
+    # 44.1 % (97/220) is printed as 44 %: 4 pp.
+    assert cmp_share(prop(97, 220), prop(24, 60)) == "similar"
 
 
 def test_rule_a_clearly_similar_with_unequal_sizes() -> None:
-    assert cmp_share(prop(41, 100), prop(17, 40)) == "similar"  # 41 % and 42.5 %
-    assert cmp_share(prop(200, 400), prop(61, 120)) == "similar"  # 50 % and 50.8 %
-    assert cmp_share(prop(56, 101), prop(50, 100)) == "higher"  # 55.4 % and 50 %
+    assert cmp_share(prop(41, 100), prop(17, 40)) == "similar"  # 41 % and 43 %
+    assert cmp_share(prop(200, 400), prop(61, 120)) == "similar"  # 50 % and 51 %
+    assert cmp_share(prop(56, 101), prop(50, 100)) == "higher"  # 55 % and 50 %
 
 
 @pytest.mark.parametrize(
