@@ -52,6 +52,7 @@ from spot_report.contentpack import (
     load_references,
     load_school_config,
 )
+from spot_report.contentpack.reference_keys import check_template_references
 from spot_report.features import FeatureInputError, compute_features
 from spot_report.ingest import (
     ArchiveError,
@@ -332,6 +333,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
             except WishesError as exc:
                 raise BuildError(EXIT_INVALID_INPUT, str(exc)) from None
         references = load_references(request.content_dir)
+        check_template_references(request.content_dir, references)
         school = load_school_config(request.content_dir, school_id)
         canton = load_canton_config(request.content_dir, school.canton)
         figures = _figures(

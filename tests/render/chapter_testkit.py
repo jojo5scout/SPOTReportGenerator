@@ -45,11 +45,15 @@ FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_2026_2_6
 _BLANK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
 STUB_FIGURES = dict.fromkeys(FIGURE_KEYS, _BLANK_SVG)
 
-#: Table keys of the appendices (key, letter) that chapters refer to; a part rendered
-#: alone declares them after itself, so its references resolve.
-APPENDIX_TABLES: tuple[tuple[str, str], ...] = (
+#: Table keys of the appendices (key, letter, the appendix that numbers it) in the order
+#: of the report; a part rendered alone declares the keys of the other parts after
+#: itself, so its references resolve. Figure keys are declared for an appendix alone.
+APPENDIX_TABLES: tuple[tuple[str, str, str], ...] = (
+    ("ref_values", "A", "references"),
+    *((key, "A", "items") for key in ("sbi_items", "stig_items", "diagnoses_list")),
+    ("treatment", "A", "items"),
     *(
-        (key, "E")
+        (key, "E", "tables")
         for key in (
             "sources_detail",
             "absence_detail",
@@ -64,7 +68,6 @@ APPENDIX_TABLES: tuple[tuple[str, str], ...] = (
             "crosstab_res",
         )
     ),
-    ("diagnoses_list", "A"),
 )
 
 _ONE = "_one_part.html"
@@ -73,8 +76,10 @@ _ONE_TEMPLATE = (
     "{% include chapter.template %}{% endfor -%}"
     "{%- for appendix in appendices if appendix.key == only %}"
     "{% include appendix.template %}{% endfor -%}"
-    "{%- if only not in ('tables', 'items') %}{% for key, letter in appendix_tables %}"
-    "{% set _ = tab(key, appendix=letter) %}{% endfor %}{% endif -%}"
+    "{%- for key, letter, owner in appendix_tables if owner != only %}"
+    "{% set _ = tab(key, appendix=letter) %}{% endfor -%}"
+    "{%- if only in appendices | map(attribute='key') | list %}"
+    "{% for key in figure_keys %}{% set _ = fig(key) %}{% endfor %}{% endif -%}"
 )
 
 
@@ -167,6 +172,7 @@ def render_part(
     )
     context["only"] = key
     context["appendix_tables"] = APPENDIX_TABLES
+    context["figure_keys"] = FIGURE_KEYS
     return render_two_pass(environment, _ONE, context)
 
 

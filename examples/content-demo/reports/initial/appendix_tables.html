@@ -1,30 +1,118 @@
-{#- Placeholder template of appendix tables. It receives the whole context and the loop
-    variable `appendix`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack.
-    It declares the table keys E1 to E11 in the order of the content pack, so that the
-    references of the chapters resolve; tables without a crosstab are placeholders. -#}
+{#- Placeholder version of the content pack's appendix_tables.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
-{{ headings.appendix_head(appendix) }}
-{% macro placeholder(key) -%}
-<div class="table-block keep"><table class="data"><caption>Platzhalter Tabelle {{ tab(key, appendix="E") }}</caption>
-<tr><td>Platzhalter</td></tr>
-</table></div>
+{% import "macros/tables.html" as t %}
+{% set RESP = "demography.respondents.count" %}
+{% set D = "diagnoses.diagnosis.distribution" %}
+{% set A = "absences.days.distribution" %}
+{% set AB = "absences.absence.reported" %}
+{% set R = "resilience.res.total" %}
+{% set S = "seekers" %}
+{% set SB = "seekers_burdened" %}
+
+{%- macro sec(chapter_key, section_key=none) -%}
+{%- set c = chapters | selectattr("key", "equalto", chapter_key) | first -%}
+{%- if section_key -%}{{ (c.sections | selectattr("key", "equalto", section_key) | first).number }}
+{%- else -%}{{ c.number }}{%- endif -%}
 {%- endmacro %}
-{{ placeholder("sources_detail") }}
-{{ placeholder("absence_detail") }}
-{{ placeholder("diagnosis_detail") }}
-{% for key, metric_id, kind in [
-  ("crosstab_burdened", "symptoms.combined.burdened", "share"),
-  ("crosstab_help", "help.need.sought", "share"),
-  ("crosstab_stig5", "stigma.stig.item5", "mean"),
-  ("crosstab_stig1", "stigma.stig.item1", "mean"),
-  ("crosstab_absence", "absences.absence.reported", "share"),
+
+
+{%- macro caption(key, title, tail="") -%}
+<strong><span class="lbl">Platzhalter {{ tab(key, appendix="E") }}:</span> {{ title }}</strong>{% if tail %} {{ tail }}{% endif %}
+{%- endmacro %}
+
+{%- macro bold_td(text) -%}
+{%- set text = text | string -%}
+<td class="num"><strong>{% if text == "<5" %}<span class="lt5">{{ text }}</span>{% else %}{{ text }}{% endif %}</strong></td>
+{%- endmacro %}
+
+{{ headings.appendix_head(appendix) }}
+<p>Platzhalter.</p>
+
+
+{{ begin_table() }}
+<div class="table-block keep"><table class="data grp" id="tab-sources-detail"><caption>{{ caption("sources_detail", "Platzhalter", "(Platzhalter; Platzhalter: Platzhalter, Platzhalter)") }}</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter (Platzhalter = {{ n("help.source_group.private." ~ S) }})</th><th class="num">Platzhalter (Platzhalter = {{ n("help.source_group.private." ~ SB) }})</th></tr>
+</thead>
+<tbody>
+{% for group in labels.help_groups %}
+<tr class="grouprow"><td><strong>{{ group.label }}</strong></td>{{ t.num_td(kp("help.source_group." ~ group.key ~ "." ~ S)) }}{{ t.num_td(kp("help.source_group." ~ group.key ~ "." ~ SB)) }}</tr>
+{% if group.options | length > 1 %}{% for opt in group.options %}
+<tr class="sub"><td>– {{ help_label(opt) }}</td>{{ t.num_td(kp("help.source." ~ opt | lower ~ "." ~ S)) }}{{ t.num_td(kp("help.source." ~ opt | lower ~ "." ~ SB)) }}</tr>
+{% endfor %}{% endif %}
+{% endfor %}
+</tbody>
+</table><p class="table-note"><em>{% if table_has_lt5() %}{{ labels.FOOTNOTES.lt5 }} {% endif %}Platzhalter, Platzhalter.</em></p></div>
+
+
+{{ begin_table() }}
+{% set NB = AB ~ ".nonburdened" %}{% set BU = AB ~ ".burdened" %}
+<div class="table-block keep"><table class="data grp" id="tab-absence-detail"><caption>{{ caption("absence_detail", "Platzhalter 3 Platzhalter") }}</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter (Platzhalter = {{ n(NB) }})</th><th class="num">Platzhalter (Platzhalter = {{ n(BU) }})</th></tr>
+</thead>
+<tbody>
+<tr><td>Platzhalter</td>{{ t.num_td(kp_not(NB)) }}{{ t.num_td(kp_not(BU)) }}</tr>
+{% for code, label in labels.FEHLTAGQ1["2026.2"].items() %}
+<tr><td>{{ label }}</td>{{ t.num_td(kp_of(A ~ ".nonburdened", code, NB)) }}{{ t.num_td(kp_of(A ~ ".burdened", code, BU)) }}</tr>
+{% endfor %}
+<tr class="total"><td><strong>Platzhalter 1 Platzhalter</strong></td>{{ bold_td(kp(NB)) }}{{ bold_td(kp(BU)) }}</tr>
+<tr class="grouprow"><td><strong>6 Platzhalter</strong></td>{{ bold_td(kp_sum_of(A ~ ".nonburdened", ["FE06", "FE11", "FE20"], NB)) }}{{ bold_td(kp_sum_of(A ~ ".burdened", ["FE06", "FE11", "FE20"], BU)) }}</tr>
+</tbody>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+
+
+{{ begin_table() }}
+{% set with_no_answer = "NOANS" in m[D].categories %}
+<div class="table-block keep"><table class="data" id="tab-diagnosis-detail"><caption>{{ caption("diagnosis_detail", "Platzhalter, Platzhalter", "(Platzhalter)") }}</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th>{% if with_no_answer %}<th class="num">Platzhalter [with_no_answer]</th>{% endif %}</tr>
+</thead>
+<tbody>
+{% for cat, label in [("severe", "Platzhalter"), ("medium", "leicht"), ("mildnone", "minimal")] %}
+{% set st = "association." ~ cat ~ ".diagnosis_status" %}
+<tr><td>{{ label }}</td>{{ t.num_td(count("association.symptoms.category", cat)) }}{{ t.num_td(count_sum(st, ["diagnosed_treated", "diagnosed_untreated"])) }}{{ t.num_td(count(st, "diagnosed_treated")) }}{{ t.num_td(count(st, "not_diagnosed")) }}{% if with_no_answer %}{{ t.num_td(count(st, "no_answer")) }}{% endif %}</tr>
+{% endfor %}
+<tr class="total"><td><strong>Platzhalter</strong></td>{{ t.num_td(count(RESP)) }}{{ t.num_td(count(D, "Ja")) }}{{ t.num_td(count("diagnoses.treatment.any.diagnosed")) }}{{ t.num_td(count(D, "Nein")) }}{% if with_no_answer %}{{ t.num_td(count(D, "NOANS")) }}{% endif %}</tr>
+</tbody>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+
+
+{% set SP = school.school_psychology %}
+{% for key, metric_id, kind, title, tail in [
+  ("crosstab_burdened", "symptoms.combined.burdened", "share",
+   "Platzhalter",
+   "(Platzhalter " ~ sec("burden", "combined") ~ ")"),
+  ("crosstab_help", "help.need.sought", "share",
+   "Platzhalter, Platzhalter 12 Platzhalter, Platzhalter",
+   "(Platzhalter " ~ sec("help", "seeking") ~ ")"),
+  ("crosstab_stig5", "stigma.stig.item5", "mean",
+   "Platzhalter, Platzhalter «" ~ SP ~ "» Platzhalter, Platzhalter (1 = Platzhalter, 10 = Platzhalter) Platzhalter",
+   "(Platzhalter " ~ sec("help", "stigma") ~ ")"),
+  ("crosstab_stig1", "stigma.stig.item1", "mean",
+   "Platzhalter, Platzhalter (Platzhalter: 1 = Platzhalter, 10 = Platzhalter; Platzhalter = Platzhalter) Platzhalter",
+   "(Platzhalter " ~ sec("help", "stigma") ~ ")"),
+  ("crosstab_absence", "absences.absence.reported", "share",
+   "Platzhalter 3 Platzhalter",
+   "(Platzhalter " ~ sec("school_life", "absences") ~ ")"),
 ] %}
-{% set number = tab(key, appendix="E") %}
-{{ crosstab(metric_id, kind, "Platzhalter Tabelle " ~ number) }}
+{{ crosstab(metric_id, kind, caption(key, title, tail)) }}
 {% endfor %}
-{{ placeholder("sbi_groups") }}
-{% for key, metric_id in [("crosstab_sbi", "burnout.sbi.total"), ("crosstab_res", "resilience.res.total")] %}
-{% set number = tab(key, appendix="E") %}
-{{ crosstab(metric_id, "mean", "Platzhalter Tabelle " ~ number) }}
+
+
+{{ begin_table() }}
+<div class="table-block keep"><table class="data" id="tab-sbi-groups"><caption>{{ caption("sbi_groups", "Platzhalter", "(Platzhalter) (Platzhalter " ~ sec("school_life", "burnout") ~ ")") }}</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter (Platzhalter 4–24)</th><th class="num">Platzhalter (Platzhalter 5–30)</th><th class="num">Platzhalter (Platzhalter 9–54)</th></tr>
+</thead>
+<tbody>
+{% for sub, label in [("", "Platzhalter")] + level_subgroups(labels.LEVELS) + [(".nonburdened", "Platzhalter"), (".burdened", "Platzhalter")] %}
+<tr><td>{{ label }}</td>{{ t.num_td(n("burnout.sbi.total" ~ sub)) }}{{ t.num_td(mean("burnout.sbi.exhaustion" ~ sub)) }}{{ t.num_td(mean("burnout.sbi.cynicism" ~ sub)) }}{{ t.num_td(mean("burnout.sbi.total" ~ sub)) }}</tr>
 {% endfor %}
+</tbody>
+</table></div>
+
+
+{{ crosstab("burnout.sbi.total", "mean", caption("crosstab_sbi", "Platzhalter, Platzhalter (Platzhalter 9 Platzhalter 54 Platzhalter) Platzhalter", "(Platzhalter " ~ sec("school_life", "burnout") ~ ")")) }}
+{{ crosstab(R, "mean", caption("crosstab_res", "Platzhalter, Platzhalter (Platzhalter 0 Platzhalter 40 Platzhalter) Platzhalter", "(Platzhalter, Platzhalter = " ~ n(R) ~ ") (Platzhalter " ~ sec("resilience") ~ ")")) }}

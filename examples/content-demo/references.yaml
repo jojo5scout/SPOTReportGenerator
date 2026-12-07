@@ -43,7 +43,7 @@ ref:
 appendix_rows:
   - metric: "Platzhalter-Kennzahl A"
     value_text: "50.0"
-    population: "Platzhalter-Vergleichsgruppe"
+    population: "Platzhalter-Vergleichsgruppe (n = 1000)"
     year: 2020
     limitation: "Platzhalter-Einschränkung"
     citation_short: "Platzhalter A 2020"

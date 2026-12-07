@@ -53,6 +53,13 @@
 {%- endif -%}
 {%- endmacro %}
 
+{% macro share_td(id, cat=none) -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if 0 < k < 5 -%}<td class="num"><span class="dash">–</span></td>
+{%- else -%}<td class="num">{{ pct(id, cat) }}</td>
+{%- endif -%}
+{%- endmacro %}
+
 {% macro cap(text) -%}
 {%- set text = text | string -%}{{ text[:1] | upper }}{{ text[1:] }}
 {%- endmacro %}

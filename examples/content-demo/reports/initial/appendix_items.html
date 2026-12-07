@@ -1,11 +1,58 @@
-{#- Placeholder template of appendix items (R29). It receives the whole context and the loop
-    variable `appendix`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's appendix_items.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
+{% import "macros/tables.html" as t %}
+{% import "reports/initial/_words.html" as w with context %}
+{% set RESP = "demography.respondents.count" %}
+{% set D = "diagnoses.diagnosis.distribution" %}
 {{ headings.appendix_head(appendix) }}
-<ol class="items">
-{% for item in labels.sbi_items_short %}<li><span class="ino">{{ loop.index }}</span><span class="itx">{{ item.short }}</span></li>
-{% endfor %}</ol>
-<div class="table-block keep"><table class="data"><caption>Platzhalter Tabelle {{ tab("diagnoses_list", appendix="A") }}</caption>
-{% for code in diagnosis_codes_sorted() %}<tr><td>{{ code }}</td><td class="num">{{ count("diagnoses.type." ~ code | lower) }}</td></tr>
-{% endfor %}</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+<p>Platzhalter = Platzhalter, Platzhalter = Platzhalter, Platzhalter = Platzhalter. Platzhalter: Platzhalter = {{ count(RESP) }}.</p>
+
+<div class="table-block keep"><table class="data" id="tab-sbi-items"><caption><strong><span class="lbl">Platzhalter {{ tab("sbi_items", appendix="A") }}:</span> Platzhalter</strong> (1 = Platzhalter, 6 = Platzhalter; Platzhalter = Platzhalter, Platzhalter = Platzhalter)</caption>
+<thead>
+<tr><th>Platzhalter (Platzhalter)</th><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for it in labels.SBI_ITEMS_SHORT %}
+<tr><td>{{ loop.index }} {{ it.short }}</td><td>{{ it.subscale }}</td><td class="num">{{ mean("burnout.sbi.item" ~ loop.index) }}</td><td class="num">{{ sd("burnout.sbi.item" ~ loop.index) }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+
+<div class="table-block keep"><table class="data grp wide" id="tab-stig-items"><caption><strong><span class="lbl">Platzhalter {{ tab("stig_items", appendix="A") }}:</span> Platzhalter, Platzhalter</strong> (Platzhalter 1–10; Platzhalter 1 Platzhalter 3 Platzhalter, Platzhalter = Platzhalter; Platzhalter {{ fig_ref("abb_stigma_mittelwerte") }})</caption>
+<thead>
+<tr><th>Platzhalter (Platzhalter)</th><th class="num">Platzhalter: Platzhalter</th><th class="num">Platzhalter: Platzhalter</th><th class="num">Platzhalter: Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter: Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for item in labels.STIG_ITEMS %}
+{% set b = "stigma.stig.item" ~ item.pos %}
+<tr><td>{{ item.pos }} {{ item.text | replace("{SCHULPSYCHOLOGIE_ITEMTEXT}", school.school_psychology_item_text) }} ({{ item.anchors }})</td><td class="num">{{ sd(b) }}</td><td class="num">{{ median(b) }}</td><td class="num">{{ sd(b ~ ".burdened") }}</td><td class="num">{{ median(b ~ ".burdened") }}</td><td class="num">{{ sd(b ~ ".nonburdened") }}</td><td class="num">{{ median(b ~ ".nonburdened") }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+
+<div class="table-block keep"><table class="data" id="tab-diagnoses-list"><caption><strong><span class="lbl">Platzhalter {{ tab("diagnoses_list", appendix="A") }}:</span> Platzhalter</strong> (Platzhalter; Platzhalter: Platzhalter {{ count(RESP) }} Platzhalter; {{ count(D, "Ja") }} Platzhalter)</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for code in diagnosis_codes_sorted() %}
+{% set id = "diagnoses.type." ~ code | lower %}
+<tr><td>{{ labels.DIAGQ1[code] }}</td>{{ t.num_td(count(id)) }}{{ w.share_td(id) }}</tr>
+{% endfor %}
+</tbody>
+</table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+
+<p>Platzhalter {{ w.number("symptoms.phq9.cutoff10") }} Platzhalter9 Platzhalter 10 Platzhalter {{ w.number("symptoms.phq9.cutoff10.depression_diagnosis") }} Platzhalter. Platzhalter {{ w.number("symptoms.gad7.cutoff10") }} Platzhalter7 Platzhalter 10 Platzhalter {{ w.number("symptoms.gad7.cutoff10.anxiety_diagnosis") }} Platzhalter.</p>
+
+<div class="table-block keep"><table class="data" id="tab-treatment"><caption><strong><span class="lbl">Platzhalter {{ tab("treatment", appendix="A") }}:</span> Platzhalter</strong> (Platzhalter; Platzhalter: {{ count(D, "Ja") }} Platzhalter)</caption>
+<thead>
+<tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for code, label in [("ther", "Psychotherapie"), ("medi", "Medikamente"), ("other", "Platzhalter"), ("notrn", "Platzhalter")] %}
+{% set id = "diagnoses.treatment." ~ code ~ ".diagnosed" %}
+<tr><td>{{ label }}</td>{{ t.num_td(count(id)) }}{{ w.share_td(id) }}</tr>
+{% endfor %}
+</tbody>
+</table><p class="table-note"><em>Platzhalter 5 Platzhalter «&lt;5» Platzhalter; Platzhalter 100 %.</em></p></div>

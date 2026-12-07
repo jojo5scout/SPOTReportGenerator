@@ -1,6 +1,5 @@
-{#- Placeholder template of appendix literature (R29). It receives the whole context and the loop
-    variable `appendix`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's appendix_literature.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
 {{ headings.appendix_head(appendix) }}
-{{ bibliography(ref) }}
+{{ bibliography(ref, sections=["Instrumente", "Referenzwerte", "Weitere Literatur"]) }}

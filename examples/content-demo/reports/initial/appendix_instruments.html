@@ -1,6 +1,32 @@
-{#- Placeholder template of appendix instruments (R29). It receives the whole context and the loop
-    variable `appendix`; headings come from the macros of templates/macros/headings.html,
-    every word is a placeholder. The real templates are in the private content pack. -#}
+{#- Placeholder version of the content pack's appendix_instruments.html (stage 4): the same Jinja
+    logic and structure, every word a placeholder. -#}
 {% import "macros/headings.html" as headings %}
 {{ headings.appendix_head(appendix) }}
-<p>Platzhalter: Instrumente und Fragebogenversion {{ wave.questionnaire_version }}.</p>
+<p>Platzhalter: Platzhalter{{ wave.questionnaire_version }}.</p>
+<div class="table-block keep"><table class="data wide">
+<thead>
+<tr><th>Platzhalter</th><th>Platzhalter</th><th class="num">Platzhalter</th><th>Platzhalter</th><th class="num">Platzhalter</th></tr>
+</thead>
+<tbody>
+{% for area, instrument, items, period, range in [
+  ("Platzhalter", "Platzhalter (Platzhalter9)", "9", "Platzhalter 2 Platzhalter", "0–27"),
+  ("Platzhalter", "Platzhalter (Platzhalter7)", "7", "Platzhalter 2 Platzhalter", "0–21"),
+  ("Platzhalter", "Platzhalter", "1", none, "4 Platzhalter"),
+  ("Platzhalter", "Platzhalter, Platzhalter (Platzhalter)", "9", "Platzhalter", "9–54"),
+  ("Fehltage", "Platzhalter", "2", "Platzhalter 3 Platzhalter", none),
+  ("Stigma", "Platzhalter, Platzhalter (Platzhalter)", "5", none, "Platzhalter 1–10 (Platzhalter 1 Platzhalter 3 Platzhalter)"),
+  ("Hilfesuche", "Platzhalter", "2", "Platzhalter 12 Platzhalter", none),
+  ("Platzhalter", "Platzhalter", "3", "aktuell", none),
+  ("Resilienz", "Platzhalter, 10-Platzhalter (Platzhalter10)", "10", none, "0–40"),
+  ("Platzhalter", "Platzhalter (Platzhalter)", "2", none, none),
+] %}
+<tr><td>{{ area }}</td><td>{{ instrument }}</td><td class="num">{{ items }}</td>{% if period %}<td>{{ period }}</td>{% else %}<td class="num"><span class="dash">–</span></td>{% endif %}{% if range %}<td class="num">{{ range }}</td>{% else %}<td class="num"><span class="dash">–</span></td>{% endif %}</tr>
+{% endfor %}
+</tbody>
+</table></div>
+<p>Platzhalter9: Platzhalter 0–4, Platzhalter 5–9, Platzhalter 10–14, Platzhalter 15–19, Platzhalter 20–27.</p>
+<p>Platzhalter7: Platzhalter 0–4, Platzhalter 5–9, Platzhalter 10–14, Platzhalter 15–21.</p>
+<p>Platzhalter: Platzhalter = Platzhalter 1, 4, 7, 9; Platzhalter = Platzhalter 2, 3, 5, 6, 8. Platzhalter, Platzhalter.</p>
+<ul>
+<li>Platzhalter: Platzhalter, 10-Platzhalter (Platzhalter10), Platzhalter; Platzhalter. Platzhalter.</li>
+</ul>
