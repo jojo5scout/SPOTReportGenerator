@@ -69,6 +69,7 @@ def labels_other() -> dict[str, Any]:
         "JOIN": {"and": "and"},
         "SMALL_NUMBERS": {"fewer_than_5": "fewer than five", "nobody": "nobody"},
         "SENTENCES": {
+            "hidden_group": "This group has fewer than {min_group_size} pupils.",
             "count": {
                 "number": "That is {count} pupils.",
                 "fewer_than_5": "That is fewer than five pupils.",

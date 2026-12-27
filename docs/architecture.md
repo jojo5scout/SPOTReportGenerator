@@ -1164,7 +1164,11 @@ reference for classes, structure and look.
   lists, level sentences, most frequent help source), `crosstab` (levels in rows,
   gender in columns, totals last; a "diverse" column only from the minimum group size),
   boxes and the bibliography. The list is in ADR 0005 appendix A.4. Report text is
-  never part of a macro in `templates/`; wordings come from the content pack. URLs and
+  never part of a macro in `templates/`; wordings come from the content pack. In running
+  text every sentence with values stands in `{% call sentence() %}…{% endcall %}`: if one
+  of its values belongs to a hidden group, the whole sentence is replaced by one text of
+  the pack (`SENTENCES.hidden_group`), so a dash never stands in a sentence. Counts of 1
+  to 4 are words there (`kp_words`, `pct_words`, `gender_sentence`). URLs and
   DOIs in the bibliography become links (`present/links.py`) without a different look.
   The helpers are pure functions of a `MacroContext` (`present/macro_*.py`);
   `present/macros.py` registers them as Jinja globals and filters with

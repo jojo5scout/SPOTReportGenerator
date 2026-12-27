@@ -9,15 +9,16 @@ configuration of the render context of the calling template. The context keys
 and the label sections are documented in ``macro_context``.
 
 Registered globals (the template's names)
-    Values: ``count pct kp pk pk_sum kp_words cell n mean sd median mcell num ref_pct``.
+    Values: ``count pct kp pk pk_sum kp_words pct_words cell n mean sd median mcell num
+    ref_pct``.
     Raw helpers (conditions only): ``count_raw sd_raw mean_raw count_sum_raw``.
     Sums and free denominators: ``count_sum pct_sum_of kp_sum_of pct_of kp_of kp_not
     kp_of_all``.
-    Comparison: ``cmp_share cmp_mean effect effect_value share_phrase gender_sentence
-    cmp_word``.
+    Comparison: ``cmp_share cmp_share_sum cmp_mean effect effect_value share_phrase
+    gender_sentence cmp_word``.
     Text: ``sentence_count sentence_nobody range_text levels_all_ge5 level_gender_note
     level_subgroups top_source top_diagnoses top_categories diagnosis_codes_sorted
-    help_label join_de``.
+    help_label join_de sentence``.
     Tables: ``crosstab footnote_lt5 table_has_lt5 begin_table``.
     Layout: ``figure box bibliography`` (HTML from ``templates/macros/*.html``).
 
@@ -48,10 +49,12 @@ from spot_report.present import macro_compare, macro_tables, macro_text, macro_v
 from spot_report.present.charts.render import svg_data_uri
 from spot_report.present.links import linked
 from spot_report.present.macro_context import (
+    DASH,
     MacroError,
     MissingContextError,
     TableState,
     context_from_jinja,
+    fill,
     label_text,
 )
 from spot_report.render.environment import ReportEnvironment
@@ -70,6 +73,7 @@ _CONTEXT_GLOBALS: dict[str, Callable[..., Any]] = {
     "pk": macro_values.pk,
     "pk_sum": macro_values.pk_sum,
     "kp_words": macro_values.kp_words,
+    "pct_words": macro_values.pct_words,
     "cell": macro_values.cell,
     "n": macro_values.n_of,
     "mean": macro_values.mean,
@@ -93,6 +97,7 @@ _CONTEXT_GLOBALS: dict[str, Callable[..., Any]] = {
     "kp_of_all": macro_values.kp_of_all,
     # comparison
     "cmp_share": macro_compare.cmp_share,
+    "cmp_share_sum": macro_compare.cmp_share_sum,
     "cmp_mean": macro_compare.cmp_mean,
     "effect": macro_compare.effect,
     "effect_value": macro_compare.effect_value,
@@ -122,11 +127,18 @@ _CONTEXT_FILTERS: dict[str, Callable[..., Any]] = {
 
 
 def _bind(func: Callable[..., Any], table: TableState) -> Callable[..., Any]:
-    """``func(mc, ...)`` as a Jinja callable that builds ``mc`` from the context."""
+    """``func(mc, ...)`` as a Jinja callable that builds ``mc`` from the context.
+
+    A helper returns the dash exactly for a value of a hidden group; the wrapper notes
+    it for ``sentence()``.
+    """
 
     @functools.wraps(func)
     def wrapper(ctx: Context, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
-        return func(context_from_jinja(ctx.get, table), *args, **kwargs)
+        result = func(context_from_jinja(ctx.get, table), *args, **kwargs)
+        if isinstance(result, str) and result == DASH:
+            table.hidden = True
+        return result
 
     return jinja2.pass_context(wrapper)
 
@@ -197,6 +209,24 @@ def install_report_helpers(env: ReportEnvironment) -> TableState:
         return _macro(ctx.environment, _LAYOUT, "box")(title, body)
 
     @jinja2.pass_context
+    def sentence(ctx: Context, caller: Callable[[], Markup]) -> Markup:
+        before = table.hidden
+        table.hidden = False
+        body = caller()
+        replace, table.hidden = table.hidden, before
+        if not replace:
+            return body
+        mc = context_from_jinja(ctx.get, table)
+        text = fill(
+            label_text(mc, "SENTENCES", "hidden_group"),
+            min_group_size=str(mc.privacy.min_group_size),
+        )
+        # Keep the space to the sentence before and after.
+        lead = " " if body[:1].isspace() else ""
+        trail = " " if body[-1:].isspace() else ""
+        return Markup("{}{}{}").format(lead, text, trail)
+
+    @jinja2.pass_context
     def bibliography(
         ctx: Context,
         ref: object = None,
@@ -231,6 +261,7 @@ def install_report_helpers(env: ReportEnvironment) -> TableState:
         begin_table=begin_table,
         figure=figure,
         box=box,
+        sentence=sentence,
         bibliography=bibliography,
     )
     filters: Mapping[str, Callable[..., Any]] = {

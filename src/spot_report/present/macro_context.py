@@ -55,6 +55,8 @@ or key raises :class:`MissingLabelError` naming the section and key:
 ``SENTENCES``
     ``count`` and ``nobody``, each with ``number``, ``fewer_than_5`` and ``zero``; the
     number sentences contain ``{count}``. A ``zero`` text may be empty (no sentence).
+    ``hidden_group`` (``{min_group_size}``): printed by ``sentence()`` instead of a
+    sentence that has a value of a hidden group.
 ``COMPARISON``
     ``versus``: the word between the two values of ``gender_sentence``; ``words``:
     ``<group>`` -> ``<key>`` -> word, for ``cmp_word`` (for example the size words of
@@ -96,6 +98,15 @@ A table begins at ``tab(...)`` (the numbering function is wrapped by
 (A1 to A5), which do not call ``tab``. ``table_has_lt5()`` and ``footnote_lt5()`` end
 the table and clear the state. A ``<5`` in running text between the last footnote and
 a fixed-number table can add an unneeded footnote there, never hide a needed one.
+
+Hidden groups in running text
+-----------------------------
+A value of a hidden group is a dash. In a table or chart that is what the reader sees;
+in running text a dash in the middle of a sentence is not. The template therefore wraps
+every sentence with values in ``{% call sentence() %}...{% endcall %}``: the helpers
+record in :attr:`TableState.hidden` that they returned the dash, and ``sentence()``
+then prints the one replacement text of the pack instead of the whole sentence. Values
+have to be requested inside the block; a value stored before it is not seen.
 """
 
 from __future__ import annotations
@@ -181,9 +192,14 @@ class MissingLabelError(MacroError):
 
 @dataclass
 class TableState:
-    """Whether the table being built showed a ``<5`` (see the module docstring)."""
+    """What the values shown so far need: a ``<5`` footnote, a replaced sentence.
+
+    ``has_lt5`` belongs to the table being built, ``hidden`` to the sentence being
+    built (see the module docstring).
+    """
 
     has_lt5: bool = False
+    hidden: bool = False
 
     def note(self, decision: CountDecision) -> None:
         """Record a shown count; a count of 1 to 4 sets the flag."""

@@ -20,7 +20,8 @@ group is always a dash:
 * ``kp``: ``0``, ``<5``, ``148 (25 %)``;
 * ``pk``: ``0``, ``<5``, ``25 % (148)``;
 * ``cell``: ``0 % (n = 59)``, ``<5 (n = 59)``, ``25 % (n = 59)``;
-* ``kp_words``: the word for "nobody", the word for "fewer than 5", ``102 (17 %)``.
+* ``kp_words``: the word for "nobody", the word for "fewer than 5", ``102 (17 %)``;
+* ``pct_words``: ``0 %``, the word for "fewer than 5", ``25 %`` (or ``<1 %``).
 
 ``count_raw``, ``sd_raw``, ``mean_raw`` and ``count_sum_raw`` return numbers for
 conditions only. They
@@ -92,6 +93,7 @@ __all__ = [
     "pct",
     "pct_of",
     "pct_sum_of",
+    "pct_words",
     "pk",
     "pk_sum",
     "ref_pct",
@@ -100,6 +102,7 @@ __all__ = [
     "share_text",
     "size_text",
     "tally",
+    "tally_sum_of",
 ]
 
 #: Marker of a count of 1 to 4 (ADR 0006).
@@ -362,6 +365,17 @@ def kp_words(mc: MacroContext, metric_id: str, cat: str | None = None) -> str:
     return f"{count_text(mc, decision)} ({share_text(mc, decision, t.n)})"
 
 
+def pct_words(mc: MacroContext, metric_id: str, cat: str | None = None) -> str:
+    """The share for running text: like :func:`pct`, but words for a count of 1 to 4."""
+    t = tally(mc, metric_id, cat)
+    decision = decide(mc, t.k, t.n, t.base, share_required=True, note=False)
+    if decision is None:
+        return DASH
+    if decision.is_small:
+        return label_text(mc, "SMALL_NUMBERS", "fewer_than_5")
+    return share_text(mc, decision, t.n)
+
+
 def count_sum(mc: MacroContext, metric_id: str, cats: Sequence[str]) -> str:
     """The count of several categories of one distribution."""
     return _show(mc, _tally_sum(mc, metric_id, cats), "count")
@@ -397,6 +411,15 @@ def kp_of(
 ) -> str:
     """Like :func:`kp` with a free denominator."""
     return _of(mc, tally(mc, metric_id, cat), denominator, "kp")
+
+
+def tally_sum_of(
+    mc: MacroContext, metric_id: str, cats: Sequence[str], denominator: int | str
+) -> Proportion:
+    """The summed categories in a free denominator as a proportion (for a rule)."""
+    return Proportion(
+        k=_tally_sum(mc, metric_id, cats).k, n=_denominator(mc, denominator)
+    )
 
 
 def pct_sum_of(

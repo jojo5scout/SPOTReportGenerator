@@ -273,6 +273,7 @@ SMALL_NUMBERS:
   nobody: "niemand"
 
 SENTENCES:
+  hidden_group: "Platzhalter: Diese Gruppe umfasst weniger als {min_group_size} Personen."
   count:
     number: "Platzhalter: Das sind {count} Personen."
     fewer_than_5: "Platzhalter: Das sind weniger als 5 Personen."

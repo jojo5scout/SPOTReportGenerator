@@ -159,9 +159,33 @@ def test_gender_sentence_is_empty_where_the_rules_give_none(mc) -> None:  # noqa
     assert c.gender_sentence(mc, "a.b.score_s", "mean", **WORDS, unit="p") == ""
 
 
-def test_gender_sentence_names_a_small_group_value_as_lt5() -> None:
+def test_gender_sentence_names_a_small_group_value_in_words() -> None:
     small = make_mc({"a.b.g.w": prop(3, 40), "a.b.g.m": prop(20, 40)})
-    assert c.gender_sentence(small, "a.b.g", "share", **WORDS) == "L (<5 versus 50 %)."
+    assert (
+        c.gender_sentence(small, "a.b.g", "share", **WORDS)
+        == "L (fewer than five versus 50 %)."
+    )
+
+
+def test_cmp_share_sum_compares_summed_shares_of_the_whole_group() -> None:
+    mc = make_mc(
+        {
+            "a.b.days_x": dist(D1=10, D2=6, D3=4),
+            "a.b.days_y": dist(D1=10, D2=6, D3=4),
+            "a.b.all_x": prop(20, 50),
+            "a.b.all_y": prop(20, 200),
+            "a.b.few": prop(1, 29),
+        }
+    )
+    long = ("D2", "D3")
+    # 10 of 50 (20 %) against 10 of 200 (5 %), although the distributions are equal.
+    args = ("a.b.days_x", long, "a.b.all_x", "a.b.days_y", long, "a.b.all_y")
+    assert c.cmp_share_sum(mc, *args) == "higher"
+    assert c.cmp_share_sum(mc, *args[3:], *args[:3]) == "lower"
+    assert c.cmp_share_sum(mc, *args[:3], *args[:3]) == "similar"
+    # Rule A needs 30 respondents in both groups.
+    few = ("a.b.days_x", ("D3",), "a.b.few")
+    assert c.cmp_share_sum(mc, *few, *args[3:]) is None
 
 
 def test_gender_sentence_unknown_kind_and_id(mc) -> None:  # noqa: ANN001
