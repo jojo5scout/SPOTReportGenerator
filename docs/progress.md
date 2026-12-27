@@ -148,6 +148,7 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 |---|---|---|
 | `build --fieldwork-start` (optional; the script of R41 always sets the start) | done | #145 |
 | `settings.thousands_separator` in `pack.yaml`: from five digits on, default U+202F | done | #146 |
+| Bibliography: URLs and DOIs are links with unchanged look; the placeholder for a callout icon is removed | done | #147 |
 
 ## Notes for the next session
 
@@ -225,30 +226,24 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 
 ## Open questions
 
-- Chapter 6, V17: the sentence "they were also absent longer" follows only a "higher"
-  result; for "similar" and "lower" the long absences of the burdened group are named
-  without it. Is this the wording wanted?
-- 4.3 (V22): rule A gives "less often" for 55 % against 60 % (a difference of exactly 5
-  points); the design text says the groups differ little. Keep the rule?
-- Table 3: the design numbers (80, 26, 18) differ from the prototype's and the
-  generator's (79, 25, 19). Were the design numbers edited by hand?
-- Numbers with five digits in running text and tables (reference sample sizes): print a
-  thousands separator (space) as in the design? R25 prints counts without one.
-- Table A4: order the «<5» rows by their exact counts (as now) or in questionnaire
-  order (as in the design)?
-- Chapter 8: the number of themes in the text counts the themes shown (5 or more
-  mentions). Should themes below 5 mentions also be counted?
-- `references.yaml` does not link a reference group (`ref.<group>`) to its row in table
-  A1 or its bibliography entry, so «every value has a row and a citation» is part of the
-  content review. Add an optional `source` key to check it automatically?
-- The design's callout title has an svg icon, and its bibliography has links. Wanted in
-  the report?
+None from stage 4: Johannes answered them on 2026-12-27.
+
+- Fieldwork start: optional, with the fallback wording; the script of R41 sets it.
+- V17: "also absent longer" only if the share with 6 or more days (of the whole group) is
+  higher by rule A with increased burden, independent of "absent at all".
+- V22: no new rule; "differ little" only if both comparisons are "similar" by rule A.
+- Table 3: the design numbers are from an older state; the generator is right.
+- Thousands separator from five digits on, U+202F, a setting of `pack.yaml`.
+- Table A4 and all ranked lists: from 5 on by number; `<5` and 0 after them in the fixed
+  order of the questionnaire; "other" last.
+- Chapter 8: all themes with at least 1 mention; 1 to 4 as `<5` without examples.
+- No `source` link in `references.yaml`; the bibliography stays a fixed, reviewed list.
+- Callouts have no icon; URLs and DOIs are links with unchanged look.
 
 ## What stage 5 (R38) needs
 
 - Johannes's review and merge of SPOTReportContent#2 to #8 (in this order), with the
   deviation lists in each pull request.
-- Answers to the open questions above.
 - Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
   check the page breaks again against all 34 pages; check the figures page by page.
 - A build with a cover photo (variant B) from a school configuration, for approval.

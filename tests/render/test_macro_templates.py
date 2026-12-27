@@ -361,6 +361,11 @@ def test_bibliography(tmp_path: Path) -> None:
     )
 
 
+def test_bibliography_links_keep_the_look_of_the_text() -> None:
+    css = (DEFAULT_TEMPLATES_DIR / "css" / "report.css").read_text(encoding="utf-8")
+    assert ".refs a { color: inherit; }" in css
+
+
 def test_bibliography_without_sections_lists_all_in_order(tmp_path: Path) -> None:
     out = render(tmp_path, "{{ bibliography(ref) }}", context(ref=None))
     assert out.index("Instruments") < out.index("Further") < out.index("Empty")

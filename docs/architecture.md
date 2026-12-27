@@ -1164,7 +1164,8 @@ reference for classes, structure and look.
   lists, level sentences, most frequent help source), `crosstab` (levels in rows,
   gender in columns, totals last; a "diverse" column only from the minimum group size),
   boxes and the bibliography. The list is in ADR 0005 appendix A.4. Report text is
-  never part of a macro in `templates/`; wordings come from the content pack.
+  never part of a macro in `templates/`; wordings come from the content pack. URLs and
+  DOIs in the bibliography become links (`present/links.py`) without a different look.
   The helpers are pure functions of a `MacroContext` (`present/macro_*.py`);
   `present/macros.py` registers them as Jinja globals and filters with
   `jinja2.pass_context`. The render context has to provide `metrics`, `labels`,
