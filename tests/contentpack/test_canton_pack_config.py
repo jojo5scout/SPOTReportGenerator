@@ -104,6 +104,17 @@ def test_settings_keys_are_each_optional(demo_pack: Path, edit: Edit) -> None:
     assert load_pack_config(demo_pack).settings == PackSettings(12, ".")
 
 
+@pytest.mark.parametrize("separator", ["\u202f", "\u00a0", "\u2019", ""])
+def test_the_thousands_separator_is_a_setting(
+    demo_pack: Path, edit: Edit, separator: str
+) -> None:
+    edit(
+        "pack.yaml",
+        lambda doc: doc.update(settings={"thousands_separator": separator}),
+    )
+    assert load_pack_config(demo_pack).settings.thousands_separator == separator
+
+
 def test_pack_without_logo(demo_pack: Path, edit: Edit) -> None:
     edit("pack.yaml", lambda doc: doc.pop("logo"))
     assert load_pack_config(demo_pack).logo is None
@@ -138,6 +149,10 @@ def test_pack_without_logo(demo_pack: Path, edit: Edit) -> None:
         (
             lambda d: d.update(settings={"decimal_separator": ";"}),
             "settings.decimal_separator",
+        ),
+        (
+            lambda d: d.update(settings={"thousands_separator": ","}),
+            "settings.thousands_separator",
         ),
     ],
 )

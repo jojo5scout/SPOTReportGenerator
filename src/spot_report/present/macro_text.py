@@ -19,7 +19,12 @@ from fractions import Fraction
 
 from spot_report.metrics.types import Proportion, Summary
 from spot_report.present import privacy
-from spot_report.present.formatting import format_date, format_mean, to_decimal
+from spot_report.present.formatting import (
+    format_count,
+    format_date,
+    format_mean,
+    to_decimal,
+)
 from spot_report.present.macro_compare import FEMALE_SUFFIX, MALE_SUFFIX
 from spot_report.present.macro_context import (
     DASH,
@@ -31,7 +36,7 @@ from spot_report.present.macro_context import (
     label_text,
     metric_of,
 )
-from spot_report.present.macro_values import decide, share_text, tally
+from spot_report.present.macro_values import count_text, decide, share_text, tally
 
 __all__ = [
     "OTHER_OPTION",
@@ -71,7 +76,7 @@ def zahlwort(mc: MacroContext, value: int) -> str:
         raise MacroError("zahlwort needs a whole number")
     if 1 <= value <= _ZAHLWORT_MAX:
         return label_text(mc, "NUMBER_WORDS", str(value))
-    return str(value)
+    return format_count(value, mc.number_format)
 
 
 def _join(items: Sequence[str], last: str) -> str:
@@ -122,7 +127,9 @@ def _small_sentence(
         return label_text(mc, "SENTENCES", kind, "fewer_than_5")
     if decision.count == 0:
         return label_text(mc, "SENTENCES", kind, "zero")
-    return fill(label_text(mc, "SENTENCES", kind, "number"), count=str(decision.count))
+    return fill(
+        label_text(mc, "SENTENCES", kind, "number"), count=count_text(mc, decision)
+    )
 
 
 def sentence_count(mc: MacroContext, metric_id: str, cat: str | None = None) -> str:
@@ -266,8 +273,8 @@ def level_gender_note(mc: MacroContext, metric_id: str, levels: object) -> str:
             template = "one"
             extra = {
                 "level": only.label,
-                "count": str(only.k),
-                "n": str(only.n),
+                "count": format_count(only.k, mc.number_format),
+                "n": format_count(only.n, mc.number_format),
                 "share": only.text,
             }
         else:
@@ -320,7 +327,7 @@ def top_source(mc: MacroContext, group: str, base: str) -> str:
     return fill(
         label_text(mc, "TOP_LISTS", "sources", "entry"),
         label=wording,
-        count=str(k),
+        count=count_text(mc, decision),
         share=share_text(mc, decision, p.n),
     )
 
@@ -337,7 +344,9 @@ def _ranked_text(
         which = "entry_first" if index == 0 else "entry"
         items.append(
             fill(
-                label_text(mc, "TOP_LISTS", kind, which), label=label, count=str(count)
+                label_text(mc, "TOP_LISTS", kind, which),
+                label=label,
+                count=format_count(count, mc.number_format),
             )
         )
     return _join(items, label_text(mc, "TOP_LISTS", kind, "last_sep"))
@@ -385,8 +394,9 @@ def _category_fields(mc: MacroContext, category: object) -> tuple[str, int]:
             return getattr(category, name, default)
 
     mentions = get("mentions")
-    if isinstance(mentions, str) and mentions.isdigit():
-        mentions = int(mentions)
+    if isinstance(mentions, str):
+        digits = mentions.replace(mc.number_format.thousands_sep, "")
+        mentions = int(digits) if digits.isdigit() else mentions
     if isinstance(mentions, bool) or not isinstance(mentions, int):
         raise MacroError("a wish category needs a whole number of mentions")
     label = get("label")

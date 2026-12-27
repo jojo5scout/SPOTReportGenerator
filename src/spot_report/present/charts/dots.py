@@ -267,7 +267,11 @@ def draw_dot_panels(
     labels = []
     for row, summary in zip(rows, first_values, strict=True):
         visible = group_visible(summary.n, config)
-        labels.append(f"{row.label} ({n_text(summary.n)})" if visible else row.label)
+        labels.append(
+            f"{row.label} ({n_text(summary.n, config.number_format)})"
+            if visible
+            else row.label
+        )
 
     for ax, panel in zip(axes, panels, strict=True):
         _draw_panel(ax, rows, panel, config)

@@ -125,7 +125,7 @@ def draw_grouped_bars(
                 add_text(ax, x, base, DASH, config, color="muted", ha="center")
                 continue
             ax.annotate(
-                n_text(value.n),
+                n_text(value.n, config.number_format),
                 (x, 0),
                 xycoords=ax.get_xaxis_transform(),
                 xytext=(0, -4),
@@ -344,7 +344,7 @@ def draw_stacked_bars(
             labels.append(row.label)
             add_text(ax, 1.0, y, DASH, config, color="muted", va="center")
             continue
-        labels.append(f"{row.label}\n({n_text(row.n)})")
+        labels.append(f"{row.label}\n({n_text(row.n, config.number_format)})")
         _draw_stacked_row(ax, row, segments, y, callouts_below, config)
 
     ax.set_xlim(0, 100)
@@ -542,7 +542,8 @@ def draw_horizontal_bars(
     ticks = _count_ticks(limit)
     ax.set_xlim(0, max(ticks[-1], limit * 1.12))
     ax.set_ylim(-0.6, len(items) - 0.4)
-    set_tick_labels(ax, "x", ticks, [format_count(t) for t in ticks], config)
+    tick_labels = [format_count(t, config.number_format) for t in ticks]
+    set_tick_labels(ax, "x", ticks, tick_labels, config)
     set_tick_labels(
         ax, "y", range(len(items)), [item.label for item in reversed(items)], config
     )

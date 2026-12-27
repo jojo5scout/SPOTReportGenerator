@@ -396,7 +396,7 @@ def build_context(
         "contact": {"name": pack.contact.name, "email": pack.contact.email},
         "references": references,
         "ref": _ref_context(references),
-        "wishes": None if draft else _wishes_context(wishes, labels),
+        "wishes": None if draft else _wishes_context(wishes, labels, number_format),
         "rules": RULES,
         "labels": labels,
         "privacy": privacy,
@@ -486,7 +486,9 @@ def _ref_context(references: References) -> dict[str, Any]:
     return ref
 
 
-def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | None:
+def _wishes_context(
+    wishes: Wishes | None, labels: Labels, number_format: NumberFormat
+) -> dict[str, Any] | None:
     """The wish categories to show: at least 5 mentions, examples only if allowed.
 
     ``persons_with_text`` and ``mentions_total`` (ADR 0005 appendix A.5) are passed as
@@ -512,7 +514,7 @@ def _wishes_context(wishes: Wishes | None, labels: Labels) -> dict[str, Any] | N
                 "key": key,
                 "label": labels.wish_categories[key].label,
                 "meaning": labels.wish_categories[key].meaning,
-                "mentions": format_count(mentions),
+                "mentions": format_count(mentions, number_format),
                 "examples": list(by_key[key].examples)
                 if wish_examples_allowed(mentions)
                 else [],

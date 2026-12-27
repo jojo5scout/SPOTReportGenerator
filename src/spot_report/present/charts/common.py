@@ -91,7 +91,7 @@ def decision_text(decision: CountDecision, fmt: NumberFormat) -> str:
         return format_percent(decision.share_fraction, fmt=fmt)
     if decision.count is None:  # cannot happen: only FEWER_THAN_5 has no count
         raise ChartError("a displayed count needs its number")
-    return format_count(decision.count)
+    return format_count(decision.count, fmt)
 
 
 def mark_label(
@@ -114,9 +114,9 @@ def group_visible(n: int, config: ChartConfig) -> bool:
     return config.privacy.group_shown(n)
 
 
-def n_text(n: int, prefix: str = "n =") -> str:
+def n_text(n: int, fmt: NumberFormat, prefix: str = "n =") -> str:
     """The group size as ``n = 59`` (``prefix`` is the technical marker, not a word)."""
-    return f"{prefix} {format_count(n)}"
+    return f"{prefix} {format_count(n, fmt)}"
 
 
 def axis_number(value: float, fmt: NumberFormat) -> str:

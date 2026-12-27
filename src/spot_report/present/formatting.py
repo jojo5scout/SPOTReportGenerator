@@ -18,8 +18,10 @@ Conventions:
 * The percent sign follows the number after an ordinary space (``25 %``), as in the
   design pages. A negative sign is a hyphen-minus; a result that rounds to zero is
   shown without a sign.
-* The decimal separator is configurable (default ``.``) through :class:`NumberFormat`.
-  Where the setting comes from (content pack, CLI) is decided by the caller.
+* The decimal separator is configurable (default ``.``) through :class:`NumberFormat`,
+  and so is the thousands separator (default a narrow no-break space, U+202F). It is
+  used from five digits on: ``24 499``, but ``1570``. Where the settings come from
+  (``pack.yaml``) is decided by the caller.
 * Dates are German: ``2. November 2026``. The month names are an argument (they come
   from ``labels.yaml``), so no German words are hard-coded here.
 
@@ -40,8 +42,10 @@ from fractions import Fraction
 __all__ = [
     "DEFAULT_FORMAT",
     "MEAN_DIGITS",
+    "NARROW_NO_BREAK_SPACE",
     "PERCENT_DIGITS",
     "SD_DIGITS",
+    "THOUSANDS_SEPARATORS",
     "Number",
     "NumberFormat",
     "format_count",
@@ -64,6 +68,16 @@ PERCENT_DIGITS = 0
 
 _DECIMAL_SEPARATORS = (".", ",")
 
+#: Narrow no-break space, the default thousands separator.
+NARROW_NO_BREAK_SPACE = "\u202f"
+
+#: The thousands separators that may be configured: narrow and ordinary no-break space,
+#: apostrophe, none.
+THOUSANDS_SEPARATORS = (NARROW_NO_BREAK_SPACE, "\u00a0", "\u2019", "")
+
+#: A number gets thousands separators from this many digits before the decimal sign on.
+_GROUPED_FROM_DIGITS = 5
+
 
 @dataclass(frozen=True)
 class NumberFormat:
@@ -71,17 +85,24 @@ class NumberFormat:
 
     ``decimal_sep`` is ``"."`` (default, as in previous reports) or ``","``.
     ``percent_sep`` is placed between a number and ``%``; the design uses an ordinary
-    space.
+    space. ``thousands_sep`` separates groups of three digits of a number with at least
+    five digits before the decimal separator; ``""`` turns this off.
     """
 
     decimal_sep: str = "."
     percent_sep: str = " "
+    thousands_sep: str = NARROW_NO_BREAK_SPACE
 
     def __post_init__(self) -> None:
         if self.decimal_sep not in _DECIMAL_SEPARATORS:
             raise ValueError(
                 f"decimal_sep must be one of {_DECIMAL_SEPARATORS}, "
                 f"got {self.decimal_sep!r}"
+            )
+        if self.thousands_sep not in THOUSANDS_SEPARATORS:
+            raise ValueError(
+                f"thousands_sep must be one of {THOUSANDS_SEPARATORS}, "
+                f"got {self.thousands_sep!r}"
             )
 
 
@@ -139,6 +160,14 @@ def percent_value(share: Number, digits: int = PERCENT_DIGITS) -> Decimal:
 # --------------------------------------------------------------------------------------
 
 
+def _with_separators(text: str, fmt: NumberFormat) -> str:
+    """A plain number (``-24499.5``) with the separators of ``fmt``."""
+    whole, point, decimals = text.partition(".")
+    if len(whole.lstrip("-")) >= _GROUPED_FROM_DIGITS:
+        whole = f"{int(whole):,}".replace(",", fmt.thousands_sep)
+    return f"{whole}{fmt.decimal_sep if point else ''}{decimals}"
+
+
 def format_decimal(
     value: Number, digits: int = 0, fmt: NumberFormat = DEFAULT_FORMAT
 ) -> str:
@@ -149,12 +178,13 @@ def format_decimal(
     """
     if digits < 0:
         raise ValueError("digits must not be negative")
-    text = format(round_half_up(value, digits), "f")
-    return text.replace(".", fmt.decimal_sep)
+    return _with_separators(format(round_half_up(value, digits), "f"), fmt)
 
 
-def format_count(value: int | numbers.Integral | Decimal | float) -> str:
-    """A count as an integer without a thousands separator.
+def format_count(
+    value: int | numbers.Integral | Decimal | float, fmt: NumberFormat = DEFAULT_FORMAT
+) -> str:
+    """A count as an integer: ``1570``, ``24 499``.
 
     Raises ``ValueError`` for a value that is not a whole number (counts are never
     rounded).
@@ -162,7 +192,7 @@ def format_count(value: int | numbers.Integral | Decimal | float) -> str:
     number = to_decimal(value)
     if number != number.to_integral_value():
         raise ValueError("a count must be a whole number")
-    return str(int(number))
+    return _with_separators(str(int(number)), fmt)
 
 
 def format_mean(value: Number, fmt: NumberFormat = DEFAULT_FORMAT) -> str:
@@ -197,7 +227,7 @@ def format_percent(
     """
     if digits < 0:
         raise ValueError("digits must not be negative")
-    text = format(percent_value(share, digits), "f").replace(".", fmt.decimal_sep)
+    text = _with_separators(format(percent_value(share, digits), "f"), fmt)
     return f"{text}{fmt.percent_sep}%"
 
 

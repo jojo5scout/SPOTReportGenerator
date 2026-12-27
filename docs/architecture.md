@@ -1029,9 +1029,10 @@ read, listed in the docstring of `present/macro_context.py` (`LABEL_SECTIONS`).
 here.
 
 **Settings** (`settings` in `pack.yaml`). The minimum group size of rule 1
-(`min_group_size`, default 10, values below 10 rejected) and the decimal separator of
-the report (`decimal_separator`, `.` or `,`, default `.`) are set here and nowhere else
-(decided by Johannes on 2026-12-07). `build` reads `pack.yaml` before the whole-school
+(`min_group_size`, default 10, values below 10 rejected), the decimal separator of the
+report (`decimal_separator`, `.` or `,`, default `.`) and its thousands separator
+(`thousands_separator`: U+202F, the default, U+00A0, U+2019 or empty for none) are set
+here and nowhere else (decided by Johannes on 2026-12-07 and 2026-12-27). `build` reads `pack.yaml` before the whole-school
 check of section 9, so the configured minimum also applies to it.
 
 **Canton configuration** (`cantons/<canton>.yaml`). The specialist services shown in the
@@ -1134,11 +1135,13 @@ reference for classes, structure and look.
   `decimal.Decimal` (Python's `round()` and Jinja's `round` filter round half to even,
   so templates never round themselves). Means are shown with one decimal, shares as
   whole percentages, dates in German format. `NumberFormat` (frozen dataclass:
-  `decimal_sep`, `percent_sep`) carries the configuration; shares are shown as `25 %`
+  `decimal_sep`, `percent_sep`, `thousands_sep`) carries the configuration; shares are shown as `25 %`
   (ordinary space), means and SDs with one decimal, medians as whole numbers or with one
-  decimal between two scale points, counts as plain integers, dates as `2. November 2026`
+  decimal between two scale points, counts as integers, dates as `2. November 2026`
   with the month names passed in from `labels.yaml`. Ties are rounded away from zero;
-  floats are converted by their shortest representation.
+  floats are converted by their shortest representation. A number with five or more
+  digits gets a thousands separator (`settings.thousands_separator`, default the narrow
+  no-break space U+202F: `24 499`, but `1570`).
 - **Display rules**: every value a reader sees passes `present/privacy.py` (minimum group
   size and small counts, section 9). It returns decisions (`PrivacyConfig`,
   `count_decision`, `proportion_decision`, `chart_label`, …), not text; the formatting
