@@ -45,6 +45,7 @@ from spot_report.present import privacy
 from spot_report.present.formatting import (
     MEAN_DIGITS,
     Number,
+    NumberFormat,
     format_count,
     format_decimal,
     format_mean,
@@ -72,6 +73,7 @@ __all__ = [
     "Tally",
     "cell",
     "count",
+    "count_label",
     "count_raw",
     "count_sum",
     "count_sum_raw",
@@ -281,6 +283,14 @@ def count_text(mc: MacroContext, decision: CountDecision) -> str:
     if decision.count is None:
         return FEWER_THAN_5
     return format_count(decision.count, mc.number_format)
+
+
+def count_label(value: int, number_format: NumberFormat) -> str:
+    """A bare count by rule 2, for a value outside the metrics (wish mentions)."""
+    decision = privacy.count_decision(value)
+    if decision.count is None:
+        return FEWER_THAN_5
+    return format_count(decision.count, number_format)
 
 
 def size_text(mc: MacroContext, n: int) -> str:

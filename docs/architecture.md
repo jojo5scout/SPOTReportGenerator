@@ -1107,8 +1107,10 @@ not part of the scope; any change to the rules requires approval by SPOT.
    4 as `<5` without a share; from 5 the number, and its share rounded half-up, where a
    share that rounds to 0 is shown as `<1 %`. In running text a count of 1 to 4 is never
    written as a number (word form, alternative sentence or no sentence); ranked lists
-   name only entries with at least 5; wish examples appear only for categories with at
-   least 5 mentions; a table with a `<5` gets a footnote. In stacked 100 % bars a segment
+   name only entries with at least 5; ranked tables and charts sort only entries of 5 or
+   more by number, `<5` and 0 follow in a fixed order (questionnaire, or the order of the
+   keys in `wishes.yaml`) and "other" comes last; wish categories with 1 to 4 mentions
+   are shown without examples, those without a mention are left out; a table with a `<5` gets a footnote. In stacked 100 % bars a segment
    of 1 to 4 keeps its true width with the label `<5`; other charts leave such marks out.
    The rule serves readability: totals and neighbouring cells are not suppressed in
    addition, and the participation rate per level is shown even below 5 participants.

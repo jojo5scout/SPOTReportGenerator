@@ -15,6 +15,10 @@ Schema (all keys required)::
         mentions: <integer >= 0>
         examples: [<string>, ...]        # paraphrased; may be empty
 
+The order of the categories matters: the report shows those with 1 to 4 mentions as
+``<5`` in the order of the file (ADR 0006). Write them in a fixed order, the same for
+every school, not sorted by their number of mentions.
+
 Checks: types, non-negative integers, unique category keys, ``mentions_total`` equal
 to the sum of the categories' ``mentions`` and at least ``persons_with_text`` (every
 person with a text has at least one mention; decided by Johannes on 2026-12-07),

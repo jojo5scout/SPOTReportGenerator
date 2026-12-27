@@ -54,6 +54,14 @@ The rule applies wherever a count reaches the reader:
    follows the table above; paraphrased examples are shown only for categories with at
    least 5 mentions.
 
+*Amended 2026-12-27 (Johannes for SPOT):* the order of a ranked table or chart must not
+show what `<5` hides. Entries of 5 or more come first, sorted by their number. Entries
+of 1 to 4 and of 0 follow in a fixed order that does not depend on the exact counts: the
+order of the questionnaire, or for the wish categories the order of the keys in
+`wishes.yaml`. "Other" always comes last. All wish categories with at least one mention
+are shown, those with 1 to 4 mentions as `<5` and without examples; a category without a
+mention is left out.
+
 Scope and limits:
 
 - The rule serves readability and cautious interpretation of small numbers. It is

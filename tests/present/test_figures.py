@@ -439,6 +439,22 @@ def test_figure_8_sorts_categories_by_mentions(
     ]
 
 
+def test_figure_8_orders_small_categories_as_in_the_file(
+    inputs: FigureInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = record(monkeypatch, "horizontal_bars")
+    counts = {"demo_a": 1, "demo_b": 4, "demo_c": 9}
+    wishes = Wishes(14, 14, tuple(WishCategory(k, n, ()) for k, n in counts.items()))
+    figures_module.figure_wishes(dataclasses.replace(inputs, wishes=wishes))
+    (items,) = seen["args"]
+    assert [item.count for item in items] == [9, 1, 4]
+    none = dataclasses.replace(
+        wishes, categories=(*wishes.categories[:2], WishCategory("demo_c", 0, ()))
+    )
+    figures_module.figure_wishes(dataclasses.replace(inputs, wishes=none))
+    assert [item.count for item in seen["args"][0]] == [1, 4]
+
+
 def test_figure_8_rejects_an_unknown_category(inputs: FigureInputs) -> None:
     wishes = dataclasses.replace(
         WISHES, categories=(WishCategory("unknown", 3, ()),), mentions_total=3

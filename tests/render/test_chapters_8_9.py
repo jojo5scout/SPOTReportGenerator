@@ -58,11 +58,13 @@ def test_the_table_shows_the_ranked_themes_with_examples() -> None:
     assert "Platzhalter-Beispiel demo_a" in rows
 
 
-def test_themes_with_fewer_than_5_mentions_are_left_out() -> None:
+def test_themes_with_fewer_than_5_mentions_have_no_number_and_no_examples() -> None:
     html = chapter(wishes(total=26, demo_a=12, demo_b=10, demo_c=4))
     rows = section(html, 'id="tab-wishes"', "</table>")
-    assert "Platzhalter Thema C" not in rows
-    assert rows.count("<tr>") == 3
+    small = section(rows, "Platzhalter Thema C", "</tr>")
+    assert "&lt;5" in small
+    assert "Beispiel" not in small
+    assert rows.count("<tr>") == 4
     assert "Platzhalter-Beispiel demo_c" not in html
 
 
@@ -105,8 +107,9 @@ def test_small_numbers_of_persons_and_mentions_are_words() -> None:
         ({"visibility": 8, "demo_a": 6}, ["one"]),
         ({"demo_a": 8, "counselling": 6}, ["one"]),
         ({"demo_a": 8, "demo_b": 6}, []),
-        # a theme below 5 mentions is not shown, so it is not named either
-        ({"visibility": 8, "counselling": 4, "demo_a": 6}, ["one"]),
+        # a theme below 5 mentions is shown and named, one without a mention is not
+        ({"visibility": 8, "counselling": 4}, ["visibility_and_counselling"]),
+        ({"visibility": 8, "counselling": 0, "demo_a": 6}, ["one"]),
     ],
 )
 def test_themes_linked_to_chapter_5_have_three_variants(
