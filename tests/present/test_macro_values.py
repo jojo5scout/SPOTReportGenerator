@@ -398,6 +398,16 @@ def test_word_forms_do_not_set_the_table_state() -> None:
     assert not mc.table.has_lt5
 
 
+def test_pct_words_never_shows_the_marker(mc) -> None:  # noqa: ANN001
+    assert v.pct_words(mc, "m.p.big") == "25 %"
+    assert v.pct_words(mc, "m.p.zero") == "0 %"
+    assert v.pct_words(mc, "m.p.four") == "fewer than five"
+    assert v.pct_words(mc, "m.p.five_in_1100") == "<1 %"
+    assert v.pct_words(mc, "m.d.group", "HNEIN") == "fewer than five"
+    assert v.pct_words(mc, "m.p.hidden") == DASH
+    assert not mc.table.has_lt5  # words need no footnote
+
+
 def test_counts_and_sizes_use_the_thousands_separator() -> None:
     mc = make_mc({"m.p.big": prop(12345, 24499), "m.s.big": summ(24499, 6.0)})
     assert v.count(mc, "m.p.big") == "12\u202f345"

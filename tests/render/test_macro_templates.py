@@ -380,6 +380,69 @@ def test_bibliography_unknown_section_is_named(tmp_path: Path) -> None:
         )
 
 
+# -- sentences with a hidden group -----------------------------------------------------
+
+REPLACEMENT = "This group has fewer than 10 pupils."
+
+
+def test_a_sentence_without_a_hidden_group_is_printed_as_it_is(tmp_path: Path) -> None:
+    out = render(
+        tmp_path,
+        "One.{% call sentence() %} There are {{ kp('a.b.p25') }} <b>x</b>."
+        "{% endcall %}",
+    )
+    assert out == "One. There are 148 (25 %) <b>x</b>."
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "count('a.b.hidden')",
+        "pct_words('a.b.hidden')",
+        "kp_words('a.b.hidden')",
+        "n('a.b.hidden')",
+        "mean('a.b.small_mean')",
+        "mcell('a.b.small_mean')",
+        "sentence_count('a.b.hidden')",
+        "kp_not('a.b.hidden')",
+        "pct_of('a.b.p25', none, 'a.b.hidden')",
+    ],
+)
+def test_a_hidden_value_replaces_the_whole_sentence(tmp_path: Path, value: str) -> None:
+    out = render(
+        tmp_path,
+        "One.{% call sentence() %} There are {{ " + value + " }} of 600.{% endcall %}"
+        "{% call sentence() %} Then {{ count('a.b.p25') }}.{% endcall %}",
+    )
+    assert out == f"One. {REPLACEMENT} Then 148."
+
+
+def test_the_replacement_names_the_configured_minimum(tmp_path: Path) -> None:
+    out = render(
+        tmp_path,
+        "{% call sentence() %}{{ count('a.b.share_s.w') }}.{% endcall %}",
+        context(privacy=PrivacyConfig(min_group_size=30)),
+    )
+    assert out == "This group has fewer than 30 pupils."
+
+
+def test_a_hidden_value_before_the_sentence_does_not_count(tmp_path: Path) -> None:
+    out = render(
+        tmp_path,
+        "{{ count('a.b.hidden') }}{% call sentence() %}{{ n('a.b.p25') }}{% endcall %}",
+    )
+    assert out == "\u2013600"
+
+
+def test_a_sentence_in_a_sentence_is_replaced_alone(tmp_path: Path) -> None:
+    out = render(
+        tmp_path,
+        "{% call sentence() %}{{ n('a.b.p25') }}: "
+        "{% call sentence() %}{{ n('a.b.hidden') }}{% endcall %}{% endcall %}",
+    )
+    assert out == f"600: {REPLACEMENT}"
+
+
 # -- the <5 footnote per table ----------------------------------------
 
 

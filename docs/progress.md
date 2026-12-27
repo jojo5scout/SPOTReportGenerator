@@ -149,6 +149,7 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 | `build --fieldwork-start` (optional; the script of R41 always sets the start) | done | #145 |
 | `settings.thousands_separator` in `pack.yaml`: from five digits on, default U+202F | done | #146 |
 | Bibliography: URLs and DOIs are links with unchanged look; the placeholder for a callout icon is removed | done | #147 |
+| `sentence()`: a sentence with a hidden group is replaced by one text; `pct_words`, `cmp_share_sum` (V17); `gender_sentence` prints words instead of `<5` | done | #148 |
 
 ## Notes for the next session
 

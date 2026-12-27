@@ -18,20 +18,19 @@ words of the keys (size words of rule C, ...) are looked up with ``cmp_word``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from spot_report.metrics.types import Distribution, Proportion, Summary
 from spot_report.present import rules as rules_module
 from spot_report.present.formatting import Number
 from spot_report.present.macro_context import (
-    DASH,
     MacroContext,
     MacroError,
     label_text,
     metric_of,
 )
-from spot_report.present.macro_values import mean, pct
+from spot_report.present.macro_values import mean, pct_words, tally_sum_of
 
 __all__ = [
     "FEMALE_SUFFIX",
@@ -39,6 +38,7 @@ __all__ = [
     "SharePhrase",
     "cmp_mean",
     "cmp_share",
+    "cmp_share_sum",
     "cmp_word",
     "effect",
     "effect_value",
@@ -86,6 +86,27 @@ def cmp_share(mc: MacroContext, id_a: str, id_b: str) -> str | None:
     a, b = _proportion(mc, id_a), _proportion(mc, id_b)
     if not (mc.privacy.group_shown(a) and mc.privacy.group_shown(b)):
         return None  # only if min_group_size is configured above the 30 of rule A
+    return rules_module.cmp_share(a, b, mc.rules)
+
+
+def cmp_share_sum(
+    mc: MacroContext,
+    id_a: str,
+    cats_a: Sequence[str],
+    base_a: int | str,
+    id_b: str,
+    cats_b: Sequence[str],
+    base_b: int | str,
+) -> str | None:
+    """Rule A for two summed shares with free denominators.
+
+    ``id`` is a distribution, ``cats`` the categories to sum and ``base`` the
+    denominator (a number or the ``n`` of a metric), as in ``kp_sum_of``.
+    """
+    a = tally_sum_of(mc, id_a, cats_a, base_a)
+    b = tally_sum_of(mc, id_b, cats_b, base_b)
+    if not (mc.privacy.group_shown(a) and mc.privacy.group_shown(b)):
+        return None
     return rules_module.cmp_share(a, b, mc.rules)
 
 
@@ -175,20 +196,18 @@ def gender_sentence(
     id_w = f"{metric_id}.{FEMALE_SUFFIX}"
     id_m = f"{metric_id}.{MALE_SUFFIX}"
     if kind == "share":
-        key = cmp_share(mc, id_w, id_m)
-        shown_w, shown_m = pct(mc, id_w), pct(mc, id_m)
+        key, show = cmp_share(mc, id_w, id_m), pct_words
     elif kind == "mean":
-        key = cmp_mean(mc, id_w, id_m, metric_id)
-        shown_w, shown_m = mean(mc, id_w), mean(mc, id_m)
+        key, show = cmp_mean(mc, id_w, id_m, metric_id), mean
     else:
         raise MacroError(
             f"gender_sentence: kind must be 'share' or 'mean', not {kind!r}"
         )
     if key is None:
         return ""
+    # A key implies that both groups are shown (rule 1 is checked by the comparisons).
+    shown_w, shown_m = show(mc, id_w), show(mc, id_m)
     sentence = dict(zip(_VARIANTS, (higher, similar, lower), strict=True))[key]
-    if DASH in (shown_w, shown_m):
-        return ""
     versus = label_text(mc, "COMPARISON", "versus")
     suffix = f" {unit}" if unit else ""
     extra = (tail or {}).get(key, "")
