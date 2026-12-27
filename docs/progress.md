@@ -138,7 +138,7 @@ block. Everything else matches.
   page is one page later than in the design. The callout title has no icon. The
   crosstab tables of appendix E have no `id`. Links in the bibliography are plain text.
 
-## Preparation of stage 5: done, two pull requests wait for Johannes
+## Preparation of stage 5: done
 
 The decisions of Johannes of 2026-12-27 on the content pull requests and on the open
 questions of stage 4, and the change that `RES` is asked in both languages since
@@ -152,8 +152,8 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 | `sentence()`: a sentence with a hidden group is replaced by one text; `pct_words`, `cmp_share_sum` (V17); `gender_sentence` prints words instead of `<5` | done | #148 |
 | `RES` in both languages: comments only, no logic depended on the language | done | #149 |
 | Demo pack: templates and tests follow the reviewed chapters (hidden groups, zeros, V17, V24, `RES` in both languages) | done | #150 |
-| Order of ranked tables and of the wish themes; themes with 1 to 4 mentions shown as `<5`; amendment of ADR 0006 | **waits for Johannes** (ADR) | #151 |
-| ADR 0005 appendix A: `RES` in both languages | **waits for Johannes** (ADR) | #152 |
+| Order of ranked tables and of the wish themes; themes with 1 to 4 mentions shown as `<5`; amendment of ADR 0006 | done | #151 |
+| ADR 0005 appendix A: `RES` in both languages | done | #152 |
 
 **Content repository.** Johannes approved SPOTReportContent#2 to #8 with changes. The
 changes are worked in and all seven are merged there, in this order.
@@ -254,14 +254,13 @@ None from stage 4: Johannes answered them on 2026-12-27.
 - Thousands separator from five digits on, U+202F, a setting of `pack.yaml`.
 - Table A4 and all ranked lists: from 5 on by number; `<5` and 0 after them in the fixed
   order of the questionnaire; "other" last.
-- Chapter 8: all themes with at least 1 mention; 1 to 4 as `<5` without examples.
+- Chapter 8: all themes with at least 1 mention; 1 to 4 as `<5` without examples, in the
+  order of `WISH_CATEGORIES` in `labels.yaml` (not that of `wishes.yaml`).
 - No `source` link in `references.yaml`; the bibliography stays a fixed, reviewed list.
 - Callouts have no icon; URLs and DOIs are links with unchanged look.
 
 ## What stage 5 (R38) needs
 
-- Johannes's decision on #151 (ADR 0006, order of ranked tables; until then `main` shows
-  only wish themes with at least 5 mentions) and #152 (ADR 0005, wording).
 - Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
   check the page breaks again against all 34 pages; check the figures page by page.
   Appendix B: bring its last lines back from page 28 (the longer table of instruments).
