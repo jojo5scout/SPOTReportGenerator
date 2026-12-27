@@ -442,7 +442,7 @@ def resilience_ids(metrics: MetricSet) -> list[str]:
 
 
 def test_prototype_missing_sums_are_the_english_version() -> None:
-    """24 responses have no RES answers (not asked in English); the rest has all."""
+    """24 responses (English, before 2026-12-18) have no RES answers; the rest all."""
     responses = read_responses(FIXTURE_DIR / "synthetic_2026_2_600.csv", "csv", SPEC_V3)
     metrics = compute_metrics(responses, compute_features(responses, SPEC_V3), SPEC_V3)
     total = summary(metrics, TOTAL)

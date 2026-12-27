@@ -181,7 +181,8 @@ scales:
         - "SBI[SBIQ7]"
   RES:
     scoring: sum
-    # Asked in the German version only: empty for responses in English (D12).
+    # Asked in both languages since 2026-12-18; before that in the German version only.
+    # Nothing depends on the language: a response without answers is missing (D12).
     range: [0, 4]
     columns:
       - "RESI[RESIQ1]"

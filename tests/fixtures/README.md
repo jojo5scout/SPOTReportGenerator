@@ -75,7 +75,8 @@ without findings.
 `NOANS`) with the multi-select blocks `DIAGQ1[...]` and `DIAGQ3[...]`; `FEHLTAGQ0` and
 `FEHLTAGQ1`; `PHQ9[...]`, `GAD7[...]`, `SIPHQ`; `SBI[...]` (1 to 6); `StigmaQ1` to
 `StigmaQ5`; `HELPNEED` (`HJA`, `HNEIN`, `HNOAN`) with `HELPALL[...]`; `RESI[...]`
-(empty for `startlanguage` `en`); `ANGE1`, `ANGE2`. Questions that are not shown to a
+(empty for `startlanguage` `en`, as in the survey before 2026-12-18); `ANGE1`,
+`ANGE2`. Questions that are not shown to a
 respondent are empty (display conditions: `DIAGQ1`/`DIAGQ3` only after `DIAGQ0` `Ja`,
 `HELPALL` only after `HELPNEED` `HJA`, `FEHLTAGQ1` only after `FEHLTAGQ0` `FEJA`);
 `tests/test_fixtures.py` checks this. `submitdate` is the dummy timestamp of a survey
@@ -311,7 +312,7 @@ the whole school.
 | `absences.days.6plus[.burdened/.nonburdened]` | 9 | `n` = whole group |
 | `burnout.sbi.{exhaustion,cynicism,total}[.<sub>]` | 36 each | whole school `n`, mean, SD, median; groups `.gymN`, `.w`, `.m`, burden (n = group size) and level × gender cells (mean, n) |
 | `burnout.sbi.item1`…`item9` | 3 each | position = spec column order (`SBIQ0` is item 1) |
-| `resilience.res.total[.<crosstab>/.burdened/.nonburdened]`, `.n_missing` | 40 | `n_missing` = responses without a complete RES (the English version) |
+| `resilience.res.total[.<crosstab>/.burdened/.nonburdened]`, `.n_missing` | 40 | `n_missing` = responses without a complete RES (in this fixture the English ones) |
 | `stigma.stig.item1`…`item5[.burdened/.nonburdened]` | 12 each | items 1 and 3 reversed by the prototype; `n`, mean, SD, median |
 | `stigma.stig.{item1,item4,item5}.<crosstab>` | +28 each | mean and `n` |
 | `help.need.distribution[.burdened/.nonburdened/.burdened_diagnosed/.burdened_not_diagnosed]` | 35 | `n` = all respondents or whole group, including empty `HELPNEED` |
