@@ -148,7 +148,8 @@ class BuildRequest:
     Either ``bundle`` (a directory with ``manifest.json``) or the single-file form
     (``responses`` with ``school``, ``wave``, ``fieldwork_end`` and
     ``questionnaire_version``; ``school_name`` defaults to the school id and ``wishes``
-    is the optional wishes file) is set.
+    is the optional wishes file, ``fieldwork_start`` the optional start of the
+    fieldwork) is set.
     """
 
     out: Path
@@ -163,6 +164,7 @@ class BuildRequest:
     school: str | None = None
     school_name: str | None = None
     wave: str | None = None
+    fieldwork_start: date | None = None
     fieldwork_end: date | None = None
     questionnaire_version: str | None = None
     wishes: Path | None = None
@@ -427,13 +429,17 @@ def _bundle_dir(request: BuildRequest, scratch: Path) -> Path:
     if not request.responses.is_file():
         raise BuildError(EXIT_INVALID_INPUT, "The responses file does not exist")
     responses_name = f"responses.{suffix}"
+    wave = {
+        "label": request.wave,
+        "fieldwork_end": request.fieldwork_end.isoformat(),
+    }
+    if request.fieldwork_start is not None:
+        # A start after the end is rejected by the manifest checks.
+        wave["fieldwork_start"] = request.fieldwork_start.isoformat()
     manifest: dict[str, object] = {
         "schema_version": 1,
         "school": {"id": request.school, "name": request.school_name or request.school},
-        "wave": {
-            "label": request.wave,
-            "fieldwork_end": request.fieldwork_end.isoformat(),
-        },
+        "wave": wave,
         "survey": {"questionnaire_version": request.questionnaire_version},
         "responses": {"file": responses_name, "format": suffix},
     }

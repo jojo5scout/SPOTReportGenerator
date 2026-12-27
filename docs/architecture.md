@@ -166,7 +166,9 @@ survey of 2026.2 is date-stamped since 2026-12-05, but the program still never r
 response timestamps: the fieldwork dates come only from the survey properties via the
 LimeSurvey API (ADR 0004, ADR 0005 §3.6).
 
-`fieldwork_end` is required: it defines the order of waves (section 7). Optional
+`fieldwork_end` is required: it defines the order of waves (section 7).
+`fieldwork_start` is optional; without it the cover and the methods appendix name only
+the end. The automation script always sets it (roadmap R41). Optional
 `responses.counts`:
 
 ```json
@@ -233,7 +235,8 @@ there is an error.
 
 For local development, `spot-report build` also accepts a single responses file plus
 `--school`, `--wave`, `--fieldwork-end` and `--questionnaire-version` options instead of
-a bundle, optionally with `--school-name` and `--wishes` (synopsis in section 11).
+a bundle, optionally with `--fieldwork-start`, `--school-name` and `--wishes` (synopsis
+in section 11).
 
 ### Questionnaire spec
 
@@ -1259,9 +1262,9 @@ reference for classes, structure and look.
 spot-report build <bundle> [--out DIR] [--store PATH] [--content-dir DIR]
                            [--no-archive] [--report-date DATE] [--draft]
 spot-report build --responses FILE --school ID --wave LABEL --fieldwork-end DATE
-                  --questionnaire-version V [--school-name NAME] [--wishes FILE]
-                  [--out DIR] [--store PATH] [--content-dir DIR]
-                  [--no-archive] [--report-date DATE] [--draft]
+                  --questionnaire-version V [--fieldwork-start DATE]
+                  [--school-name NAME] [--wishes FILE] [--out DIR] [--store PATH]
+                  [--content-dir DIR] [--no-archive] [--report-date DATE] [--draft]
 spot-report validate <bundle>
 spot-report snapshot list   [--store PATH] [--school ID]
 spot-report snapshot export [--store PATH] --school ID --wave LABEL

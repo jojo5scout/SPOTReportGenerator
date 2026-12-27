@@ -87,6 +87,12 @@ def _add_build_command(commands: argparse._SubParsersAction) -> None:
     )
     single.add_argument("--wave", metavar="LABEL", help="wave label")
     single.add_argument(
+        "--fieldwork-start",
+        metavar="DATE",
+        type=_iso_date,
+        help="YYYY-MM-DD (optional; without it the report names only the end)",
+    )
+    single.add_argument(
         "--fieldwork-end", metavar="DATE", type=_iso_date, help="YYYY-MM-DD"
     )
     single.add_argument(
@@ -228,7 +234,14 @@ def _build(
     parser: argparse.ArgumentParser, args: argparse.Namespace, env: Mapping[str, str]
 ) -> int:
     """Check the form of the arguments, run the build and report the outcome."""
-    single = ("school", "school_name", "wave", "fieldwork_end", "questionnaire_version")
+    single = (
+        "school",
+        "school_name",
+        "wave",
+        "fieldwork_start",
+        "fieldwork_end",
+        "questionnaire_version",
+    )
     if args.bundle is not None and args.responses is not None:
         parser.error("build takes a bundle or --responses, not both")
     if args.bundle is None and args.responses is None:
@@ -261,6 +274,7 @@ def _build(
         school=args.school,
         school_name=args.school_name,
         wave=args.wave,
+        fieldwork_start=args.fieldwork_start,
         fieldwork_end=args.fieldwork_end,
         questionnaire_version=args.questionnaire_version,
         wishes=Path(args.wishes) if args.wishes else None,
