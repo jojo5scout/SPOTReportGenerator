@@ -8,7 +8,7 @@
 {%- set text = text | string -%}
 {%- set head, sep, rest = text.partition("(n = ") -%}
 {%- set size, close, tail = rest.partition(")") -%}
-<td{% if cls %} class="{{ cls }}"{% endif %}>{% if sep and close and (size | replace(" ", "") | int(-1)) >= 0 %}{{ head }}<span class="n">(n = {{ size }})</span>{{ tail }}{% else %}{{ text }}{% endif %}</td>
+<td{% if cls %} class="{{ cls }}"{% endif %}>{% if sep and close and (size | replace(" ", "") | replace("\u202f", "") | int(-1)) >= 0 %}{{ head }}<span class="n">(n = {{ size }})</span>{{ tail }}{% else %}{{ text }}{% endif %}</td>
 {%- endif -%}
 {%- endmacro %}
 

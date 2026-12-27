@@ -14,6 +14,7 @@ import pytest
 from spot_report.reports import INITIAL_REPORT
 from tests.present.context_testkit import DEMO_PACK, demo_context, manifest_data
 from tests.render.chapter_testkit import (
+    HIDDEN,
     blocks,
     distribution,
     fixture_metrics,
@@ -117,14 +118,42 @@ def test_statement_1_and_4_never_print_a_small_count() -> None:
     assert "[else_k_gt_0]" in fourth
 
 
-def test_statement_5_uses_rule_d_or_a_neutral_title() -> None:
-    assert markers(statements()[4])[0] == "sp"
+def title(statement: str) -> str:
+    return statement.split('class="core-title">')[1].split("</p>")[0]
+
+
+def body(statement: str) -> str:
+    return statement.split('class="core-text">')[1].split("</p>")[0]
+
+
+HB = "help.need.distribution.burdened"
+
+
+def test_statement_5_uses_rule_d_or_the_sentence_for_nobody() -> None:
+    assert markers(title(statements()[4])) == ["else_count_raw_HB_HNEIN_0"]
+    nobody = replaced(help__need__distribution__burdened=distribution(HB, HNEIN=0))
+    assert markers(title(statements(nobody)[4])) == ["count_raw_HB_HNEIN_0"]
+
+
+def test_statement_5_replaces_every_sentence_with_a_hidden_group() -> None:
     hidden = replaced(
-        help__need__distribution__burdened=distribution(
-            "help.need.distribution.burdened", HJA=3, HNEIN=3, HNOAN=0
-        )
+        help__need__distribution__burdened=distribution(HB, HJA=3, HNEIN=3, HNOAN=0)
     )
-    assert markers(statements(hidden)[4])[0] == "else_sp"
+    fifth = statements(hidden)[4]
+    assert text(title(fifth)) == HIDDEN
+    assert text(body(fifth)).startswith(HIDDEN)
+    assert " \u2013 " not in text(fifth)
+
+
+def test_statement_4_uses_the_singular_verb_for_nobody() -> None:
+    assert "[singular]" not in body(statements()[3])
+    nobody = replaced(absences__absence__reported__burdened=share(0, 148))
+    assert "[singular]" in body(statements(nobody)[3])
+
+
+def test_statement_3_replaces_a_hidden_gender_in_the_title() -> None:
+    hidden = replaced(symptoms__combined__burdened__m=share(2, 7))
+    assert text(title(statements(hidden)[2])) == HIDDEN
 
 
 def test_statement_5_writes_small_counts_as_words() -> None:
@@ -137,10 +166,9 @@ def test_statement_5_writes_small_counts_as_words() -> None:
         ),
     )
     fifth = statements(metrics)[4]
-    body = fifth.split('class="core-text">')[1].split("</p>")[0]
-    assert "&lt;5" not in body
-    assert "[k_gt_0]" in body
-    assert "[else_k_gt_0]" in body
+    assert "&lt;5" not in body(fifth)
+    assert "[k_gt_0]" in body(fifth)
+    assert "[count_raw_HB2_HNEIN_0]" in body(fifth)
 
 
 @pytest.mark.parametrize(
@@ -160,7 +188,7 @@ def test_statement_6_describes_the_resilience_difference(
 
 def test_statement_6_has_no_difference_sentence_below_30() -> None:
     metrics = replaced(resilience__res__total__burdened=summary(19.4, 25))
-    assert markers(statements(metrics)[5])[0] == "mu_is_not_none"
+    assert markers(statements(metrics)[5])[0] == "else_mu_is_none"
 
 
 @pytest.mark.parametrize(
@@ -185,9 +213,11 @@ def test_statement_6_compares_the_rounded_mean() -> None:
     assert "a_le_mu_le_b" in markers(statements(metrics)[5])
 
 
-def test_statement_6_without_a_mean_has_no_comparison() -> None:
+def test_statement_6_with_a_hidden_group_has_no_comparison() -> None:
     metrics = replaced(resilience__res__total=summary(25.0, 8))
-    assert "else_mu_is_not_none" in markers(statements(metrics)[5])
+    sixth = statements(metrics)[5]
+    assert "else_mu_is_none" not in markers(sixth)
+    assert HIDDEN in text(sixth)
 
 
 # --- chapter 2 -----------------------------------------------------------------------

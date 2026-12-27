@@ -76,6 +76,19 @@ def test_the_number_of_mentions_is_named_if_it_exceeds_the_persons(
     assert found is shown
 
 
+def test_the_key_finding_fits_the_number_of_themes() -> None:
+    assert "else_top_top_categories_cats_1" in markers(chapter(wishes()))
+    assert "top_top_categories_cats_1" in markers(chapter(wishes(demo_a=12)))
+    small = markers(chapter(wishes(persons=2, total=2, demo_a=2)))
+    assert "top_labels_TOP_LISTS_categories_none" in small
+
+
+def test_without_a_theme_the_chapter_has_no_examples_sentence() -> None:
+    empty = chapter(wishes(persons=0, total=0, demo_a=0))
+    assert "cats" not in markers(empty)
+    assert "[singular]" in empty
+
+
 def test_small_numbers_of_persons_and_mentions_are_words() -> None:
     html = chapter(wishes(persons=3, total=5, demo_a=5))
     after_finding = html.split('<div class="key-finding">')[1].split("</div>", 1)[1]

@@ -13,7 +13,7 @@
 {% set kD = count_raw(D, "Ja") %}
 {% set SCHOOL_B = "help.source_group.school.burdened_all" %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ w.cap(w.number(B, "HNEIN")) }} Platzhalter {{ n(B) }} Platzhalter{% if count_raw(B, "HNEIN") >= 5 %} ({{ pct(B, "HNEIN") }}){% endif %} Platzhalter 12 Platzhalter. {{ w.cap(w.number(SCHOOL_B)) }} Platzhalter {{ n(SCHOOL_B) }}{% if count_raw(SCHOOL_B) >= 5 %} ({{ pct(SCHOOL_B) }}){% endif %} Platzhalter.</p></div>
+<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{% call sentence() %}{{ w.cap(w.number(B, "HNEIN")) }} Platzhalter {{ n(B) }} Platzhalter{% if count_raw(B, "HNEIN") >= 5 %} ({{ pct(B, "HNEIN") }}){% endif %} {{ w.verb(B, "Platzhalter [plural]", "Platzhalter [singular]", "HNEIN") }} Platzhalter 12 Platzhalter.{% endcall %}{% call sentence() %} {{ w.cap(w.number(SCHOOL_B)) }} Platzhalter {{ n(SCHOOL_B) }}{% if count_raw(SCHOOL_B) >= 5 %} ({{ pct(SCHOOL_B) }}){% endif %} {{ w.verb(SCHOOL_B, "Platzhalter [plural]", "Platzhalter [singular]") }} Platzhalter.{% endcall %}</p></div>
 
 {{ headings.section_head(S_[0]) }}
 <p>Platzhalter, Platzhalter 12 Platzhalter, Platzhalter. {{ w.cap(w.people(ALL, "HJA")) }} Platzhalter.</p>
@@ -29,7 +29,7 @@
 </tbody>
 </table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
 
-<p><strong>Platzhalter:</strong> Platzhalter {{ n(B) }} Platzhalter {{ kp_words(B, "HNEIN") }} Platzhalter «Platzhalter» Platzhalter: Platzhalter 12 Platzhalter.</p>
+<p><strong>Platzhalter:</strong> {% call sentence() %}Platzhalter {{ n(B) }} Platzhalter {{ w.verb(B, "Platzhalter [plural]", "Platzhalter [singular]", "HNEIN") }} {{ kp_words(B, "HNEIN") }} Platzhalter «Platzhalter» Platzhalter{% if count_raw(B, "HNEIN") > 0 %}: Platzhalter [count_raw_B_HNEIN_gt_0] 12 Platzhalter{% endif %}.{% endcall %}</p>
 
 {{ figure("abb_hilfesuche_diagnose", "Platzhalter 12 Platzhalter: Platzhalter, Platzhalter, Platzhalter.", "Platzhalter (Platzhalter) Platzhalter.") }}
 
@@ -48,33 +48,34 @@
 <p>Platzhalter: Platzhalter. Platzhalter, Platzhalter.</p>
 
 {{ headings.section_head(S_[1]) }}
-<p>Platzhalter, Platzhalter: «Platzhalter, Platzhalter?» Platzhalter. Platzhalter {{ w.number(ALL, "HJA") }} Platzhalter, Platzhalter. Platzhalter {{ fig_ref("abb_quellen_blasen") }} Platzhalter, Platzhalter {{ tab_ref("sources_detail") }} Platzhalter.</p>
+<p>Platzhalter, Platzhalter: «Platzhalter, Platzhalter?» Platzhalter. Platzhalter {% if n("help.source.niem." ~ S) != "–" %}{{ w.number(ALL, "HJA") }} {% endif %}Platzhalter, Platzhalter. Platzhalter {{ fig_ref("abb_quellen_blasen") }} Platzhalter, Platzhalter {{ tab_ref("sources_detail") }} Platzhalter.</p>
 {% set k_nobody = count_raw("help.source.niem." ~ S) %}
 <ul>
-<li><strong>Platzhalter:</strong> {{ w.cap(kp_words("help.source_group.private." ~ S)) }} Platzhalter.</li>
-<li><strong>Platzhalter:</strong> {{ w.cap(kp_words("help.source_group.professional." ~ S)) }}, {{ top_source("professional", S) }}.</li>
-<li><strong>Platzhalter:</strong> {{ w.cap(kp_words("help.source_group.school." ~ S)) }}. Platzhalter {{ n(SCHOOL_B) }} Platzhalter {{ kp_words(SCHOOL_B) }} Platzhalter.</li>
-<li><strong>Platzhalter:</strong> {% if k_nobody == 0 %}Platzhalter [k_nobody_0].{% elif k_nobody < 5 %}Platzhalter [k_nobody_lt_5] 5 Platzhalter «Platzhalter» Platzhalter. Platzhalter, Platzhalter, Platzhalter.{% else %}{{ kp("help.source.niem." ~ S) }} Platzhalter [else_k_nobody_lt_5] «Platzhalter» Platzhalter, {{ w.number("help.source.niem." ~ SB) }} Platzhalter. Platzhalter, Platzhalter, Platzhalter.{% endif %}</li>
+<li><strong>Platzhalter:</strong> {% call sentence() %}{{ w.cap(kp_words("help.source_group.private." ~ S)) }} {{ w.verb("help.source_group.private." ~ S, "Platzhalter [plural]", "Platzhalter [singular]") }} Platzhalter.{% endcall %}</li>
+<li><strong>Platzhalter:</strong> {% call sentence() %}{{ w.cap(kp_words("help.source_group.professional." ~ S)) }}{% if count_raw("help.source_group.professional." ~ S) > 0 %}, {{ top_source("professional", S) }}{% else %} Platzhalter [else_count_raw_help_source_group_professional_S_gt_0]{% endif %}.{% endcall %}</li>
+<li><strong>Platzhalter:</strong> {% call sentence() %}{{ w.cap(kp_words("help.source_group.school." ~ S)) }}{% if count_raw("help.source_group.school." ~ S) == 0 %} Platzhalter [count_raw_help_source_group_school_S_0]{% endif %}.{% endcall %}{% call sentence() %} Platzhalter {{ n(SCHOOL_B) }} Platzhalter {{ w.verb(SCHOOL_B, "Platzhalter [plural]", "Platzhalter [singular]") }} {{ kp_words(SCHOOL_B) }} Platzhalter.{% endcall %}</li>
+<li><strong>Platzhalter:</strong> {% call sentence() %}{% if n("help.source.niem." ~ S) == "–" %}–{% elif k_nobody == 0 %}Platzhalter [k_nobody_0].{% elif k_nobody < 5 %}Platzhalter [k_nobody_lt_5] 5 Platzhalter «Platzhalter» Platzhalter. Platzhalter, Platzhalter, Platzhalter.{% else %}{{ kp("help.source.niem." ~ S) }} Platzhalter [else_k_nobody_lt_5] «Platzhalter» Platzhalter, {{ w.number("help.source.niem." ~ SB) }} Platzhalter. Platzhalter, Platzhalter, Platzhalter.{% endif %}{% endcall %}</li>
 </ul>
 
-{{ figure("abb_quellen_blasen", "Platzhalter.", "Platzhalter = Platzhalter. Platzhalter: Platzhalter (Platzhalter = " ~ count(ALL ~ ".nonburdened", "HJA") ~ "), Platzhalter: Platzhalter (Platzhalter = " ~ count(B, "HJA") ~ ").") }}
+{{ figure("abb_quellen_blasen", "Platzhalter.", "Platzhalter = Platzhalter. Platzhalter: Platzhalter (Platzhalter = " ~ n("help.source.fami.seekers_nonburdened") ~ "), Platzhalter: Platzhalter (Platzhalter = " ~ n("help.source.fami.seekers_burdened") ~ ").") }}
 
 {{ headings.section_head(S_[2]) }}
 {% if kD >= config.min_group_size %}
-<p>Platzhalter [kD_ge_config_min_group_size], Platzhalter, Platzhalter {{ n(D) }} Platzhalter {{ kp_words(D, "Ja") }} Platzhalter, {{ kp_words(D, "Nein") }} Platzhalter {{ kp_words(D, "NOANS") }} Platzhalter «Platzhalter». Platzhalter {{ count(D, "Ja") }} Platzhalter {{ kp_words("diagnoses.treatment.any.diagnosed") }} Platzhalter (Platzhalter, Platzhalter), {{ kp_words("diagnoses.treatment.notrn.diagnosed") }} Platzhalter. Platzhalter {{ top_diagnoses(3) }}; Platzhalter {{ tab_ref("diagnoses_list") }}.</p>
+{% set top = top_diagnoses(3) %}
+<p>Platzhalter [kD_ge_config_min_group_size], Platzhalter, Platzhalter {{ n(D) }} Platzhalter {{ w.some(D, "Ja") }} Platzhalter, {{ w.some(D, "Nein") }} Platzhalter {{ w.some(D, "NOANS") }} Platzhalter «Platzhalter». {% call sentence() %}Platzhalter {{ count(D, "Ja") }} Platzhalter {{ w.some("diagnoses.treatment.any.diagnosed") }} Platzhalter (Platzhalter, Platzhalter), {{ w.some("diagnoses.treatment.notrn.diagnosed") }} Platzhalter.{% endcall %} {% if top == labels.TOP_LISTS.diagnoses.none %}Platzhalter [top_labels_TOP_LISTS_diagnoses_none] {{ top }}{% elif top == top_diagnoses(1) %}Platzhalter [top_top_diagnoses_1] {{ top }}{% else %}Platzhalter [else_top_top_diagnoses_1] {{ top }}{% endif %}; Platzhalter {{ tab_ref("diagnoses_list") }}.</p>
 
-<p>Platzhalter {{ kp_words("symptoms.combined.burdened.diagnosed") }} Platzhalter, Platzhalter {{ kp_words("symptoms.combined.burdened.not_diagnosed_no") }}. Platzhalter, Platzhalter {{ tab_ref("diagnosis_detail") }} Platzhalter.</p>
+<p>{% call sentence() %}Platzhalter {{ w.some("symptoms.combined.burdened.diagnosed") }} Platzhalter, Platzhalter {{ w.some("symptoms.combined.burdened.not_diagnosed_no") }}.{% endcall %} Platzhalter, Platzhalter {{ tab_ref("diagnosis_detail") }} Platzhalter.</p>
 
 {% set MED = "association.medium.diagnosis_status" %}{% set MILD = "association.mildnone.diagnosis_status" %}
 {% set k_mild_dx = count_sum_raw([(MED, "diagnosed_treated"), (MED, "diagnosed_untreated"), (MILD, "diagnosed_treated"), (MILD, "diagnosed_untreated")]) %}
 {% set k_mild_tr = count_sum_raw([(MED, "diagnosed_treated"), (MILD, "diagnosed_treated")]) %}
-{% if k_mild_dx >= 5 %}<p>{{ k_mild_dx | lt5 }} Platzhalter [k_mild_dx_ge_5]; {{ w.amount(k_mild_tr) }} Platzhalter. Platzhalter, Platzhalter.</p>{% endif %}
+{% if k_mild_dx >= 5 %}<p>{{ k_mild_dx | lt5 }} Platzhalter [k_mild_dx_ge_5]; {{ w.amount(k_mild_tr) }} Platzhalter {{ "Platzhalter [singular]" if k_mild_tr == 0 else "Platzhalter [plural]" }} Platzhalter. Platzhalter, Platzhalter.</p>{% endif %}
 
 {% set H = "help.need.distribution.diagnosed" %}
-<p><strong>Platzhalter.</strong> {{ w.cap(w.number(H, "HJA")) }} Platzhalter {{ n(H) }} Platzhalter{% if count_raw(H, "HJA") >= 5 %} ({{ pct(H, "HJA") }}){% endif %} Platzhalter 12 Platzhalter.
-{%- if count_raw(H, "HJA") > 0 %} Platzhalter [count_raw_H_HJA_gt_0] {{ w.number(H, "HJA") }} Platzhalter {{ kp_words("help.source_group.professional.seekers_diagnosed") }} Platzhalter, {{ kp_words("help.source_group.private.seekers_diagnosed") }} Platzhalter {{ kp_words("help.source_group.school.seekers_diagnosed") }} Platzhalter, Platzhalter {{ w.number("help.source.schu.seekers_diagnosed") }} Platzhalter «{{ SP }}». {{ sentence_nobody("help.source.niem.seekers_diagnosed") }}{% endif %}</p>
+<p><strong>Platzhalter.</strong> {% call sentence() %}{{ w.cap(w.number(H, "HJA")) }} Platzhalter {{ n(H) }} Platzhalter{% if count_raw(H, "HJA") >= 5 %} ({{ pct(H, "HJA") }}){% endif %} {{ w.verb(H, "Platzhalter [plural]", "Platzhalter [singular]", "HJA") }} Platzhalter 12 Platzhalter.{% endcall %}
+{%- if count_raw(H, "HJA") > 0 %}{% call sentence() %} Platzhalter [count_raw_H_HJA_gt_0] {{ w.number(H, "HJA") }} Platzhalter {{ w.some("help.source_group.professional.seekers_diagnosed") }} Platzhalter, {{ w.some("help.source_group.private.seekers_diagnosed") }} Platzhalter {{ w.some("help.source_group.school.seekers_diagnosed") }} Platzhalter{% if count_raw("help.source.schu.seekers_diagnosed") > 0 %}, Platzhalter [count_raw_help_source_schu_seekers_diagnosed_gt_0] {{ w.number("help.source.schu.seekers_diagnosed") }} Platzhalter «{{ SP }}»{% endif %}.{% set nobody = sentence_nobody("help.source.niem.seekers_diagnosed") %}{% if nobody %} {{ nobody }}{% endif %}{% endcall %}{% endif %}</p>
 {% else %}
-<p>Platzhalter [else_kD_ge_config_min_group_size], Platzhalter, Platzhalter {{ n(D) }} Platzhalter {{ kp_words(D, "Ja") }} Platzhalter, {{ kp_words(D, "Nein") }} Platzhalter {{ kp_words(D, "NOANS") }} Platzhalter «Platzhalter». Platzhalter {{ config.min_group_size }} Platzhalter, Platzhalter.</p>
+<p>Platzhalter [else_kD_ge_config_min_group_size], Platzhalter, Platzhalter {{ n(D) }} Platzhalter {{ w.some(D, "Ja") }} Platzhalter, {{ w.some(D, "Nein") }} Platzhalter {{ w.some(D, "NOANS") }} Platzhalter «Platzhalter». Platzhalter {{ config.min_group_size }} Platzhalter, Platzhalter.</p>
 {% endif %}
 
 {{ headings.section_head(S_[3]) }}
@@ -102,7 +103,7 @@
 {% endfor %}</ul>{% endif %}
 
 {% set v2 = cmp_mean("stigma.stig.item5.burdened", "stigma.stig.item5.nonburdened", "stigma.stig.item5") %}
-{% if v2 == "lower" %}<p><strong>Platzhalter [v2_lower].</strong> Platzhalter {{ n("help.source.schu.burdened_all") }} Platzhalter 12 Platzhalter {{ kp_words("help.source.schu.burdened_all") }} Platzhalter «{{ SP }}» Platzhalter.</p>{% endif %}
+{% if v2 == "lower" %}<p><strong>Platzhalter [v2_lower].</strong> {% call sentence() %}Platzhalter {{ n("help.source.schu.burdened_all") }} Platzhalter {{ w.verb("help.source.schu.burdened_all", "Platzhalter [plural]", "Platzhalter [singular]") }} Platzhalter 12 Platzhalter {{ kp_words("help.source.schu.burdened_all") }} Platzhalter «{{ SP }}» Platzhalter.{% endcall %}</p>{% endif %}
 
 <p>{{ gender_sentence("stigma.stig.item5", "mean",
      higher="Platzhalter [stig5_higher], Platzhalter «" ~ SP ~ "» Platzhalter, Platzhalter",

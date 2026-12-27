@@ -151,6 +151,7 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 | Bibliography: URLs and DOIs are links with unchanged look; the placeholder for a callout icon is removed | done | #147 |
 | `sentence()`: a sentence with a hidden group is replaced by one text; `pct_words`, `cmp_share_sum` (V17); `gender_sentence` prints words instead of `<5` | done | #148 |
 | `RES` in both languages: comments only, no logic depended on the language | done | #149 |
+| Demo pack: templates and tests follow the reviewed chapters (hidden groups, zeros, V17, V24, `RES` in both languages) | done | #150 |
 
 ## Notes for the next session
 
