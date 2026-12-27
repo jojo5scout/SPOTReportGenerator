@@ -75,7 +75,11 @@ def draw_bubble_rows(
         y = len(rows) - 1 - index
         n = row.values[0].n if row.values else 0
         visible = group_visible(n, config)
-        labels.append(f"{row.label}\n({n_text(n)})" if visible else row.label)
+        labels.append(
+            f"{row.label}\n({n_text(n, config.number_format)})"
+            if visible
+            else row.label
+        )
         for x, value in enumerate(row.values):
             if not visible:
                 add_text(

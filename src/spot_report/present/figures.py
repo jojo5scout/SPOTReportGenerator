@@ -344,7 +344,7 @@ def _reference(inputs: FigureInputs, entry: object, where: str) -> Reference:
 def _with_n(label: str, n: int, inputs: FigureInputs) -> str:
     """A legend label with the group size, or without it for a hidden group."""
     if inputs.config.privacy.group_shown(n):
-        return f"{label} ({n_text(n)})"
+        return f"{label} ({n_text(n, inputs.config.number_format)})"
     return label
 
 

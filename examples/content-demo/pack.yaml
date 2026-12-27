@@ -9,3 +9,4 @@ logo: "logo.svg"
 settings:
   min_group_size: 10
   decimal_separator: "."
+  thousands_separator: "\u202f"

@@ -37,7 +37,12 @@ from spot_report.present.macro_context import (
     metric_of,
 )
 from spot_report.present.macro_text import level_pairs
-from spot_report.present.macro_values import FEWER_THAN_5, decide, share_text
+from spot_report.present.macro_values import (
+    FEWER_THAN_5,
+    decide,
+    share_text,
+    size_text,
+)
 
 __all__ = [
     "DIVERSE_SUFFIX",
@@ -93,7 +98,7 @@ def _share_cell(mc: MacroContext, metric_id: str) -> Cell:
     decision = decide(mc, p.k, p.n, p.n, share_required=True)
     if decision is None:
         return Cell("dash", DASH)
-    size = f"(n = {p.n})"
+    size = size_text(mc, p.n)
     if decision.is_small:
         return Cell("lt5", FEWER_THAN_5, size)
     return Cell("value", share_text(mc, decision, p.n), size)
@@ -103,7 +108,7 @@ def _mean_cell(mc: MacroContext, metric_id: str) -> Cell:
     s = metric_of(mc, metric_id, Summary)
     if not mc.privacy.group_shown(s.n) or s.mean is None:
         return Cell("dash", DASH)
-    return Cell("value", format_mean(s.mean, mc.number_format), f"(n = {s.n})")
+    return Cell("value", format_mean(s.mean, mc.number_format), size_text(mc, s.n))
 
 
 def build_crosstab(mc: MacroContext, metric_id: str, kind: str) -> Crosstab:

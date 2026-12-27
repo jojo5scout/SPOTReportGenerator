@@ -396,3 +396,14 @@ def test_word_forms_do_not_set_the_table_state() -> None:
     mc = make_mc({"a.b.k": prop(2, 80)})
     v.kp_words(mc, "a.b.k")
     assert not mc.table.has_lt5
+
+
+def test_counts_and_sizes_use_the_thousands_separator() -> None:
+    mc = make_mc({"m.p.big": prop(12345, 24499), "m.s.big": summ(24499, 6.0)})
+    assert v.count(mc, "m.p.big") == "12\u202f345"
+    assert v.kp(mc, "m.p.big") == "12\u202f345 (50 %)"
+    assert v.pk(mc, "m.p.big") == "50 % (12\u202f345)"
+    assert v.cell(mc, "m.p.big") == "50 % (n = 24\u202f499)"
+    assert v.mcell(mc, "m.s.big") == "6.0 (n = 24\u202f499)"
+    assert v.n_of(mc, "m.p.big") == "24\u202f499"
+    assert v.lt5(mc, 24499) == "24\u202f499"

@@ -230,3 +230,29 @@ def test_format_date_needs_twelve_month_names() -> None:
 def test_format_date_rejects_malformed_strings() -> None:
     with pytest.raises(ValueError, match="Invalid isoformat"):
         format_date("02.11.2026", MONTHS)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (999, "999"),
+        (1570, "1570"),
+        (9999, "9999"),
+        (10000, "10\u202f000"),
+        (24499, "24\u202f499"),
+        (1234567, "1\u202f234\u202f567"),
+        (-24499, "-24\u202f499"),
+    ],
+)
+def test_thousands_separator_from_five_digits_on(value: int, expected: str) -> None:
+    assert format_count(value) == expected
+    assert format_decimal(value) == expected
+
+
+def test_thousands_separator_with_decimals_and_settings() -> None:
+    assert format_decimal(24499.55, 1) == "24\u202f499.6"
+    apostrophe = NumberFormat(decimal_sep=",", thousands_sep="\u2019")
+    assert format_decimal(24499.55, 1, apostrophe) == "24\u2019499,6"
+    assert format_count(24499, NumberFormat(thousands_sep="")) == "24499"
+    with pytest.raises(ValueError, match="thousands_sep"):
+        NumberFormat(thousands_sep=",")

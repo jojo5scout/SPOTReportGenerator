@@ -44,6 +44,7 @@ from spot_report.present import privacy
 from spot_report.present.formatting import (
     MEAN_DIGITS,
     Number,
+    format_count,
     format_decimal,
     format_mean,
     format_median,
@@ -97,6 +98,7 @@ __all__ = [
     "sd",
     "sd_raw",
     "share_text",
+    "size_text",
     "tally",
 ]
 
@@ -271,8 +273,16 @@ def share_text(mc: MacroContext, decision: CountDecision, n: int | None) -> str:
     raise MacroError("this helper needs a share, but the metric has no share base")
 
 
-def count_text(decision: CountDecision) -> str:
-    return FEWER_THAN_5 if decision.is_small else str(decision.count)
+def count_text(mc: MacroContext, decision: CountDecision) -> str:
+    """The count of a decision, ``<5`` for 1 to 4."""
+    if decision.count is None:
+        return FEWER_THAN_5
+    return format_count(decision.count, mc.number_format)
+
+
+def size_text(mc: MacroContext, n: int) -> str:
+    """A group size as ``(n = 59)``."""
+    return f"(n = {format_count(n, mc.number_format)})"
 
 
 def _show(mc: MacroContext, t: Tally, style: str) -> str:
@@ -280,9 +290,10 @@ def _show(mc: MacroContext, t: Tally, style: str) -> str:
     if decision is None:
         return DASH
     if style == "count":
-        return count_text(decision)
+        return count_text(mc, decision)
     if style == "cell":
-        size = f"(n = {t.n})"
+        assert t.n is not None  # a cell needs a share base (checked by ``cell``)
+        size = size_text(mc, t.n)
         if decision.is_small:
             return f"{FEWER_THAN_5} {size}"
         return f"{share_text(mc, decision, t.n)} {size}"
@@ -294,9 +305,9 @@ def _show(mc: MacroContext, t: Tally, style: str) -> str:
         return "0"
     share = share_text(mc, decision, t.n)
     if style == "kp":
-        return f"{decision.count} ({share})"
+        return f"{count_text(mc, decision)} ({share})"
     if style == "pk":
-        return f"{share} ({decision.count})"
+        return f"{share} ({count_text(mc, decision)})"
     raise MacroError(f"unknown display style {style!r}")
 
 
@@ -348,7 +359,7 @@ def kp_words(mc: MacroContext, metric_id: str, cat: str | None = None) -> str:
         return label_text(mc, "SMALL_NUMBERS", "fewer_than_5")
     if decision.display is CountDisplay.ZERO:
         return label_text(mc, "SMALL_NUMBERS", "nobody")
-    return f"{decision.count} ({share_text(mc, decision, t.n)})"
+    return f"{count_text(mc, decision)} ({share_text(mc, decision, t.n)})"
 
 
 def count_sum(mc: MacroContext, metric_id: str, cats: Sequence[str]) -> str:
@@ -359,7 +370,9 @@ def count_sum(mc: MacroContext, metric_id: str, cats: Sequence[str]) -> str:
 def n_of(mc: MacroContext, metric_id: str) -> str:
     """The group size ``n`` of a metric; a dash for a group below the minimum."""
     metric = metric_of(mc, metric_id, (Proportion, Distribution, Count, Summary))
-    return str(metric.n) if mc.privacy.group_shown(metric.n) else DASH
+    if not mc.privacy.group_shown(metric.n):
+        return DASH
+    return format_count(metric.n, mc.number_format)
 
 
 # --------------------------------------------------------------------------------------
@@ -449,7 +462,7 @@ def mcell(mc: MacroContext, metric_id: str) -> str:
     text = mean(mc, metric_id)
     if text == DASH:
         return DASH
-    return f"{text} (n = {_summary(mc, metric_id).n})"
+    return f"{text} {size_text(mc, _summary(mc, metric_id).n)}"
 
 
 # --------------------------------------------------------------------------------------
@@ -489,7 +502,7 @@ def lt5(mc: MacroContext, value: int) -> str:
         raise MacroError("lt5 needs a whole number")
     decision = privacy.count_decision(int(value))
     mc.table.note(decision)
-    return count_text(decision)
+    return count_text(mc, decision)
 
 
 # --------------------------------------------------------------------------------------

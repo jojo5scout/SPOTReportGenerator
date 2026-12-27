@@ -315,10 +315,14 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
         raise BuildError(EXIT_INVALID_INPUT, str(exc)) from None
     settings = pack_config.settings
     privacy = PrivacyConfig(min_group_size=settings.min_group_size)
-    number_format = NumberFormat(decimal_sep=settings.decimal_separator)
+    number_format = NumberFormat(
+        decimal_sep=settings.decimal_separator,
+        thousands_sep=settings.thousands_separator,
+    )
     run.log(
         f"settings: min_group_size={settings.min_group_size} "
-        f"decimal_separator={settings.decimal_separator}"
+        f"decimal_separator={settings.decimal_separator} "
+        f"thousands_separator={settings.thousands_separator!a}"
     )
     try:
         privacy.check_school(respondents.n)

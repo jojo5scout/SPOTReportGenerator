@@ -658,7 +658,10 @@ def test_the_minimum_group_size_comes_from_the_content_pack(
     assert run.result["message"] == (
         "Too few respondents for a report: 11 valid, at least 12 required"
     )
-    assert "settings: min_group_size=12 decimal_separator=." in run.written_text()
+    assert (
+        "settings: min_group_size=12 decimal_separator=. "
+        "thousands_separator='\\u202f'" in run.written_text()
+    )
 
 
 def test_the_decimal_separator_comes_from_the_content_pack(

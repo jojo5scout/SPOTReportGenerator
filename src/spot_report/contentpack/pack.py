@@ -12,11 +12,13 @@ Schema (all keys required unless marked optional)::
     settings:                           # optional; every key optional
       min_group_size: <integer >= 10>   # rule 1 of architecture section 9; default 10
       decimal_separator: "." | ","      # of numbers in the report; default "."
+      thousands_separator: <string>     # of numbers with five or more digits; one of
+                                        # U+202F (default), U+00A0, U+2019, "" (none)
 
 If ``logo`` is set, the file must exist in ``assets/`` of the content pack.
-``settings`` is the one place for these two settings (decided by Johannes on
-2026-12-07): ``build`` reads them from the content pack it renders with. A minimum
-group size below 10 is rejected (architecture section 9).
+``settings`` is the one place for these settings (decided by Johannes on
+2026-12-07 and 2026-12-27): ``build`` reads them from the content pack it renders
+with. A minimum group size below 10 is rejected (architecture section 9).
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ ASSETS_DIR = "assets"
 #: Rule 1 of architecture section 9: the smallest allowed minimum group size.
 MIN_GROUP_SIZE_FLOOR = 10
 DECIMAL_SEPARATORS = (".", ",")
+THOUSANDS_SEPARATORS = ("\u202f", "\u00a0", "\u2019", "")
 
 
 @dataclass(frozen=True)
@@ -49,6 +52,7 @@ class PackSettings:
 
     min_group_size: int = MIN_GROUP_SIZE_FLOOR
     decimal_separator: str = "."
+    thousands_separator: str = "\u202f"
 
 
 @dataclass(frozen=True)
@@ -96,7 +100,9 @@ def _settings(check: FieldChecker[ContentPackError], raw: object) -> PackSetting
     if raw is None:
         return PackSettings()
     fields = check.mapping(
-        raw, "settings", optional=("min_group_size", "decimal_separator")
+        raw,
+        "settings",
+        optional=("min_group_size", "decimal_separator", "thousands_separator"),
     )
     defaults = PackSettings()
     minimum = defaults.min_group_size
@@ -112,4 +118,16 @@ def _settings(check: FieldChecker[ContentPackError], raw: object) -> PackSetting
                 "settings.decimal_separator",
                 f"must be one of {list(DECIMAL_SEPARATORS)}",
             )
-    return PackSettings(min_group_size=minimum, decimal_separator=separator)
+    thousands = defaults.thousands_separator
+    if "thousands_separator" in fields:
+        thousands = fields["thousands_separator"]
+        if thousands not in THOUSANDS_SEPARATORS:
+            raise check.fail(
+                "settings.thousands_separator",
+                f"must be one of {list(THOUSANDS_SEPARATORS)!a}",
+            )
+    return PackSettings(
+        min_group_size=minimum,
+        decimal_separator=separator,
+        thousands_separator=thousands,
+    )

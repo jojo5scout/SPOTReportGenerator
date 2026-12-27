@@ -147,6 +147,7 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 | Change | State | PR |
 |---|---|---|
 | `build --fieldwork-start` (optional; the script of R41 always sets the start) | done | #145 |
+| `settings.thousands_separator` in `pack.yaml`: from five digits on, default U+202F | done | #146 |
 
 ## Notes for the next session
 
