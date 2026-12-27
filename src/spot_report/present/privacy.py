@@ -37,6 +37,9 @@ Other places that name the rule
     * tables: :func:`needs_small_count_footnote` for the counts a table shows;
     * ranked lists in the text: :func:`ranked_list_entries` keeps entries with at least
       5 respondents or mentions;
+    * ranked tables and charts: :func:`ranked_order` sorts only entries with at least 5
+      by their count, the others keep a fixed order (:func:`wish_order` for the wish
+      categories);
     * wish examples: :func:`wish_examples_allowed` (at least 5 mentions);
     * charts: :func:`chart_label` gives the label decision and whether the
       mark is drawn.
@@ -49,7 +52,7 @@ Error messages contain counts and parameter names only, never response values.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
@@ -73,7 +76,9 @@ __all__ = [
     "needs_small_count_footnote",
     "proportion_decision",
     "ranked_list_entries",
+    "ranked_order",
     "wish_examples_allowed",
+    "wish_order",
 ]
 
 #: Lowest allowed ``min_group_size`` (rule 1); the configuration rejects smaller values.
@@ -271,6 +276,37 @@ def ranked_list_entries[K](
         for key, count in entries
         if _count_arg("count", count) >= SMALL_COUNT_LIMIT
     )
+
+
+def ranked_order[K](
+    entries: Iterable[tuple[K, int]], *, last: Collection[K] = ()
+) -> tuple[K, ...]:
+    """The keys of a ranked table or chart in the order in which they are shown.
+
+    Entries with a count of at least 5 come first, by count (a tie keeps the given
+    order); entries of 1 to 4 and of 0 follow in the **given** order, which has to be a
+    fixed one (the order of the questionnaire). Sorting them by their exact counts would
+    show what ``<5`` hides. The keys in ``last`` ("other") always come at the end.
+    """
+    pairs = [(key, _count_arg("count", count)) for key, count in entries]
+    ranked = sorted(ranked_list_entries(pairs), key=lambda entry: -entry[1])
+    order = [key for key, _ in ranked]
+    order += [key for key, count in pairs if count < SMALL_COUNT_LIMIT]
+    return tuple(
+        [key for key in order if key not in last]
+        + [key for key, _ in pairs if key in last]
+    )
+
+
+def wish_order(mentions: Mapping[str, int], keys: Iterable[str]) -> tuple[str, ...]:
+    """The wish categories to show, in order: :func:`ranked_order` without a zero.
+
+    ``keys`` are the category keys in their fixed order (``WISH_CATEGORIES`` of
+    ``labels.yaml``). The order of the wishes file is not used: a file sorted by
+    mentions would show the ranking of the ``<5`` categories. Every key of ``mentions``
+    has to be one of ``keys``; the callers check that and report a missing one.
+    """
+    return ranked_order((key, mentions[key]) for key in keys if mentions.get(key))
 
 
 def wish_examples_allowed(mentions: int) -> bool:

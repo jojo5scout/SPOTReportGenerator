@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import shutil
 from collections.abc import Callable
 from dataclasses import replace
@@ -105,23 +106,35 @@ def test_chapters_have_numbers_key_based_ids_and_titles() -> None:
     }
 
 
-def test_wishes_show_only_categories_with_at_least_five_mentions() -> None:
-    shown = context(wishes=wishes(12, 4, 5))["wishes"]["categories"]
+def test_wishes_show_every_category_with_a_mention() -> None:
+    shown = context(wishes=wishes(5, 4, 12))["wishes"]["categories"]
+    assert [c["key"] for c in shown] == ["demo_c", "demo_a", "demo_b"]
+    assert [c["mentions"] for c in shown] == ["12", "5", "<5"]
+    assert [bool(c["examples"]) for c in shown] == [True, True, False]
+
+
+def test_small_wish_categories_have_the_order_of_the_labels() -> None:
+    for counts in [(1, 4, 12), (4, 1, 12), (2, 2, 12)]:
+        given = wishes(*counts)
+        for order in itertools.permutations(given.categories):
+            data = replace(given, categories=order)
+            shown = context(wishes=data)["wishes"]["categories"]
+            assert [c["key"] for c in shown] == ["demo_c", "demo_a", "demo_b"]
+
+
+def test_wishes_leave_out_a_category_without_a_mention() -> None:
+    shown = context(wishes=wishes(12, 0, 1))["wishes"]["categories"]
     assert [c["key"] for c in shown] == ["demo_a", "demo_c"]
-    assert [c["mentions"] for c in shown] == ["12", "5"]
     assert shown[0]["label"] == "Platzhalter Thema A"
     assert shown[0]["examples"] == ["Beispiel"]
 
 
-def test_no_category_below_five_and_totals_only_as_raw_numbers() -> None:
+def test_the_totals_of_the_wishes_are_raw_numbers() -> None:
     ctx = context(wishes=wishes(12, 4, 1))
-    text = repr(ctx["wishes"])
     # The totals (ADR 0005 A.5) are raw numbers: a chapter prints them only
     # through a count macro, which applies the small-number rule.
     assert isinstance(ctx["wishes"]["persons_with_text"], RawNumber)
     assert isinstance(ctx["wishes"]["mentions_total"], RawNumber)
-    assert "demo_b" not in text
-    assert "demo_c" not in text
 
 
 def test_wishes_are_not_in_a_draft_or_without_a_file() -> None:

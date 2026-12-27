@@ -295,8 +295,9 @@ def test_top_diagnoses_hidden_group() -> None:
 def test_diagnosis_codes_sorted_by_count_other_last() -> None:
     mc = make_mc(diagnosis_metrics({"DEPR": 2, "ANGS": 32, "ADHS": 21, "other": 99}))
     assert t.diagnosis_codes_sorted(mc) == ["ANGS", "ADHS", "DEPR", "other"]
-    tie = make_mc(diagnosis_metrics({"DEPR": 2, "ANGS": 2, "ADHS": 2, "other": 0}))
-    assert t.diagnosis_codes_sorted(tie) == ["DEPR", "ANGS", "ADHS", "other"]
+    # Below 5 the order is that of the questionnaire, not that of the exact counts.
+    few = make_mc(diagnosis_metrics({"DEPR": 0, "ANGS": 1, "ADHS": 4, "other": 9}))
+    assert t.diagnosis_codes_sorted(few) == ["DEPR", "ANGS", "ADHS", "other"]
 
 
 def test_top_categories_objects_and_mappings() -> None:
@@ -320,8 +321,11 @@ def test_top_categories_reads_the_mentions_text_of_the_context() -> None:
     mc = make_mc({})
     cats = [{"key": "stress", "mentions": "30"}, {"label": "Alpha", "mentions": "12"}]
     assert t.top_categories(mc, cats, 3) == "Stress (30 mentions) as well as Alpha (12)"
-    with pytest.raises(MacroError, match="whole number"):
-        t.top_categories(mc, [{"label": "Alpha", "mentions": "<5"}], 3)
+    small = {"label": "Beta", "mentions": "<5"}
+    assert t.top_categories(mc, [*cats, small], 5) == (
+        "Stress (30 mentions) as well as Alpha (12)"
+    )
+    assert t.top_categories(mc, [small], 3) == "no category"
 
 
 def test_top_categories_sorts_by_mentions() -> None:
