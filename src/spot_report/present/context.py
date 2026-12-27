@@ -118,8 +118,8 @@ from spot_report.present.formatting import (
 from spot_report.present.macro_values import RawNumber, count_label
 from spot_report.present.privacy import (
     PrivacyConfig,
-    ranked_order,
     wish_examples_allowed,
+    wish_order,
 )
 from spot_report.present.rules import RULES
 from spot_report.reports.base import ReportDefinition
@@ -490,9 +490,10 @@ def _wishes_context(
 ) -> dict[str, Any] | None:
     """The wish categories to show: at least 1 mention, examples only if allowed.
 
-    The order is ``privacy.ranked_order``: from 5 mentions on by number, then the
-    categories with 1 to 4 (``mentions`` is ``<5``, no examples) in the order of the
-    wishes file. A category without a mention is left out.
+    The order is ``privacy.wish_order``: from 5 mentions on by number, then the
+    categories with 1 to 4 (``mentions`` is ``<5``, no examples) in the order of
+    ``WISH_CATEGORIES`` in ``labels.yaml``, whatever the order of the wishes file. A
+    category without a mention is left out.
 
     ``persons_with_text`` and ``mentions_total`` (ADR 0005 appendix A.5) are passed as
     :class:`~spot_report.present.macro_values.RawNumber`: usable in conditions, but
@@ -508,7 +509,10 @@ def _wishes_context(
             "category key(s) of the wishes file"
         )
     by_key = {category.key: category for category in wishes.categories}
-    shown = ranked_order((c.key, c.mentions) for c in wishes.categories if c.mentions)
+    shown = wish_order(
+        {key: category.mentions for key, category in by_key.items()},
+        labels.wish_categories,
+    )
     return {
         "persons_with_text": RawNumber(wishes.persons_with_text),
         "mentions_total": RawNumber(wishes.mentions_total),

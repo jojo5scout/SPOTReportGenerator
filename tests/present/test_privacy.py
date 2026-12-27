@@ -21,6 +21,7 @@ from spot_report.present.privacy import (
     ranked_list_entries,
     ranked_order,
     wish_examples_allowed,
+    wish_order,
 )
 
 # --------------------------------------------------------------------------------------
@@ -294,6 +295,12 @@ def test_ranked_order_of_small_entries_does_not_depend_on_their_counts() -> None
         for k in range(5)
     }
     assert orders == {("b", "a", "c", "d")}
+
+
+def test_wish_order_ignores_the_order_of_the_file_and_leaves_out_zeros() -> None:
+    keys = ("a", "b", "c", "d", "e")
+    for mentions in ({"d": 4, "b": 1, "e": 7, "a": 0}, {"b": 1, "e": 7, "d": 4}):
+        assert wish_order(mentions, keys) == ("e", "b", "d")
 
 
 def test_ranked_order_ties_and_last_keys() -> None:

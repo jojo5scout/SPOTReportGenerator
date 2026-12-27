@@ -439,11 +439,11 @@ def test_figure_8_sorts_categories_by_mentions(
     ]
 
 
-def test_figure_8_orders_small_categories_as_in_the_file(
+def test_figure_8_orders_small_categories_as_in_the_labels(
     inputs: FigureInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seen = record(monkeypatch, "horizontal_bars")
-    counts = {"demo_a": 1, "demo_b": 4, "demo_c": 9}
+    counts = {"demo_b": 4, "demo_a": 1, "demo_c": 9}  # not the order of the labels
     wishes = Wishes(14, 14, tuple(WishCategory(k, n, ()) for k, n in counts.items()))
     figures_module.figure_wishes(dataclasses.replace(inputs, wishes=wishes))
     (items,) = seen["args"]

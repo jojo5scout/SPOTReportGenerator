@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import shutil
 from collections.abc import Callable
 from dataclasses import replace
@@ -112,10 +113,13 @@ def test_wishes_show_every_category_with_a_mention() -> None:
     assert [bool(c["examples"]) for c in shown] == [True, True, False]
 
 
-def test_small_wish_categories_keep_the_order_of_the_file() -> None:
+def test_small_wish_categories_have_the_order_of_the_labels() -> None:
     for counts in [(1, 4, 12), (4, 1, 12), (2, 2, 12)]:
-        shown = context(wishes=wishes(*counts))["wishes"]["categories"]
-        assert [c["key"] for c in shown] == ["demo_c", "demo_a", "demo_b"]
+        given = wishes(*counts)
+        for order in itertools.permutations(given.categories):
+            data = replace(given, categories=order)
+            shown = context(wishes=data)["wishes"]["categories"]
+            assert [c["key"] for c in shown] == ["demo_c", "demo_a", "demo_b"]
 
 
 def test_wishes_leave_out_a_category_without_a_mention() -> None:
