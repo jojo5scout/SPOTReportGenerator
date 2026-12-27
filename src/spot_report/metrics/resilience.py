@@ -42,8 +42,8 @@ Metric ids (a stored contract)
 Membership and the counting of ``n`` / ``n_missing`` come from
 :mod:`spot_report.metrics.subgroups`. A respondent whose gender or level is empty
 belongs to no population defined by that column and is not counted as missing; inside
-a population, a respondent without a sum is ``n_missing`` (in 2026.2 the English
-version, where ``RES`` is not asked, D12). All ids exist for every spec, since ``RES``,
+a population, a respondent without a sum is ``n_missing`` (D12), whatever the reason;
+the language of the response plays no part. All ids exist for every spec, since ``RES``,
 ``DQSEX`` and ``DQSTUFE`` are in 2026.1 as well.
 
 Nothing is suppressed here.

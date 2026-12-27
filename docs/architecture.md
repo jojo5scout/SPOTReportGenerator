@@ -776,8 +776,8 @@ report come from the wishes file (section 8).
   `Summary` per item (`burnout.sbi.item1` … `item9`, spec column order, scored items).
   A sum or item that could not be computed is `n_missing` within its group.
 - Resilience: `resilience.res.total.<sub>` for the crosstab set; inside a subgroup a
-  respondent without a sum (in 2026.2 the English version, where `RES` is empty) is
-  `n_missing`.
+  respondent without a sum is `n_missing`, whatever the reason. `RES` is asked in both
+  languages since 2026-12-18 (before that in the German version only).
 
 **Removed metrics.** Roadmap R81 (ADR 0005 §3.15) deleted the metrics the report does
 not use, together with the `PatternCounts` type, `top_patterns` and the box-whisker
