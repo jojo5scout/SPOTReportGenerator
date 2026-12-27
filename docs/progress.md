@@ -138,6 +138,16 @@ block. Everything else matches.
   page is one page later than in the design. The callout title has no icon. The
   crosstab tables of appendix E have no `id`. Links in the bibliography are plain text.
 
+## Preparation of stage 5: in progress
+
+The decisions of Johannes of 2026-12-27 on the content pull requests and on the open
+questions of stage 4, and the change that `RES` is asked in both languages since
+2026-12-18. Stage 5 itself (R38) has not started.
+
+| Change | State | PR |
+|---|---|---|
+| `build --fieldwork-start` (optional; the script of R41 always sets the start) | done | #145 |
+
 ## Notes for the next session
 
 - Stage 4 conventions: the demo templates in `examples/content-demo/reports/initial/`
@@ -214,8 +224,6 @@ block. Everything else matches.
 
 ## Open questions
 
-- Fieldwork start: the design shows a period from start to end. Should `build` get
-  `--fieldwork-start` (or the manifest carry it in every bundle)?
 - Chapter 6, V17: the sentence "they were also absent longer" follows only a "higher"
   result; for "similar" and "lower" the long absences of the burdened group are named
   without it. Is this the wording wanted?
@@ -239,8 +247,7 @@ block. Everything else matches.
 
 - Johannes's review and merge of SPOTReportContent#2 to #8 (in this order), with the
   deviation lists in each pull request.
-- Answers to the open questions above; the fieldwork start needs a small generator change
-  (option and manifest) if wanted.
+- Answers to the open questions above.
 - Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
   check the page breaks again against all 34 pages; check the figures page by page.
 - A build with a cover photo (variant B) from a school configuration, for approval.

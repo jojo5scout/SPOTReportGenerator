@@ -566,7 +566,8 @@ SPOT separately (R52).
 - `surveys.yaml` registry (architecture §2.2) with a validation on load.
 - Export as CSV instead of XLS; write an input bundle with `manifest.json` (school and
   wave from the registry, fieldwork dates from `startdate`/`expires`, counts from
-  `get_summary`).
+  `get_summary`). `wave.fieldwork_start` is optional for the generator, but the script
+  always writes it: the report then names the whole period.
 - The fieldwork dates come from these API calls. Surveys before 2026-12-05 are not
   date-stamped, so their responses carry no usable start or submit times (ADR 0004);
   the corrected 2026 survey is date-stamped, but the generator never reads those

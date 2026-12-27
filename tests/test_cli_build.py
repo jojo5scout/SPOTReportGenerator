@@ -413,6 +413,25 @@ def test_an_unsafe_school_id_is_rejected_before_anything_is_written(
     assert not (tmp_path / "escape").exists()
 
 
+def test_the_fieldwork_start_is_optional(
+    run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run.build(capsys, "--draft") == 0
+    assert "4. Mai 2026" not in run.pdf_pages()[0]
+    assert run.build(capsys, "--draft", "--fieldwork-start", "2026-05-04") == 0
+    assert "4. Mai 2026" in run.pdf_pages()[0]
+    with open_store(run.store) as store:
+        snapshot = store.load_snapshot("demo", "2026")
+    assert str(snapshot.fieldwork_start) == "2026-05-04"
+
+
+def test_a_fieldwork_start_after_the_end_is_invalid_input(
+    run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run.build(capsys, "--draft", "--fieldwork-start", "2026-05-16") == 3
+    assert "wave.fieldwork_start is after wave.fieldwork_end" in run.stderr
+
+
 def test_bundle_and_single_file_options_do_not_mix(
     tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
 ) -> None:
