@@ -426,7 +426,7 @@ its cells are shown only from 10 respondents).
 | `burnout.sbi.{exhaustion,cynicism}.<sub>` | Summary | new | `.gymN .burdened .nonburdened` (table E9, figure 6) |
 | `burnout.sbi.total.<sub>` | Summary | new | crosstab set, `.burdened .nonburdened` |
 | `burnout.sbi.item1` … `item9` | Summary | new | position = spec column order |
-| `resilience.res.total`, `.burdened`, `.nonburdened` | Summary | exists | `n_missing` = English version in 2026.2 |
+| `resilience.res.total`, `.burdened`, `.nonburdened` | Summary | exists | `n_missing` = no complete answer (until 2026-12-18 also the English version) |
 | `resilience.res.total.<sub>` | Summary | new | crosstab set |
 | `resilience.res.histogram` | Distribution | removed | |
 | `stigma.stig.item1` … `item5`, `.burdened` | Summary | change | items 1 and 3 reversed (3.6, 3.8); `stigma.py` reverses nothing today |
@@ -489,7 +489,7 @@ switched on); questions, codes, exclusive options and "other" settings are the s
 | `HELPALL` | – | new multi-select, selected `Y`: `FAMI FREU HAUS SCHU LEHR PSYO PSYA BERA NIEM SOZI`, none `NIEM` (exclusive), `[other]`; groups private `FAMI FREU`, school `SCHU SOZI LEHR`, professional `HAUS PSYO PSYA BERA`, other `other`, nobody `NIEM` |
 | `SBI` | range 0–5 (item offset +1, 3.8) | range 1–6; subscales unchanged (sums 4–24, 5–30, 9–54) |
 | `STIG` | range 1–10, `reverse` items 1 and 3 (3.8) | range 1–10, `reverse` items 1 and 3 |
-| `RES` | range 0–4 | unchanged; asked in the German version only (empty for `en`, D12) |
+| `RES` | range 0–4 | unchanged; asked in both languages since 2026-12-18 (amended 2026-12-27, Johannes; before that in the German version only) |
 | `ANGE1` | in the survey, not in the spec | single choice `Ja Nein`, yes `Ja` |
 | `ANGE2` | optional free text | free text, never read |
 | `DQSEX`, `DQSTUFE`, `PHQ9`, `GAD7`, `SIPHQ` | | unchanged |
