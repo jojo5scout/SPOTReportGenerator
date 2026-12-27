@@ -18,12 +18,12 @@
 
 {{ headings.section_head(S[0]) }}
 <p><strong>Platzhalter.</strong> Platzhalter. Platzhalter9 Platzhalter, Platzhalter: Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter «Platzhalter, Platzhalter». Platzhalter, Platzhalter. Platzhalter, Platzhalter.</p>
-<p>{{ w.cap(w.people("symptoms.phq9.cutoff10")) }} Platzhalter9 Platzhalter 10 Platzhalter. Platzhalter {{ pct("symptoms.phq9.cutoff10.w") }}, Platzhalter {{ pct("symptoms.phq9.cutoff10.m") }}.</p>
+<p>{{ w.cap(w.people("symptoms.phq9.cutoff10")) }} Platzhalter9 Platzhalter 10 Platzhalter.{% call sentence() %} Platzhalter {{ pct_words("symptoms.phq9.cutoff10.w") }}, Platzhalter {{ pct_words("symptoms.phq9.cutoff10.m") }}.{% endcall %}</p>
 <p><strong>Platzhalter.</strong> Platzhalter 2022 Platzhalter 15- Platzhalter 24-Platzhalter {{ ref_pct("demo_study_a.female") }} Platzhalter {{ ref_pct("demo_study_a.male") }} Platzhalter9 Platzhalter 10 Platzhalter. Platzhalter: Platzhalter, Platzhalter, Platzhalter. Platzhalter {{ tab_ref("symptoms_ref") }} Platzhalter {{ S[1].number }} Platzhalter.</p>
 
 {{ headings.section_head(S[1]) }}
 <p><strong>Platzhalter.</strong> Platzhalter, Platzhalter, Platzhalter. Platzhalter7 Platzhalter: Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter, Platzhalter.</p>
-<p>{{ w.cap(w.people("symptoms.gad7.cutoff10")) }} Platzhalter7 Platzhalter 10 Platzhalter. Platzhalter {{ pct("symptoms.gad7.cutoff10.w") }}, Platzhalter {{ pct("symptoms.gad7.cutoff10.m") }}.</p>
+<p>{{ w.cap(w.people("symptoms.gad7.cutoff10")) }} Platzhalter7 Platzhalter 10 Platzhalter.{% call sentence() %} Platzhalter {{ pct_words("symptoms.gad7.cutoff10.w") }}, Platzhalter {{ pct_words("symptoms.gad7.cutoff10.m") }}.{% endcall %}</p>
 <p><strong>Platzhalter.</strong> Platzhalter 2022 Platzhalter 15- Platzhalter 24-Platzhalter {{ ref_pct("demo_study_b.female") }} Platzhalter {{ ref_pct("demo_study_b.male") }} Platzhalter7 Platzhalter 10 Platzhalter. Platzhalter9 Platzhalter: Platzhalter, Platzhalter, Platzhalter. Platzhalter {{ tab_ref("symptoms_ref") }} Platzhalter.</p>
 
 <div class="table-block keep"><table class="data" id="tab-symptoms-ref"><caption><strong><span class="lbl">Platzhalter {{ tab("symptoms_ref") }}:</span> Platzhalter, Platzhalter (Platzhalter) 2022</strong></caption>
@@ -46,7 +46,7 @@
 
 {{ headings.section_head(S[2]) }}
 <p>Platzhalter9 Platzhalter7 Platzhalter. Platzhalter, Platzhalter 10 Platzhalter.</p>
-{% if count_raw(B) > 0 %}<p>Platzhalter [count_raw_B_gt_0] {{ w.number(B) }} Platzhalter {{ w.number("symptoms.combined.both") }} Platzhalter 10 Platzhalter, {{ w.number("symptoms.combined.only_phq9") }} Platzhalter9 Platzhalter {{ w.number("symptoms.combined.only_gad7") }} Platzhalter7.</p>{% endif %}
+{% if count_raw(B) > 0 %}<p>{% call sentence() %}Platzhalter [count_raw_B_gt_0] {{ n("help.need.distribution.burdened") }} Platzhalter {{ w.number("symptoms.combined.both") }} Platzhalter 10 Platzhalter, {{ w.number("symptoms.combined.only_phq9") }} Platzhalter9 Platzhalter {{ w.number("symptoms.combined.only_gad7") }} Platzhalter7.{% endcall %}</p>{% endif %}
 <p>Platzhalter:</p>
 <ul>
 <li><strong>Platzhalter:</strong> {{ w.people_not(B) }}.</li>
@@ -57,7 +57,8 @@
 {{ figure("abb_es_ohne_diagnose", "Platzhalter, Platzhalter.", "Platzhalter, Platzhalter, Platzhalter. Platzhalter (Platzhalter).") }}
 
 {% set kG = count_raw(GRP) %}
-<p><strong>Platzhalter.</strong> {% if kG >= 5 %}Platzhalter [kG_ge_5] {{ count(GRP) }} Platzhalter{% else %}Platzhalter [else_kG_ge_5]{% endif %} Platzhalter: Platzhalter, Platzhalter. Platzhalter. Platzhalter {{ tab_ref("group_profile") }} Platzhalter.</p>
+{% set shown = n("demography.gender.female." ~ G2) != "–" %}
+<p><strong>Platzhalter.</strong> {% if shown %}Platzhalter [shown] {{ count(GRP) }} Platzhalter{% else %}Platzhalter [else_shown]{% endif %} Platzhalter: Platzhalter, Platzhalter. Platzhalter. Platzhalter {{ tab_ref("group_profile") }} Platzhalter.</p>
 
 <div class="table-block keep"><table class="data grp" id="tab-group-profile"><caption><strong><span class="lbl">Platzhalter {{ tab("group_profile") }}:</span> Platzhalter</strong></caption>
 <thead>
@@ -75,21 +76,21 @@
 <tr><td>{{ label }}</td>{{ t.num_td(kp(id)) }}</tr>
 {% endfor %}
 </tbody>
-</table><p class="table-note"><em>Platzhalter {{ w.number(GRP) }} Platzhalter. Platzhalter.</em></p>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
+</table><p class="table-note"><em>Platzhalter {% if shown %}{{ w.number(GRP) }} {% endif %}Platzhalter. Platzhalter.</em></p>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
 
 <ul>
 {% set vg = cmp_share(GRP ~ ".w", GRP ~ ".m") %}
-<li><strong>Platzhalter:</strong> {% if kG > 0 %}{{ w.cap(w.number("demography.gender.female." ~ G2)) }} Platzhalter [kG_gt_0] {{ w.number(GRP) }} Platzhalter.{% else %}Platzhalter [else_kG_gt_0].{% endif %}
-{%- if vg %} Platzhalter [vg] {{ pct(GRP ~ ".w") }} Platzhalter, Platzhalter {{ pct(GRP ~ ".m") }}.{% endif %}</li>
+<li><strong>Platzhalter:</strong> {% call sentence() %}{% if n("demography.gender.female." ~ G2) != "–" and count_raw("demography.gender.female." ~ G2) == 0 %}Platzhalter [no_girls] {{ w.number(GRP) }} Platzhalter.{% else %}{{ w.cap(w.number("demography.gender.female." ~ G2)) }} Platzhalter [else_no_girls] {{ w.number(GRP) }} Platzhalter.{% endif %}{% endcall %}
+{%- if vg %} Platzhalter [vg] {{ pct_words(GRP ~ ".w") }} Platzhalter, Platzhalter {{ pct_words(GRP ~ ".m") }}.{% endif %}</li>
 {% set spread = range_text(GRP, L) %}
-{% if spread %}<li><strong>Platzhalter [spread]:</strong> Platzhalter {{ "Platzhalter" if levels_all_ge5(GRP, L) else "Platzhalter" }}; Platzhalter {{ spread }}. {{ level_gender_note(GRP, L) }}</li>{% endif %}
+{% if spread %}<li><strong>Platzhalter [spread]:</strong> {% if " bis " in spread %}Platzhalter [range] {{ "Platzhalter" if levels_all_ge5(GRP, L) else "Platzhalter" }}; Platzhalter {{ spread }}.{% else %}Platzhalter [single]: {{ spread }}.{% endif %} {{ level_gender_note(GRP, L) }}</li>{% endif %}
 {% set v21a = cmp_share("help.need.none." ~ G2, "help.need.none." ~ G1) %}
 {% set v21b = cmp_share("help.source_group.school." ~ G2 ~ "_all", "help.source_group.school." ~ G1 ~ "_all") %}
-{% if v21a and v21b %}<li><strong>Platzhalter [v21a_and_v21b]:</strong> Platzhalter {{ cmp_word("frequency", v21a) }} Platzhalter {{ "Platzhalter" if v21a == "similar" else "Platzhalter" }} Platzhalter ({{ pct("help.need.none." ~ G2) }} Platzhalter {{ pct("help.need.none." ~ G1) }}) Platzhalter {{ cmp_word("frequency", v21b) }} Platzhalter ({{ pct("help.source_group.school." ~ G2 ~ "_all") }} Platzhalter {{ pct("help.source_group.school." ~ G1 ~ "_all") }}).</li>{% endif %}
+{% if v21a and v21b %}<li><strong>Platzhalter [v21a_and_v21b]:</strong> Platzhalter {{ cmp_word("frequency", v21a) }} Platzhalter {{ "Platzhalter" if v21a == "similar" else "Platzhalter" }} Platzhalter ({{ pct_words("help.need.none." ~ G2) }} Platzhalter {{ pct_words("help.need.none." ~ G1) }}) Platzhalter {{ cmp_word("frequency", v21b) }} Platzhalter ({{ pct_words("help.source_group.school." ~ G2 ~ "_all") }} Platzhalter {{ pct_words("help.source_group.school." ~ G1 ~ "_all") }}).</li>{% endif %}
 {% set v22a = cmp_share("absences.absence.reported." ~ G2, "absences.absence.reported." ~ G1) %}
 {% set v22b = cmp_share("symptoms.impairment.cutoff2." ~ G2, "symptoms.impairment.cutoff2." ~ G1) %}
 {% if v22a == "similar" and v22b == "similar" %}<li><strong>Platzhalter [v22a_similar_and_v22b_similar]:</strong> Platzhalter.</li>
-{% elif v22a and v22b %}<li><strong>Platzhalter [v22a_and_v22b]:</strong> Platzhalter {{ cmp_word("frequency", v22a) }} Platzhalter ({{ pct("absences.absence.reported." ~ G2) }} Platzhalter {{ pct("absences.absence.reported." ~ G1) }}) Platzhalter {{ cmp_word("frequency", v22b) }} Platzhalter ({{ pct("symptoms.impairment.cutoff2." ~ G2) }} Platzhalter {{ pct("symptoms.impairment.cutoff2." ~ G1) }}).</li>
+{% elif v22a and v22b %}<li><strong>Platzhalter [v22a_and_v22b]:</strong> Platzhalter {{ cmp_word("frequency", v22a) }} Platzhalter ({{ pct_words("absences.absence.reported." ~ G2) }} Platzhalter {{ pct_words("absences.absence.reported." ~ G1) }}) Platzhalter {{ cmp_word("frequency", v22b) }} Platzhalter ({{ pct_words("symptoms.impairment.cutoff2." ~ G2) }} Platzhalter {{ pct_words("symptoms.impairment.cutoff2." ~ G1) }}).</li>
 {% endif %}
 </ul>
 
@@ -98,7 +99,7 @@
 
 {{ headings.section_head(S[3]) }}
 <p>Platzhalter, Platzhalter, Platzhalter.</p>
-<p>{{ w.cap(w.people("symptoms.impairment.cutoff2")) }} Platzhalter. Platzhalter {{ w.share_of("symptoms.impairment.cutoff2.burdened") }}, Platzhalter {{ w.share_of("symptoms.impairment.cutoff2.nonburdened") }}.</p>
+<p>{{ w.cap(w.people("symptoms.impairment.cutoff2")) }} Platzhalter.{% call sentence() %} Platzhalter {{ w.share_of("symptoms.impairment.cutoff2.burdened") }}, Platzhalter {{ w.share_of("symptoms.impairment.cutoff2.nonburdened") }}.{% endcall %}</p>
 
 <div class="table-block keep"><table class="data grp" id="tab-impairment"><caption><strong><span class="lbl">Platzhalter {{ tab("impairment") }}:</span> Platzhalter, Platzhalter</strong></caption>
 <thead>
@@ -117,7 +118,7 @@
 <p>{% if 2 * k_none > m[Q9].n %}Platzhalter [2_k_none_gt_m_Q9_n], {{ kp(Q9, "0") }}, Platzhalter <strong>Platzhalter</strong> Platzhalter.
 {%- else %}{{ w.cap(w.people(Q9, "0")) }} Platzhalter [else_2_k_none_gt_m_Q9_n] <strong>Platzhalter</strong> Platzhalter.
 {%- endif %}
-{%- if count_raw("symptoms.phq9_item9.cutoff1") > 0 %} Platzhalter [count_raw_symptoms_phq9_item9_cutoff1_gt_0] {{ kp_words("symptoms.phq9_item9.cutoff1") }} Platzhalter {{ kp_words("symptoms.phq9_item9.cutoff2") }} Platzhalter.{% endif %}</p>
+{%- if count_raw("symptoms.phq9_item9.cutoff1") > 0 %} Platzhalter [count_raw_symptoms_phq9_item9_cutoff1_gt_0] {{ kp_words("symptoms.phq9_item9.cutoff1") }} Platzhalter{% if count_raw("symptoms.phq9_item9.cutoff2") > 0 %} Platzhalter [count_raw_symptoms_phq9_item9_cutoff2_gt_0] {{ kp_words("symptoms.phq9_item9.cutoff2") }} Platzhalter.{% else %}; Platzhalter [else_count_raw_symptoms_phq9_item9_cutoff2_gt_0].{% endif %}{% endif %}</p>
 
 <div class="table-block keep"><table class="data" id="tab-item9"><caption><strong><span class="lbl">Platzhalter {{ tab("item9") }}:</span> «Platzhalter, Platzhalter», Platzhalter</strong> (Platzhalter = {{ n(Q9) }})</caption>
 <thead>

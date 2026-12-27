@@ -45,6 +45,9 @@ FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_2026_2_6
 _BLANK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
 STUB_FIGURES = dict.fromkeys(FIGURE_KEYS, _BLANK_SVG)
 
+#: The sentence that replaces one with a hidden group (demo labels, minimum size 10).
+HIDDEN = "Platzhalter: Diese Gruppe umfasst weniger als 10 Personen."
+
 #: Table keys of the appendices (key, letter, the appendix that numbers it) in the order
 #: of the report; a part rendered alone declares the keys of the other parts after
 #: itself, so its references resolve. Figure keys are declared for an appendix alone.

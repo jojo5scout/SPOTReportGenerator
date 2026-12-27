@@ -14,11 +14,13 @@ import pytest
 from spot_report.metrics.types import Distribution
 from tests.present.context_testkit import manifest_data
 from tests.render.chapter_testkit import (
+    HIDDEN,
     fixture_metrics,
     markers,
     render_part,
     render_report,
     replaced,
+    share,
     text,
 )
 
@@ -84,13 +86,28 @@ def test_the_start_of_the_fieldwork_is_optional(start: str | None, marker: str) 
 
 
 @pytest.mark.parametrize(
-    ("wishes", "marker"), [(True, "wishes"), (False, "else_wishes")]
+    ("wishes", "marker"),
+    [
+        ({"demo_a": 12, "demo_b": 9, "demo_c": 5}, "wishes"),
+        ({"demo_a": 12}, "else_wishes"),
+        (None, "else_wishes"),
+    ],
 )
-def test_the_number_of_themes_needs_the_wishes_file(wishes: bool, marker: str) -> None:
+def test_the_number_of_themes_needs_more_than_one_theme(
+    wishes: dict[str, int] | None, marker: str
+) -> None:
     from tests.render.test_chapters_8_9 import wishes as make_wishes
 
-    html = render_part("method", wishes=make_wishes() if wishes else None)
-    assert marker in markers(html)
+    html = render_part("method", wishes=make_wishes(**wishes) if wishes else None)
+    assert f"{marker}_and_wishes_categories_length_gt_1" in markers(html)
+
+
+def test_the_bases_leave_out_the_size_of_a_hidden_group() -> None:
+    absent = "absences__absence__reported"
+    shown = text(render_part("method", replaced(**{absent: share(122, 600)})))
+    assert "Platzhalter (122)" in shown
+    hidden = text(render_part("method", replaced(**{absent: share(7, 600)})))
+    assert "(7)" not in hidden
 
 
 # --- appendix C -----------------------------------------------------------------------
@@ -105,6 +122,18 @@ def test_table_a1_shows_the_rows_of_references_yaml() -> None:
 
 
 # --- appendix D -----------------------------------------------------------------------
+
+
+def test_the_diagnosis_sentences_belong_to_everybody_above_the_cutoff() -> None:
+    cutoff = "symptoms__phq9__cutoff10"
+    diagnosis = f"{cutoff}__depression_diagnosis"
+    named = text(render_part("items", replaced(**{diagnosis: share(9, 13)})))
+    assert "[diagnosed] 113 Platzhalter PHQ-9" in named
+    assert "[else_none_diagnosed] 9 " in named
+    nobody = render_part("items", replaced(**{diagnosis: share(0, 13)}))
+    assert "none_diagnosed" in markers(nobody)
+    for hidden in ({diagnosis: share(0, 7)}, {cutoff: share(8, 600)}):
+        assert text(render_part("items", replaced(**hidden))).count(HIDDEN) == 1
 
 
 def test_a_small_count_has_no_share() -> None:

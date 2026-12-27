@@ -91,11 +91,11 @@ def test_the_long_absences_are_a_share_of_all_participants() -> None:
 @pytest.mark.parametrize(
     ("burdened", "nonburdened", "expected"),
     [
-        (share(84, 148), share(38, 452), ["v17_higher", "v17", "v17_higher"]),
-        (share(20, 148), share(84, 452), ["v17_lower", "v17", "else_v17_higher"]),
-        (share(30, 148), share(90, 452), ["v17_similar", "v17", "else_v17_higher"]),
+        (share(84, 148), share(38, 452), ["v17_higher", "v17"]),
+        (share(20, 148), share(84, 452), ["v17_lower", "v17"]),
+        (share(30, 148), share(90, 452), ["v17_similar", "v17"]),
         # a group below the minimum for comparisons: no comparison
-        (share(84, 148), share(10, 25), ["else_v17_higher"]),
+        (share(84, 148), share(10, 25), []),
     ],
 )
 def test_v17_compares_absences_with_and_without_burden(
@@ -105,9 +105,42 @@ def test_v17_compares_absences_with_and_without_burden(
         absences__absence__reported__burdened=burdened,
         absences__absence__reported__nonburdened=nonburdened,
     )
-    assert [
-        m for m in markers(school_life(metrics)) if m.startswith(("v17", "else_v17"))
-    ] == expected
+    found = [m for m in markers(school_life(metrics)) if m.startswith("v17")]
+    assert found == expected
+
+
+@pytest.mark.parametrize(
+    ("absent", "long", "marker"),
+    [
+        # long absences (6 or more days) as a share of the whole group: 35 % and 2 %
+        (84, {}, "long_higher_and_v17_higher"),
+        # longer, but not more often absent than the others: no "also"
+        (20, {}, "long_higher"),
+        # more often absent, but not longer: the neutral sentence
+        (84, {"FE06": 2, "FE11": 1, "FE20": 0}, "else_long_higher"),
+    ],
+)
+def test_longer_absences_have_their_own_comparison(
+    absent: int, long: dict[str, int], marker: str
+) -> None:
+    metrics = replaced(
+        absences__absence__reported__burdened=share(absent, 148),
+        absences__absence__reported__nonburdened=share(84, 452)
+        if absent == 20
+        else share(38, 452),
+        absences__days__distribution__burdened=distribution(DAYS + ".burdened", **long),
+    )
+    found = [m for m in markers(school_life(metrics)) if "long_higher" in m]
+    assert found == [marker]
+
+
+def test_nobody_with_long_absences_takes_the_singular_verb() -> None:
+    metrics = replaced(
+        absences__days__distribution__nonburdened=distribution(
+            DAYS + ".nonburdened", FE06=0, FE11=0, FE20=0
+        )
+    )
+    assert "[singular] Platzhalter [else_k_gt_0]" in text(school_life(metrics))
 
 
 def test_the_absences_of_more_than_20_days_need_5_persons() -> None:
@@ -233,11 +266,11 @@ def test_v24_compares_the_shown_mean() -> None:
     ("cynicism", "expected"),
     [
         # demo_study_b: exhaustion 14.0, cynicism 17.0; exhaustion above the reference
-        (18.0, "1.0 Platzhalter [else_zZ]."),
+        (18.0, "1.0 Platzhalter [else_zZ] Platzhalter."),
         (16.0, "1.0 Platzhalter [else_zZ] darunter."),
     ],
 )
-def test_v24_names_the_direction_of_the_second_domain_only_if_it_differs(
+def test_v24_always_names_the_direction_of_the_second_domain(
     cynicism: float, expected: str
 ) -> None:
     metrics = replaced(
@@ -252,20 +285,17 @@ def test_v24_names_the_direction_of_the_second_domain_only_if_it_differs(
 
 
 @pytest.mark.parametrize(("missing", "shown"), [(24, True), (0, False)])
-def test_the_english_version_note_depends_on_missing_answers(
-    missing: int, shown: bool
-) -> None:
+def test_the_base_is_named_only_with_missing_answers(missing: int, shown: bool) -> None:
     metrics = replaced(
         resilience__res__total=with_n_missing("resilience.res.total", missing)
     )
-    assert ("k_en_gt_0" in markers(resilience(metrics))) is shown
+    assert ("m_R_n_missing_gt_0" in markers(resilience(metrics))) is shown
 
 
-def test_the_english_version_note_never_prints_a_small_count() -> None:
+def test_the_base_names_those_who_answered_not_those_who_did_not() -> None:
     metrics = replaced(resilience__res__total=with_n_missing("resilience.res.total", 3))
-    paragraph = section(resilience(metrics), "[k_en_gt_0]", "</p>")
-    assert "&lt;5" not in paragraph
-    assert "[value_gt_0]" in paragraph
+    paragraph = text(section(resilience(metrics), "[m_R_n_missing_gt_0]", "</p>"))
+    assert re.findall(r"\d+", paragraph) == ["0", "597"]
 
 
 def test_table_9_has_five_groups_and_the_reference_row() -> None:

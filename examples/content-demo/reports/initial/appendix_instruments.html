@@ -9,15 +9,15 @@
 </thead>
 <tbody>
 {% for area, instrument, items, period, range in [
-  ("Platzhalter", "Platzhalter (Platzhalter9)", "9", "Platzhalter 2 Platzhalter", "0–27"),
-  ("Platzhalter", "Platzhalter (Platzhalter7)", "7", "Platzhalter 2 Platzhalter", "0–21"),
+  ("Platzhalter", "Platzhalter, Platzhalter9 (Platzhalter. 2001)", "9", "Platzhalter 2 Platzhalter", "0–27"),
+  ("Platzhalter", "Platzhalter, Platzhalter7 (Platzhalter. 2006; Platzhalter: Platzhalter. 2019)", "7", "Platzhalter 2 Platzhalter", "0–21"),
   ("Platzhalter", "Platzhalter", "1", none, "4 Platzhalter"),
-  ("Platzhalter", "Platzhalter, Platzhalter (Platzhalter)", "9", "Platzhalter", "9–54"),
+  ("Platzhalter", "Platzhalter, Platzhalter (Platzhalter. 2009; Platzhalter: Platzhalter. 2022)", "9", "Platzhalter", "9–54"),
   ("Fehltage", "Platzhalter", "2", "Platzhalter 3 Platzhalter", none),
   ("Stigma", "Platzhalter, Platzhalter (Platzhalter)", "5", none, "Platzhalter 1–10 (Platzhalter 1 Platzhalter 3 Platzhalter)"),
   ("Hilfesuche", "Platzhalter", "2", "Platzhalter 12 Platzhalter", none),
   ("Platzhalter", "Platzhalter", "3", "aktuell", none),
-  ("Resilienz", "Platzhalter, 10-Platzhalter (Platzhalter10)", "10", none, "0–40"),
+  ("Resilienz", "Platzhalter, 10-Platzhalter, Platzhalter10 (Platzhalter & Platzhalter 2007)", "10", none, "0–40"),
   ("Platzhalter", "Platzhalter (Platzhalter)", "2", none, none),
 ] %}
 <tr><td>{{ area }}</td><td>{{ instrument }}</td><td class="num">{{ items }}</td>{% if period %}<td>{{ period }}</td>{% else %}<td class="num"><span class="dash">–</span></td>{% endif %}{% if range %}<td class="num">{{ range }}</td>{% else %}<td class="num"><span class="dash">–</span></td>{% endif %}</tr>
@@ -28,5 +28,5 @@
 <p>Platzhalter7: Platzhalter 0–4, Platzhalter 5–9, Platzhalter 10–14, Platzhalter 15–21.</p>
 <p>Platzhalter: Platzhalter = Platzhalter 1, 4, 7, 9; Platzhalter = Platzhalter 2, 3, 5, 6, 8. Platzhalter, Platzhalter.</p>
 <ul>
-<li>Platzhalter: Platzhalter, 10-Platzhalter (Platzhalter10), Platzhalter; Platzhalter. Platzhalter.</li>
+<li>Platzhalter: Platzhalter, 10-Platzhalter (Platzhalter10), Platzhalter; Platzhalter.</li>
 </ul>

@@ -7,11 +7,13 @@
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
 {% if wishes %}
 {% set cats = wishes.categories %}
-<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ w.cap(w.people(W)) }} Platzhalter. Platzhalter {{ top_categories(cats, 3) }}.</p></div>
-<p>Platzhalter, Platzhalter, Platzhalter. {{ w.cap(kp_words(W)) }} Platzhalter; {{ w.amount(wishes.persons_with_text) }} Platzhalter.
-{%- if wishes.mentions_total > wishes.persons_with_text %} Platzhalter [wishes_mentions_total_gt_wishes_persons_with_text], Platzhalter {{ w.amount(wishes.mentions_total) }} Platzhalter.{% endif %} Platzhalter {{ cats | length | zahlwort }} Platzhalter. Platzhalter; Platzhalter, Platzhalter.</p>
+{% set top = top_categories(cats, 3) %}
+{%- macro mentions(c) -%}{{ "Platzhalter 5" if c.mentions == "<5" else c.mentions }} Platzhalter{%- endmacro %}
+<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ w.cap(w.people(W)) }} Platzhalter. {% if top == labels.TOP_LISTS.categories.none %}Platzhalter [top_labels_TOP_LISTS_categories_none] {{ top }}.{% elif top == top_categories(cats, 1) %}Platzhalter [top_top_categories_cats_1] {{ top }}.{% else %}Platzhalter [else_top_top_categories_cats_1] {{ top }}.{% endif %}</p></div>
+<p>Platzhalter, Platzhalter, Platzhalter. {{ w.cap(kp_words(W)) }} {{ w.verb(W, "Platzhalter [plural]", "Platzhalter [singular]") }} Platzhalter{% if count_raw(W) > 0 %}; {{ "Platzhalter" if wishes.persons_with_text == 0 else w.amount(wishes.persons_with_text) }} Platzhalter [count_raw_W_gt_0] {{ "Platzhalter [singular]" if wishes.persons_with_text == 0 else "Platzhalter [plural]" }} Platzhalter{% endif %}.
+{%- if wishes.mentions_total > wishes.persons_with_text %} Platzhalter [wishes_mentions_total_gt_wishes_persons_with_text], Platzhalter {{ w.amount(wishes.mentions_total) }} Platzhalter.{% endif %}{% if cats %} Platzhalter [cats] {{ "Platzhalter" if cats | length == 1 else (cats | length | zahlwort) ~ " Platzhalter" }} Platzhalter. Platzhalter; Platzhalter, Platzhalter.{% endif %}</p>
 
-{{ figure("abb_wuensche", "Platzhalter.", "Platzhalter (" ~ w.amount(wishes.mentions_total) ~ " Platzhalter " ~ w.amount(wishes.persons_with_text) ~ " Platzhalter).") }}
+{{ figure("abb_wuensche", "Platzhalter.", "Platzhalter" ~ (" (" ~ w.amount(wishes.mentions_total) ~ " Platzhalter " ~ w.amount(wishes.persons_with_text) ~ " Platzhalter)" if wishes.mentions_total > 0 else "") ~ ".") }}
 
 <div class="table-block keep"><table class="data wide" id="tab-wishes"><caption><strong><span class="lbl">Platzhalter {{ tab("wishes") }}:</span> Platzhalter</strong> (Platzhalter)</caption>
 <thead>
@@ -19,16 +21,16 @@
 </thead>
 <tbody>
 {% for c in cats %}
-<tr><td>{{ c.label }}</td><td>{{ c.meaning }}</td><td class="num">{{ c.mentions }}</td><td>{{ c.examples | join("; ") if c.examples else "–" }}</td></tr>
+<tr><td>{{ c.label }}</td><td>{{ c.meaning }}</td>{{ t.num_td(c.mentions) }}<td>{{ c.examples | join("; ") if c.examples else "–" }}</td></tr>
 {% endfor %}
 </tbody>
-</table></div>
+</table>{% if cats | selectattr("mentions", "equalto", "<5") | list %}{{ footnote_lt5() }}{% endif %}</div>
 
 {% set visibility = cats | selectattr("key", "equalto", "visibility") | list %}
 {% set counselling = cats | selectattr("key", "equalto", "counselling") | list %}
 {% set one = visibility or counselling %}
-{% if visibility and counselling %}<p>Platzhalter [visibility_and_counselling] 5: Platzhalter ({{ visibility[0].mentions }} Platzhalter) Platzhalter, Platzhalter ({{ counselling[0].mentions }} Platzhalter).</p>
-{% elif one %}<p>Platzhalter [one] 5: {{ one[0].label }} ({{ one[0].mentions }} Platzhalter).</p>
+{% if visibility and counselling %}<p>Platzhalter [visibility_and_counselling] 5: Platzhalter ({{ mentions(visibility[0]) }}) Platzhalter, Platzhalter ({{ mentions(counselling[0]) }}).</p>
+{% elif one %}<p>Platzhalter [one] 5: {{ one[0].label }} ({{ mentions(one[0]) }}).</p>
 {% endif %}
 {% endif %}
 </section>

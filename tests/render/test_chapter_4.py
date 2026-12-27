@@ -10,6 +10,7 @@ import pytest
 
 from spot_report.metrics.types import MetricSet
 from tests.render.chapter_testkit import (
+    HIDDEN,
     distribution,
     markers,
     render_part,
@@ -101,15 +102,21 @@ def test_the_chapter_shows_figure_1() -> None:
 
 
 @pytest.mark.parametrize(
-    ("k", "expected"),
-    [(91, ["kG_ge_5", "kG_gt_0"]), (3, ["else_kG_ge_5", "kG_gt_0"])],
+    ("k", "expected"), [(91, "shown"), (9, "else_shown"), (3, "else_shown")]
 )
-def test_the_group_without_diagnosis_is_named_without_small_counts(
-    k: int, expected: list[str]
+def test_the_group_without_diagnosis_is_named_only_if_it_is_shown(
+    k: int, expected: str
 ) -> None:
-    metrics = replaced(**{GRP: share(k, 600)})
-    found = [m for m in markers(burden(metrics)) if m.endswith(("kG_ge_5", "kG_gt_0"))]
-    assert found == expected
+    metrics = replaced(
+        **{GRP: share(k, 600)},
+        demography__gender__female__burdened_not_diagnosed=share(min(k, 3), k),
+    )
+    html = burden(metrics)
+    assert [m for m in markers(html) if m.endswith("shown")] == [expected]
+    note = text(
+        section(table(html, "tab-group-profile"), '<p class="table-note">', "</p>")
+    )
+    assert (f" {k} " in note) is (expected == "shown")
 
 
 def test_an_empty_group_without_diagnosis_has_its_own_sentence() -> None:
@@ -117,7 +124,25 @@ def test_an_empty_group_without_diagnosis_has_its_own_sentence() -> None:
         **{GRP: share(0, 600)},
         demography__gender__female__burdened_not_diagnosed=share(0, 0),
     )
-    assert "else_kG_gt_0" in markers(burden(metrics))
+    html = burden(metrics)
+    assert "else_shown" in markers(html)
+    assert HIDDEN in text(html)
+
+
+def test_the_overlap_of_the_questionnaires_needs_a_shown_group() -> None:
+    assert HIDDEN not in text(burden())
+    metrics = replaced(
+        help__need__distribution__burdened=distribution(
+            "help.need.distribution.burdened", HJA=4, HNEIN=3, HNOAN=0
+        )
+    )
+    assert HIDDEN in text(burden(metrics))
+
+
+def test_a_group_without_girls_has_a_singular_sentence() -> None:
+    metrics = replaced(demography__gender__female__burdened_not_diagnosed=share(0, 91))
+    assert "no_girls" in markers(burden(metrics))
+    assert "else_no_girls" in markers(burden())
 
 
 def test_table_4_reads_the_renamed_help_source_ids() -> None:
@@ -139,6 +164,14 @@ def test_the_level_spread_is_left_out_without_a_level_of_5() -> None:
     assert "spread" in markers(burden())
     small = {f"{GRP}__{level}": share(3, 150) for level in LEVELS}
     assert "spread" not in markers(burden(replaced(**small)))
+
+
+def test_a_single_level_has_no_range() -> None:
+    assert "range" in markers(burden())
+    small = {f"{GRP}__{level}": share(3, 150) for level in LEVELS[1:]}
+    found = markers(burden(replaced(**small)))
+    assert "single" in found
+    assert "range" not in found
 
 
 def test_the_level_spread_names_the_genders() -> None:

@@ -2,7 +2,8 @@
     logic and structure, every word a placeholder. -#}
 {% macro people(id, cat=none, noun="Platzhalter") -%}
 {%- set k = count_raw(id, cat) -%}
-{%- if k >= 5 -%}{{ kp(id, cat) | replace(" (", " " ~ noun ~ " (", 1) }}
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 -%}{{ kp(id, cat) | replace(" (", " " ~ noun ~ " (", 1) }}
 {%- elif k > 0 -%}Platzhalter [k_gt_0] 5 {{ noun }}
 {%- else -%}Platzhalter [else_k_gt_0] {{ noun }}
 {%- endif -%}
@@ -10,7 +11,8 @@
 
 {% macro number(id, cat=none) -%}
 {%- set k = count_raw(id, cat) -%}
-{%- if k >= 5 -%}{{ count(id, cat) }}
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 -%}{{ count(id, cat) }}
 {%- elif k > 0 -%}Platzhalter [k_gt_0] 5
 {%- else -%}Platzhalter [else_k_gt_0]
 {%- endif -%}
@@ -18,7 +20,8 @@
 
 {% macro people_not(id, noun="Platzhalter") -%}
 {%- set k = m[id].n - count_raw(id) -%}
-{%- if k >= 5 -%}{{ kp_not(id) | replace(" (", " " ~ noun ~ " (", 1) }}
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 -%}{{ kp_not(id) | replace(" (", " " ~ noun ~ " (", 1) }}
 {%- elif k > 0 -%}Platzhalter [k_gt_0] 5 {{ noun }}
 {%- else -%}Platzhalter [else_k_gt_0] {{ noun }}
 {%- endif -%}
@@ -26,28 +29,40 @@
 
 {% macro share_of(id, cat=none) -%}
 {%- set k = count_raw(id, cat) -%}
-{%- if k >= 5 or k == 0 -%}{{ pct(id, cat) }} ({{ count(id, cat) }} Platzhalter [k_ge_5_or_k_0] {{ n(id) }})
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 or k == 0 -%}{{ pct(id, cat) }} ({{ count(id, cat) }} Platzhalter [k_ge_5_or_k_0] {{ n(id) }})
 {%- else -%}Platzhalter [else_k_ge_5_or_k_0] 5 Platzhalter {{ n(id) }}
 {%- endif -%}
 {%- endmacro %}
 
 {% macro of(id, cat=none) -%}
 {%- set k = count_raw(id, cat) -%}
-{%- if k >= 5 -%}{{ count(id, cat) }} Platzhalter [k_ge_5] {{ n(id) }} ({{ pct(id, cat) }})
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 -%}{{ count(id, cat) }} Platzhalter [k_ge_5] {{ n(id) }} ({{ pct(id, cat) }})
 {%- elif k > 0 -%}Platzhalter [k_gt_0] 5 Platzhalter {{ n(id) }}
 {%- else -%}0 Platzhalter [else_k_gt_0] {{ n(id) }}
 {%- endif -%}
 {%- endmacro %}
 
-{% macro amount(value) -%}
-{%- if value >= 5 -%}{{ value | lt5 }}
+{% macro some(id, cat=none) -%}
+{%- set k = count_raw(id, cat) -%}
+{%- if n(id) == "–" -%}–
+{%- elif k > 0 -%}{{ kp_words(id, cat) }}
+{%- else -%}Platzhalter [else_k_gt_0]
+{%- endif -%}
+{%- endmacro %}
+
+{% macro amount(value, id=none) -%}
+{%- if id is not none and n(id) == "–" -%}–
+{%- elif value >= 5 -%}{{ value | lt5 }}
 {%- elif value > 0 -%}Platzhalter [value_gt_0] 5
 {%- else -%}Platzhalter [else_value_gt_0]
 {%- endif -%}
 {%- endmacro %}
 
-{% macro counted(k, text) -%}
-{%- if k >= 5 -%}{{ text }}
+{% macro counted(k, text, id) -%}
+{%- if n(id) == "–" -%}–
+{%- elif k >= 5 -%}{{ text }}
 {%- elif k > 0 -%}Platzhalter [k_gt_0] 5
 {%- else -%}Platzhalter [else_k_gt_0]
 {%- endif -%}
@@ -55,9 +70,13 @@
 
 {% macro share_td(id, cat=none) -%}
 {%- set k = count_raw(id, cat) -%}
-{%- if 0 < k < 5 -%}<td class="num"><span class="dash">–</span></td>
+{%- if n(id) == "–" or 0 < k < 5 -%}<td class="num"><span class="dash">–</span></td>
 {%- else -%}<td class="num">{{ pct(id, cat) }}</td>
 {%- endif -%}
+{%- endmacro %}
+
+{% macro verb(id, plural, singular, cat=none) -%}
+{{- singular if count_raw(id, cat) == 0 else plural -}}
 {%- endmacro %}
 
 {% macro cap(text) -%}

@@ -98,6 +98,7 @@ BURDEN_METRICS: tuple[str, ...] = (
         _NOT_DIAGNOSED, *(f"{level}_{g}" for level in _LEVELS for g in ("w", "m"))
     ),
     "demography.gender.female.burdened_not_diagnosed",
+    "help.need.distribution.burdened",
     *_with_subgroups("help.need.none", *_GROUPS),
     *_with_subgroups("help.source_group.school", *(f"{g}_all" for g in _GROUPS)),
     *_with_subgroups("absences.absence.reported", *_GROUPS),
@@ -136,6 +137,7 @@ HELP_METRICS: tuple[str, ...] = (
         "help.source.niem", "seekers", "seekers_burdened", "seekers_diagnosed"
     ),
     *_with_subgroups("help.source.schu", "seekers_diagnosed", "burdened_all"),
+    *_with_subgroups("help.source.fami", "seekers_nonburdened", "seekers_burdened"),
     *(f"help.source.{option}.seekers" for option in ("psyo", "psya", "haus", "bera")),
     "diagnoses.diagnosis.distribution",
     *_with_subgroups("diagnoses.treatment", "any.diagnosed", "notrn.diagnosed"),

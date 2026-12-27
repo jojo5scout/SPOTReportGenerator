@@ -43,7 +43,13 @@
 </tbody>
 </table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
 
-<p>Platzhalter {{ w.number("symptoms.phq9.cutoff10") }} Platzhalter9 Platzhalter 10 Platzhalter {{ w.number("symptoms.phq9.cutoff10.depression_diagnosis") }} Platzhalter. Platzhalter {{ w.number("symptoms.gad7.cutoff10") }} Platzhalter7 Platzhalter 10 Platzhalter {{ w.number("symptoms.gad7.cutoff10.anxiety_diagnosis") }} Platzhalter.</p>
+
+{% macro diagnosed(cutoff, id, scale, name) -%}
+{%- if count_raw(cutoff) < config.min_group_size -%}{{ labels.SENTENCES.hidden_group | replace("{min_group_size}", config.min_group_size) }}
+{%- else -%}{% call sentence() %}Platzhalter [diagnosed] {{ count(cutoff) }} Platzhalter {{ scale }} Platzhalter 10 {% if n(id) != "–" and count_raw(id) == 0 %}Platzhalter [none_diagnosed]{% else %}Platzhalter [else_none_diagnosed] {{ w.number(id) }}{% endif %} Platzhalter {{ name }} Platzhalter.{% endcall %}
+{%- endif -%}
+{%- endmacro %}
+<p>{{ diagnosed("symptoms.phq9.cutoff10", "symptoms.phq9.cutoff10.depression_diagnosis", "PHQ-9", "Platzhalter") }} {{ diagnosed("symptoms.gad7.cutoff10", "symptoms.gad7.cutoff10.anxiety_diagnosis", "GAD-7", "Platzhalter") }}</p>
 
 <div class="table-block keep"><table class="data" id="tab-treatment"><caption><strong><span class="lbl">Platzhalter {{ tab("treatment", appendix="A") }}:</span> Platzhalter</strong> (Platzhalter; Platzhalter: {{ count(D, "Ja") }} Platzhalter)</caption>
 <thead>
