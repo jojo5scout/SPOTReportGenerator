@@ -23,7 +23,8 @@
 </figure>
 {%- endmacro %}
 
-{# The bibliography: groups is a list of (heading, citations). #}
+{# The bibliography: groups is a list of (heading, citations); a citation is
+   markup in which URLs and DOIs are links. #}
 {% macro bibliography(groups) -%}
 {% for heading, citations in groups %}
 <p class="lit-group">{{ heading }}</p>

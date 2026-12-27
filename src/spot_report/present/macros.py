@@ -46,6 +46,7 @@ from markupsafe import Markup
 from spot_report.contentpack.references import References
 from spot_report.present import macro_compare, macro_tables, macro_text, macro_values
 from spot_report.present.charts.render import svg_data_uri
+from spot_report.present.links import linked
 from spot_report.present.macro_context import (
     MacroError,
     MissingContextError,
@@ -216,7 +217,7 @@ def install_report_helpers(env: ReportEnvironment) -> TableState:
                 raise MacroError(
                     f"references.yaml has no bibliography section {name!r}"
                 ) from None
-            groups.append((name, [entry.citation for entry in entries]))
+            groups.append((name, [linked(entry.citation) for entry in entries]))
         return _macro(ctx.environment, _LAYOUT, "bibliography")(groups)
 
     globals_: dict[str, Any] = {
