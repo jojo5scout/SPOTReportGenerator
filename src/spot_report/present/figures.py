@@ -106,6 +106,7 @@ from spot_report.present.charts import (
     stacked_bars_100,
 )
 from spot_report.present.charts.common import n_text
+from spot_report.present.privacy import wish_order
 from spot_report.questionnaire import QuestionnaireSpec
 
 __all__ = [
@@ -657,20 +658,23 @@ def figure_resilience(inputs: FigureInputs) -> str:
 
 
 def figure_wishes(inputs: FigureInputs) -> str | None:
-    """Figure 8: mentions per wish category, most first (``None`` without wishes)."""
+    """Figure 8: mentions per wish category (``None`` without wishes).
+
+    The categories and their order are those of the table (``privacy.wish_order``;
+    none without a mention).
+    """
     if inputs.wishes is None:
         return None
     labels = inputs.labels
-    items = []
-    for category in sorted(inputs.wishes.categories, key=lambda c: -c.mentions):
-        try:
-            label = labels.wish_categories[category.key].label
-        except KeyError:
-            raise FigureError(
-                "labels.yaml WISH_CATEGORIES has no entry for a category of the "
-                "wishes file"
-            ) from None
-        items.append(BarItem(label, category.mentions))
+    mentions = {c.key: c.mentions for c in inputs.wishes.categories}
+    if not mentions.keys() <= labels.wish_categories.keys():
+        raise FigureError(
+            "labels.yaml WISH_CATEGORIES has no entry for a category of the wishes file"
+        )
+    items = [
+        BarItem(labels.wish_categories[key].label, mentions[key])
+        for key in wish_order(mentions, labels.wish_categories)
+    ]
     return horizontal_bars(
         items, axis_label=_text(labels, "wishes", "axis"), config=inputs.config
     )

@@ -15,6 +15,9 @@ Schema (all keys required)::
         mentions: <integer >= 0>
         examples: [<string>, ...]        # paraphrased; may be empty
 
+The order of the categories does not matter: the report ranks them by mentions and shows
+those with 1 to 4 in the order of ``WISH_CATEGORIES`` (ADR 0006).
+
 Checks: types, non-negative integers, unique category keys, ``mentions_total`` equal
 to the sum of the categories' ``mentions`` and at least ``persons_with_text`` (every
 person with a text has at least one mention; decided by Johannes on 2026-12-07),

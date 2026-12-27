@@ -19,7 +19,9 @@ from spot_report.present.privacy import (
     needs_small_count_footnote,
     proportion_decision,
     ranked_list_entries,
+    ranked_order,
     wish_examples_allowed,
+    wish_order,
 )
 
 # --------------------------------------------------------------------------------------
@@ -278,6 +280,34 @@ def test_ranked_list_from_distribution() -> None:
 def test_ranked_list_may_be_empty() -> None:
     assert ranked_list_entries([("a", 4)]) == ()
     assert ranked_list_entries([]) == ()
+
+
+def test_ranked_order_sorts_only_entries_of_at_least_five() -> None:
+    entries = [("a", 1), ("b", 5), ("c", 0), ("d", 4), ("e", 40), ("f", 2)]
+    assert ranked_order(entries) == ("e", "b", "a", "c", "d", "f")
+
+
+def test_ranked_order_of_small_entries_does_not_depend_on_their_counts() -> None:
+    orders = {
+        ranked_order([("a", i), ("b", 9), ("c", j), ("d", k)])
+        for i in range(5)
+        for j in range(5)
+        for k in range(5)
+    }
+    assert orders == {("b", "a", "c", "d")}
+
+
+def test_wish_order_ignores_the_order_of_the_file_and_leaves_out_zeros() -> None:
+    keys = ("a", "b", "c", "d", "e")
+    for mentions in ({"d": 4, "b": 1, "e": 7, "a": 0}, {"b": 1, "e": 7, "d": 4}):
+        assert wish_order(mentions, keys) == ("e", "b", "d")
+
+
+def test_ranked_order_ties_and_last_keys() -> None:
+    assert ranked_order([("a", 7), ("b", 7), ("c", 8)]) == ("c", "a", "b")
+    entries = [("a", 3), ("other", 50), ("b", 6)]
+    assert ranked_order(entries, last=("other",)) == ("b", "a", "other")
+    assert ranked_order([], last=("other",)) == ()
 
 
 @pytest.mark.parametrize(

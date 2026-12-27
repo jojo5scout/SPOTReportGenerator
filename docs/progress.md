@@ -104,7 +104,7 @@ and `decimal_separator` in the `settings` of `pack.yaml`, and the checks of the 
 file (#126); R51 merged in the content repository (SPOTReportContent#1).
 
 The chapter and appendix templates are in the private content repository, as stacked
-pull requests that Johannes reviews and merges (not merged by the orchestrator):
+pull requests (reviewed by Johannes and merged on 2026-12-27, see below):
 SPOTReportContent#2 (figure labels, example wishes file) ← #3 (cover, chapters 1–3) ←
 #4 (chapter 4) ← #5 (chapter 5) ← #6 (chapters 6, 7) ← #7 (chapters 8, 9) ← #8
 (appendices). Each lists where it deviates from `report-v3-template.md`.
@@ -138,7 +138,7 @@ block. Everything else matches.
   page is one page later than in the design. The callout title has no icon. The
   crosstab tables of appendix E have no `id`. Links in the bibliography are plain text.
 
-## Preparation of stage 5: in progress
+## Preparation of stage 5: done, two pull requests wait for Johannes
 
 The decisions of Johannes of 2026-12-27 on the content pull requests and on the open
 questions of stage 4, and the change that `RES` is asked in both languages since
@@ -152,6 +152,21 @@ questions of stage 4, and the change that `RES` is asked in both languages since
 | `sentence()`: a sentence with a hidden group is replaced by one text; `pct_words`, `cmp_share_sum` (V17); `gender_sentence` prints words instead of `<5` | done | #148 |
 | `RES` in both languages: comments only, no logic depended on the language | done | #149 |
 | Demo pack: templates and tests follow the reviewed chapters (hidden groups, zeros, V17, V24, `RES` in both languages) | done | #150 |
+| Order of ranked tables and of the wish themes; themes with 1 to 4 mentions shown as `<5`; amendment of ADR 0006 | **waits for Johannes** (ADR) | #151 |
+| ADR 0005 appendix A: `RES` in both languages | **waits for Johannes** (ADR) | #152 |
+
+**Content repository.** Johannes approved SPOTReportContent#2 to #8 with changes. The
+changes are worked in and all seven are merged there, in this order.
+
+**Checks.** The content pack was rendered for about 20 extreme synthetic datasets (12 to
+600 responses, groups below the minimum size, counts of 0 and of 1 to 4, a minimum size
+of 10 to 100, small wish themes): no value of a hidden group and no `<5` in running
+text, and the verbs fit a count of 0.
+
+**Full build (2026-12-27).** 600-response fixture, example school, merged content pack:
+exit code 0, 0 warnings, 36 pages, cover variant A. One page more than in stage 4: the
+table of instruments in appendix B names its sources and is longer, so the last lines of
+appendix B stand alone on page 28.
 
 ## Notes for the next session
 
@@ -245,9 +260,13 @@ None from stage 4: Johannes answered them on 2026-12-27.
 
 ## What stage 5 (R38) needs
 
-- Johannes's review and merge of SPOTReportContent#2 to #8 (in this order), with the
-  deviation lists in each pull request.
+- Johannes's decision on #151 (ADR 0006, order of ranked tables; until then `main` shows
+  only wish themes with at least 5 mentions) and #152 (ADR 0005, wording).
 - Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
   check the page breaks again against all 34 pages; check the figures page by page.
+  Appendix B: bring its last lines back from page 28 (the longer table of instruments).
+- The design pages and `report-v3-template.md` in the content repository are dated
+  sources. Where they differ from the decisions of 2026-12-27 (`RES` in both languages,
+  V17, V22, V24, table 3), the decisions count.
 - A build with a cover photo (variant B) from a school configuration, for approval.
 - Then Johannes's approval of the full report (R38 «done when»).

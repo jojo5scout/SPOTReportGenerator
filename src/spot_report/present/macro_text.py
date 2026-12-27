@@ -36,7 +36,13 @@ from spot_report.present.macro_context import (
     label_text,
     metric_of,
 )
-from spot_report.present.macro_values import count_text, decide, share_text, tally
+from spot_report.present.macro_values import (
+    FEWER_THAN_5,
+    count_text,
+    decide,
+    share_text,
+    tally,
+)
 
 __all__ = [
     "OTHER_OPTION",
@@ -373,18 +379,23 @@ def top_diagnoses(mc: MacroContext, limit: int) -> str:
 
 
 def diagnosis_codes_sorted(mc: MacroContext) -> list[str]:
-    """The diagnosis codes by number of persons, most first; "other" always last."""
+    """The diagnosis codes as a ranked table shows them (``privacy.ranked_order``).
+
+    From 5 persons on by number, then the others in the order of ``DIAGQ1`` in
+    ``labels.yaml`` (the order of the questionnaire); "other" always last.
+    """
     found = _diagnosis_proportions(mc)
-    regular = [code for code in found if code.lower() != OTHER_OPTION]
     others = [code for code in found if code.lower() == OTHER_OPTION]
-    return sorted(regular, key=lambda code: -found[code].k) + others
+    return list(
+        privacy.ranked_order(((code, p.k) for code, p in found.items()), last=others)
+    )
 
 
 def _category_fields(mc: MacroContext, category: object) -> tuple[str, int]:
     """Label and mentions of a wish category (object or mapping).
 
-    The mentions are a whole number, or its text as the render context passes it (the
-    shown categories have at least 5 mentions, so the text is the plain number).
+    The mentions are a whole number, or its text as the render context passes it. The
+    text ``<5`` counts as 0 here: the caller names only categories with at least 5.
     """
     if isinstance(category, Mapping):
         get = category.get
@@ -394,6 +405,8 @@ def _category_fields(mc: MacroContext, category: object) -> tuple[str, int]:
             return getattr(category, name, default)
 
     mentions = get("mentions")
+    if mentions == FEWER_THAN_5:
+        mentions = 0
     if isinstance(mentions, str):
         digits = mentions.replace(mc.number_format.thousands_sep, "")
         mentions = int(digits) if digits.isdigit() else mentions

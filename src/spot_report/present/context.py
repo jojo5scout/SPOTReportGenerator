@@ -113,14 +113,13 @@ from spot_report.present.design import DesignTokens, load_design, render_token_c
 from spot_report.present.formatting import (
     DEFAULT_FORMAT,
     NumberFormat,
-    format_count,
     format_date,
 )
-from spot_report.present.macro_values import RawNumber
+from spot_report.present.macro_values import RawNumber, count_label
 from spot_report.present.privacy import (
     PrivacyConfig,
-    ranked_list_entries,
     wish_examples_allowed,
+    wish_order,
 )
 from spot_report.present.rules import RULES
 from spot_report.reports.base import ReportDefinition
@@ -489,7 +488,12 @@ def _ref_context(references: References) -> dict[str, Any]:
 def _wishes_context(
     wishes: Wishes | None, labels: Labels, number_format: NumberFormat
 ) -> dict[str, Any] | None:
-    """The wish categories to show: at least 5 mentions, examples only if allowed.
+    """The wish categories to show: at least 1 mention, examples only if allowed.
+
+    The order is ``privacy.wish_order``: from 5 mentions on by number, then the
+    categories with 1 to 4 (``mentions`` is ``<5``, no examples) in the order of
+    ``WISH_CATEGORIES`` in ``labels.yaml``, whatever the order of the wishes file. A
+    category without a mention is left out.
 
     ``persons_with_text`` and ``mentions_total`` (ADR 0005 appendix A.5) are passed as
     :class:`~spot_report.present.macro_values.RawNumber`: usable in conditions, but
@@ -505,7 +509,10 @@ def _wishes_context(
             "category key(s) of the wishes file"
         )
     by_key = {category.key: category for category in wishes.categories}
-    shown = ranked_list_entries((c.key, c.mentions) for c in wishes.categories)
+    shown = wish_order(
+        {key: category.mentions for key, category in by_key.items()},
+        labels.wish_categories,
+    )
     return {
         "persons_with_text": RawNumber(wishes.persons_with_text),
         "mentions_total": RawNumber(wishes.mentions_total),
@@ -514,11 +521,11 @@ def _wishes_context(
                 "key": key,
                 "label": labels.wish_categories[key].label,
                 "meaning": labels.wish_categories[key].meaning,
-                "mentions": format_count(mentions, number_format),
+                "mentions": count_label(by_key[key].mentions, number_format),
                 "examples": list(by_key[key].examples)
-                if wish_examples_allowed(mentions)
+                if wish_examples_allowed(by_key[key].mentions)
                 else [],
             }
-            for key, mentions in shown
+            for key in shown
         ],
     }
