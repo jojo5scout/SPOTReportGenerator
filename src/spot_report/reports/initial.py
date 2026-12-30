@@ -52,8 +52,12 @@ CORE_METRICS: tuple[str, ...] = (
     "symptoms.phq9_item9.cutoff2",
     "absences.absence.reported",
     *_with_subgroups("absences.absence.reported", "burdened", "nonburdened"),
-    *_with_subgroups("help.need.distribution", "burdened", "burdened_not_diagnosed"),
-    *_with_subgroups("stigma.stig.item5", "burdened", "nonburdened"),
+    *_with_subgroups(
+        "help.need.distribution",
+        "burdened",
+        "burdened_diagnosed",
+        "burdened_not_diagnosed",
+    ),
     "resilience.res.total",
     *_with_subgroups("resilience.res.total", "burdened", "nonburdened"),
 )

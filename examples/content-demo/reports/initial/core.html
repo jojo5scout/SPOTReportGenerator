@@ -4,7 +4,11 @@
 {% import "reports/initial/_words.html" as w with context %}
 {% set R = "resilience.res.total" %}
 {% set HB = "help.need.distribution.burdened" %}
+{% set HB1 = "help.need.distribution.burdened_diagnosed" %}
 {% set HB2 = "help.need.distribution.burdened_not_diagnosed" %}
+{% macro no_help(id, word) -%}
+{{ w.number(id, "HNEIN") }} Platzhalter {{ n(id) }} Platzhalter {{ word }}{% if count_raw(id, "HNEIN") >= 5 %} ({{ pct(id, "HNEIN") }}){% endif %}
+{%- endmacro %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
 <p class="core-intro">Platzhalter {{ count("demography.respondents.count") }} Platzhalter. Platzhalter:</p>
 
@@ -38,8 +42,12 @@
 {% set sp = share_phrase(HB, "HNEIN") %}
 <div class="core"><div class="core-no">5</div><div class="core-body">
 <p class="core-title">{% call sentence() %}{% if n(HB) == "–" or not sp %}{{ n(HB) }}{% elif count_raw(HB, "HNEIN") == 0 %}Platzhalter [count_raw_HB_HNEIN_0], Platzhalter.{% else %}{{ sp.text }} Platzhalter [else_count_raw_HB_HNEIN_0] {{ sp.verb }} Platzhalter.{% endif %}{% endcall %}</p>
-<p class="core-text">{% call sentence() %}{{ w.cap(w.number(HB, "HNEIN")) }} Platzhalter {{ n(HB) }} Platzhalter{% if count_raw(HB, "HNEIN") >= 5 %} ({{ pct(HB, "HNEIN") }}){% endif %} {{ w.verb(HB, "Platzhalter [plural]", "Platzhalter [singular]", "HNEIN") }} Platzhalter, Platzhalter 12 Platzhalter.{% endcall %}{% call sentence() %} {% if count_raw(HB2, "HNEIN") == 0 %}Platzhalter [count_raw_HB2_HNEIN_0] {{ n(HB2) }} Platzhalter.{% else %}Platzhalter [else_count_raw_HB2_HNEIN_0] {{ w.number(HB2, "HNEIN") }} Platzhalter {{ n(HB2) }}{% if count_raw(HB2, "HNEIN") >= 5 %} ({{ pct(HB2, "HNEIN") }}){% endif %}.{% endif %}{% endcall %}{% call sentence() %} Platzhalter, Platzhalter «{{ school.school_psychology }}» Platzhalter (1 = Platzhalter, 10 = Platzhalter), Platzhalter {{ mean("stigma.stig.item5.burdened") }}; Platzhalter {{ mean("stigma.stig.item5.nonburdened") }}.{% endcall %}</p>
-<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 5</span></p></div></div>
+{% if n(HB) != "–" %}{% set k5 = count_raw(HB, "HNEIN") %}
+<p class="core-text">{{ n(HB) }} Platzhalter [burdened]. {% if k5 == 0 %}Platzhalter [nobody] 12 Platzhalter.
+{%- else %}{{ w.cap(w.number(HB, "HNEIN")) }} Platzhalter [some]{% if k5 >= 5 %} ({{ pct(HB, "HNEIN") }}){% endif %} Platzhalter 12 Platzhalter
+{%- if n(HB1) != "–" and n(HB2) != "–" %}: {{ no_help(HB1, "[with]") }} Platzhalter [split] {{ no_help(HB2, "[without]") }}.
+{%- else %}. Platzhalter [no_split], Platzhalter {{ config.min_group_size }} Platzhalter.{% endif %}{% endif %}</p>
+{% endif %}<p class="core-compare"><em>Platzhalter:</em> Platzhalter. <span class="core-ref">→ Platzhalter 5</span></p></div></div>
 
 <div class="core"><div class="core-no">6</div><div class="core-body">
 <p class="core-title">{% call sentence() %}Platzhalter: Platzhalter {{ mean(R ~ ".burdened") }} Platzhalter 40 Platzhalter, Platzhalter {{ mean(R ~ ".nonburdened") }} Platzhalter 40 Platzhalter.{% endcall %}</p>

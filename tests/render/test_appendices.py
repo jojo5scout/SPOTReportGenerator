@@ -133,7 +133,44 @@ def test_the_diagnosis_sentences_belong_to_everybody_above_the_cutoff() -> None:
     nobody = render_part("items", replaced(**{diagnosis: share(0, 13)}))
     assert "none_diagnosed" in markers(nobody)
     for hidden in ({diagnosis: share(0, 7)}, {cutoff: share(8, 600)}):
-        assert text(render_part("items", replaced(**hidden))).count(HIDDEN) == 1
+        found = markers(render_part("items", replaced(**hidden)))
+        assert found.count("hidden_cutoff") == 1
+        assert found.count("diagnosed") == 1
+        assert "both_hidden" not in found
+
+
+def test_two_hidden_cutoff_groups_share_one_sentence() -> None:
+    html = render_part(
+        "items",
+        replaced(
+            symptoms__phq9__cutoff10=share(9, 63), symptoms__gad7__cutoff10=share(7, 63)
+        ),
+    )
+    found = markers(html)
+    assert found.count("both_hidden") == 1
+    assert "hidden_cutoff" not in found
+    assert "diagnosed" not in found
+    assert HIDDEN not in text(html)
+
+
+@pytest.mark.parametrize(
+    ("k", "n", "marker"),
+    [
+        (0, 6, "treatment_hidden"),
+        (3, 77, "table_has_lt5"),
+        (8, 77, "else_table_has_lt5"),
+    ],
+)
+def test_the_note_of_table_a5_says_only_what_applies(
+    k: int, n: int, marker: str
+) -> None:
+    codes = ("ther", "medi", "other", "notrn")
+    metrics = replaced(
+        **{f"diagnoses__treatment__{code}__diagnosed": share(k, n) for code in codes}
+    )
+    html = render_part("items", metrics)
+    note = html[html.index('id="tab-treatment"') :].split('class="table-note"')[1]
+    assert markers(note) == [marker]
 
 
 def test_a_small_count_has_no_share() -> None:
@@ -223,6 +260,18 @@ def test_e3_sums_the_diagnosed_from_treated_and_untreated() -> None:
     first = re.findall(r"<tr><td>.*?</tr>", rows)[0]
     cells = re.findall(r'<td class="num">([^<]*)</td>', first)
     assert cells[:3] == ["148", "57", "47"]
+
+
+@pytest.mark.parametrize(
+    ("k", "shown"), [(5, "5"), (3, '<span class="lt5">&lt;5</span>'), (0, "0")]
+)
+def test_e3_shows_the_total_in_treatment_as_a_count(k: int, shown: str) -> None:
+    metrics = replaced(diagnoses__treatment__any__diagnosed=share(k, 6))
+    rows = table(render_part("tables", metrics), "tab-diagnosis-detail")
+    total = rows[rows.index('<tr class="total">') :]
+    cells = re.findall(r'<td class="num">(.*?)</td>', total)
+    assert shown in cells[2]
+    assert "\u2013" not in cells[2]
 
 
 def test_e9_lists_all_levels_and_both_groups() -> None:

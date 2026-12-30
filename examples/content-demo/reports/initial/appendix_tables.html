@@ -74,7 +74,7 @@
 {% set st = "association." ~ cat ~ ".diagnosis_status" %}
 <tr><td>{{ label }}</td>{{ t.num_td(count("association.symptoms.category", cat)) }}{{ t.num_td(count_sum(st, ["diagnosed_treated", "diagnosed_untreated"])) }}{{ t.num_td(count(st, "diagnosed_treated")) }}{{ t.num_td(count(st, "not_diagnosed")) }}{% if with_no_answer %}{{ t.num_td(count(st, "no_answer")) }}{% endif %}</tr>
 {% endfor %}
-<tr class="total"><td><strong>Platzhalter</strong></td>{{ t.num_td(count(RESP)) }}{{ t.num_td(count(D, "Ja")) }}{{ t.num_td(count("diagnoses.treatment.any.diagnosed")) }}{{ t.num_td(count(D, "Nein")) }}{% if with_no_answer %}{{ t.num_td(count(D, "NOANS")) }}{% endif %}</tr>
+<tr class="total"><td><strong>Platzhalter</strong></td>{{ t.num_td(count(RESP)) }}{{ t.num_td(count(D, "Ja")) }}{{ t.num_td(count_raw("diagnoses.treatment.any.diagnosed") | lt5) }}{{ t.num_td(count(D, "Nein")) }}{% if with_no_answer %}{{ t.num_td(count(D, "NOANS")) }}{% endif %}</tr>
 </tbody>
 </table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
 
