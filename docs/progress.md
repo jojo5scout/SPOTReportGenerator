@@ -142,7 +142,7 @@ block. Everything else matches.
 
 The decisions of Johannes of 2026-12-27 on the content pull requests and on the open
 questions of stage 4, and the change that `RES` is asked in both languages since
-2026-12-18. Stage 5 itself (R38) has not started.
+2026-12-18.
 
 | Change | State | PR |
 |---|---|---|
@@ -167,6 +167,31 @@ text, and the verbs fit a count of 0.
 exit code 0, 0 warnings, 36 pages, cover variant A. One page more than in stage 4: the
 table of instruments in appendix B names its sources and is longer, so the last lines of
 appendix B stand alone on page 28.
+
+## Stage 5 (R38, full pass): work done, waiting for Johannes's approval
+
+| Change | State | PR |
+|---|---|---|
+| Layout: call box of 4.5 on page 11, width of the wishes table, logo on cover B, core results on one page | done | #155 |
+
+**Full builds (2026-12-30), merged content pack, exit code 0, 0 warnings.**
+600-response fixture: 35 pages with cover A and with cover B (a photo used locally only).
+Small fixture (63 responses, an invented local wishes file with small numbers): 34 pages.
+
+**Checks.** Text, numbers, numbering and cross-references compared block by block with the
+34 design pages; every page viewed. No heading or caption at the end of a page, no split
+table, no table wider than the text area. Small fixture: tables E4 to E8, E10 and E11 agree
+with a separate count from the raw fixture (group size, `–`, `<5`, shares); no count of 1 to
+4 and no group size below 10 in the text. `<1 %` cannot occur with 63 or 600 responses (it
+needs 5 of more than 1000); checked with the 600 fixture tripled.
+
+**Remaining differences to the design pages** (besides the decisions of 2026-12-27):
+- Table 3 and 4.3 (V22): as recorded in stage 4; the generator is right.
+- Section 5.4 starts on page 15 (design: 14), and page 19 starts one paragraph earlier than
+  in the design. Chapters still start on the design's pages.
+- Appendix B needs one page more (page 27, accepted by Johannes), so appendix C starts on
+  page 28 and every later page is one page later: 35 pages instead of 34.
+- Wishes table, logo on cover B, spacing of the core results and of 4.5: corrected in #155.
 
 ## Notes for the next session
 
@@ -244,6 +269,17 @@ appendix B stand alone on page 28.
 
 ## Open questions
 
+From stage 5, for Johannes (nothing changed):
+
+- Table E3, small school: "in treatment" is `–` in the total row (its base, the pupils with
+  a diagnosis, is below 10), but the rows above show the counts, so the total can be added
+  up. Which of the two should apply?
+- Appendix D, small school: the replacement sentence for a hidden group appears twice in a
+  row, and in core result 5 it is not clear which group it means.
+- Table A5, small school: the footnote explains `<5` although the table has none.
+- A line can break between a number and its percent sign ("44 / %"), as in the design. A
+  no-break space would prevent it.
+
 None from stage 4: Johannes answered them on 2026-12-27.
 
 - Fieldwork start: optional, with the fallback wording; the script of R41 sets it.
@@ -261,11 +297,5 @@ None from stage 4: Johannes answered them on 2026-12-27.
 
 ## What stage 5 (R38) needs
 
-- Layout: make section 4.5 fit on page 11 (spacing of tables 5 and 6, or the box), then
-  check the page breaks again against all 34 pages; check the figures page by page.
-  Appendix B: bring its last lines back from page 28 (the longer table of instruments).
-- The design pages and `report-v3-template.md` in the content repository are dated
-  sources. Where they differ from the decisions of 2026-12-27 (`RES` in both languages,
-  V17, V22, V24, table 3), the decisions count.
-- A build with a cover photo (variant B) from a school configuration, for approval.
-- Then Johannes's approval of the full report (R38 «done when»).
+Johannes's approval of the full report (R38 «done when») and answers to the open questions
+of stage 5 above.
