@@ -175,7 +175,7 @@ appendix B stand alone on page 28.
 | Layout: call box of 4.5 on page 11, width of the wishes table, logo on cover B, core results on one page | done | #155 |
 | No-break space before the percent sign | done | #157 |
 | Core result 5, appendix D, tables A5 and E3: metric list, demo pack, tests | done | #158 |
-| The same in the content pack (final wording) | waits for Johannes's review | content repository |
+| The same in the content pack (final wording) | done | content repository #9 |
 
 **Full builds (2026-12-30), merged content pack, exit code 0, 0 warnings.**
 600-response fixture: 35 pages with cover A and with cover B (a photo used locally only).
@@ -272,8 +272,8 @@ needs 5 of more than 1000); checked with the 600 fixture tripled.
 
 ## Open questions
 
-None from stage 5: Johannes answered the four questions on 2026-12-30 (#157, #158 and a pull
-request in the content repository).
+None from stage 5: Johannes answered the four questions on 2026-12-30 (#157, #158 and
+#9 in the content repository).
 
 - Table E3: the total "in treatment" is a number of persons and follows the rule for counts
   (`0`, `<5` or the number), also if fewer than 10 pupils have a diagnosis. Table A5 stays
@@ -304,5 +304,4 @@ None from stage 4: Johannes answered them on 2026-12-27.
 
 ## What stage 5 (R38) needs
 
-Johannes's review and merge of the content pull request, then his approval of the full
-report (R38 «done when»).
+Johannes's approval of the full report (R38 «done when»).
