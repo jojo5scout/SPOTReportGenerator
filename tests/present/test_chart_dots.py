@@ -179,7 +179,7 @@ def test_bubble_area_is_proportional_to_the_share() -> None:
     ax = bubble_axes(row, ["A", "B"])
     areas = [float(collection.get_sizes()[0]) for collection in ax.collections]
     assert areas[1] == pytest.approx(2 * areas[0])
-    assert {"20 %", "40 %"} <= set(texts(ax))
+    assert {"20\u00a0%", "40\u00a0%"} <= set(texts(ax))
 
 
 @pytest.mark.parametrize("k", [1, 2, 3, 4])

@@ -43,10 +43,15 @@ def table(html: str, table_id: str) -> str:
 
 def test_table_3_reads_the_severity_categories_by_code() -> None:
     rows = table(burden(), "tab-symptoms-ref")
-    for cell in ("57 % (340)", "25 % (147)", "11 % (63)", "61 % (368)"):
+    for cell in (
+        "57\u00a0% (340)",
+        "25\u00a0% (147)",
+        "11\u00a0% (63)",
+        "61\u00a0% (368)",
+    ):
         assert cell in rows
     # "ausgeprägt/schwer" of the PHQ-9 adds moderately_severe (31) and severe (19).
-    assert "8 % (50)" in rows
+    assert "8\u00a0% (50)" in rows
 
 
 def test_table_3_marks_small_cells_and_adds_the_footnote() -> None:
@@ -150,7 +155,7 @@ def test_table_4_reads_the_renamed_help_source_ids() -> None:
         help__source_group__school__burdened_not_diagnosed_all=share(9, 91)
     )
     rows = table(burden(metrics), "tab-group-profile")
-    assert "9 (10 %)" in rows
+    assert "9 (10\u00a0%)" in rows
     assert "(Platzhalter = 91)" in rows
 
 
@@ -266,7 +271,7 @@ def test_impairment_never_prints_a_small_count_in_text() -> None:
 def test_table_5_lists_the_answers_of_the_label_section() -> None:
     rows = table(burden(), "tab-impairment")
     assert rows.count("<tr>") == 5
-    assert "360 (60 %)" in rows
+    assert "360 (60\u00a0%)" in rows
 
 
 # --- 4.5 thoughts of self-harm -------------------------------------------------------

@@ -1139,7 +1139,7 @@ reference for classes, structure and look.
   so templates never round themselves). Means are shown with one decimal, shares as
   whole percentages, dates in German format. `NumberFormat` (frozen dataclass:
   `decimal_sep`, `percent_sep`, `thousands_sep`) carries the configuration; shares are shown as `25 %`
-  (ordinary space), means and SDs with one decimal, medians as whole numbers or with one
+  (no-break space, so no line breaks before the `%`), means and SDs with one decimal, medians as whole numbers or with one
   decimal between two scale points, counts as integers, dates as `2. November 2026`
   with the month names passed in from `labels.yaml`. Ties are rounded away from zero;
   floats are converted by their shortest representation. A number with five or more

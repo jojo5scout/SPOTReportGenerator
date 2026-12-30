@@ -102,8 +102,8 @@ def test_value_macros_render(tmp_path: Path) -> None:
         "{{ mcell('a.b.mean') }}|{{ num(61.24, 1) }}|{{ ref_pct('study.female', 1) }}",
     )
     assert out == (
-        "148|25 %|148 (25 %)|25 % (148)|25 % (n = 600)|600|"
-        "25.6|6.0|25.6|25.6 (n = 576)|61.2|25.6 %"
+        "148|25\u00a0%|148 (25\u00a0%)|25\u00a0% (148)|25\u00a0% (n = 600)|600|"
+        "25.6|6.0|25.6|25.6 (n = 576)|61.2|25.6\u00a0%"
     )
 
 
@@ -127,7 +127,8 @@ def test_counts_of_one_to_four_zero_and_a_share_of_zero(tmp_path: Path) -> None:
     )
     # the autoescaper writes < as &lt;
     assert out == (
-        "&lt;5|&lt;5|&lt;5|&lt;5|fewer than five|0|0|nobody|&lt;1 %|5 (&lt;1 %)"
+        "&lt;5|&lt;5|&lt;5|&lt;5|fewer than five|0|0|nobody|"
+        "&lt;1\u00a0%|5 (&lt;1\u00a0%)"
     )
 
 
@@ -142,7 +143,8 @@ def test_distribution_categories_and_sums(tmp_path: Path) -> None:
         "{{ kp_not('a.b.p25') }}|{{ kp_of_all('a.b.dist', 'HJA') }}",
     )
     assert out == (
-        "57 (95 %)|&lt;5|&lt;5|100 % (60)|57 (10 %)|10 %|452 (75 %)|57 (10 %)"
+        "57 (95\u00a0%)|&lt;5|&lt;5|100\u00a0% (60)|57 (10\u00a0%)|"
+        "10\u00a0%|452 (75\u00a0%)|57 (10\u00a0%)"
     )
 
 
@@ -165,7 +167,7 @@ def test_a_template_may_not_print_a_raw_count(tmp_path: Path) -> None:
     # but it can be used in conditions and in arithmetic for shares
     out = render(
         tmp_path,
-        "{% if count_raw('a.b.p4') < 5 %}few{% endif %}|"
+        "{% if count_raw('a.b.p4') < 5\u00a0%}few{% endif %}|"
         "{{ num(100 * count_raw('a.b.p25') / 600) }}",
     )
     assert out == "few|25"
@@ -213,7 +215,7 @@ def test_gender_sentence_renders_and_is_left_out_for_none(tmp_path: Path) -> Non
         "{{ gender_sentence('a.b.share', 'share', 'H', 'S', 'L') }}|"
         "{{ gender_sentence('a.b.share_s', 'share', 'H', 'S', 'L') }}|",
     )
-    assert out == "H (34 % versus 13 %).||"
+    assert out == "H (34\u00a0% versus 13\u00a0%).||"
 
 
 # -- text helpers ---------------------------------------------------------------------
@@ -239,7 +241,7 @@ def test_text_helpers_render(tmp_path: Path) -> None:
     )
     assert out == (
         "That is 32 pupils.||Depression (45 persons) and Anxiety (32)|"
-        "DEPR,ANGS,ADHS,other|to a psychologist (43; 25 %)|School psychology|"
+        "DEPR,ANGS,ADHS,other|to a psychologist (43; 25\u00a0%)|School psychology|"
         ".gym1,.gym2,.gym3,.gym4"
     )
 
@@ -391,7 +393,7 @@ def test_a_sentence_without_a_hidden_group_is_printed_as_it_is(tmp_path: Path) -
         "One.{% call sentence() %} There are {{ kp('a.b.p25') }} <b>x</b>."
         "{% endcall %}",
     )
-    assert out == "One. There are 148 (25 %) <b>x</b>."
+    assert out == "One. There are 148 (25\u00a0%) <b>x</b>."
 
 
 @pytest.mark.parametrize(
@@ -456,7 +458,7 @@ TABLES = (
 
 def test_table_has_lt5_is_per_table(tmp_path: Path) -> None:
     out = render(tmp_path, TABLES)
-    assert out == "1:&lt;5:[note]|2:148 (25 %):|3:148 (25 %):&lt;5:[note]"
+    assert out == "1:&lt;5:[note]|2:148 (25\u00a0%):|3:148 (25\u00a0%):&lt;5:[note]"
 
 
 def test_a_lt5_in_running_text_does_not_reach_the_next_numbered_table(
@@ -467,7 +469,7 @@ def test_a_lt5_in_running_text_does_not_reach_the_next_numbered_table(
         "{{ kp('a.b.p4') }} {{ tab() }}:{{ kp('a.b.p25') }}:"
         "{% if table_has_lt5() %}[note]{% endif %}",
     )
-    assert out.endswith("1:148 (25 %):")
+    assert out.endswith("1:148 (25\u00a0%):")
 
 
 def test_begin_table_is_for_fixed_numbered_tables(tmp_path: Path) -> None:
@@ -477,7 +479,7 @@ def test_begin_table_is_for_fixed_numbered_tables(tmp_path: Path) -> None:
         "{% if table_has_lt5() %}[note]{% endif %}|"
         "{{ kp('a.b.p4') }}{% if table_has_lt5() %}[note]{% endif %}",
     )
-    assert out == "&lt;5148 (25 %)|&lt;5[note]"
+    assert out == "&lt;5148 (25\u00a0%)|&lt;5[note]"
 
 
 def test_footnote_lt5_prints_the_pack_text_and_ends_the_table(tmp_path: Path) -> None:
@@ -616,7 +618,7 @@ def test_the_scan_would_find_a_round(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("value", "cell"),
     [
-        ("148 (25 %)", '<td class="num">148 (25 %)</td>'),
+        ("148 (25\u00a0%)", '<td class="num">148 (25\u00a0%)</td>'),
         ("<5", '<td class="num"><span class="lt5">&lt;5</span></td>'),
         ("\N{EN DASH}", '<td class="num"><span class="dash">\N{EN DASH}</span></td>'),
         (
@@ -625,8 +627,8 @@ def test_the_scan_would_find_a_round(tmp_path: Path) -> None:
             '<span class="n">(n = 59)</span></td>',
         ),
         (
-            "25 % (n = 86)",
-            '<td class="num">25 % <span class="n">(n = 86)</span></td>',
+            "25\u00a0% (n = 86)",
+            '<td class="num">25\u00a0% <span class="n">(n = 86)</span></td>',
         ),
     ],
 )

@@ -177,7 +177,7 @@ def test_e1_has_a_row_per_group_and_option() -> None:
 def test_e2_prints_its_totals_bold_and_never_as_escaped_markup() -> None:
     rows = table(render_part("tables"), "tab-absence-detail")
     assert "&lt;td" not in rows
-    assert '<td class="num"><strong>84 (57 %)</strong></td>' in rows
+    assert '<td class="num"><strong>84 (57\u00a0%)</strong></td>' in rows
 
 
 @pytest.mark.parametrize("with_no_answer", [True, False])

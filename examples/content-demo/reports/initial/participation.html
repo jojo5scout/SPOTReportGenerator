@@ -9,7 +9,7 @@
 {% set LG = "demography.level_gender.distribution" %}
 {% set N = count_raw(RESP) %}
 <section class="chapter" id="{{ chapter.id }}">{{ headings.chapter_head(chapter) }}
-<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ count(RESP) }} Platzhalter {{ school.enrolment_total }} Platzhalter, Platzhalter {{ num(100 * N / school.enrolment_total) }} %.</p></div>
+<div class="key-finding"><span class="kf-label">Platzhalter</span><p>{{ count(RESP) }} Platzhalter {{ school.enrolment_total }} Platzhalter, Platzhalter {{ num(100 * N / school.enrolment_total) }}&nbsp;%.</p></div>
 <p>Platzhalter, Platzhalter. Platzhalter, Platzhalter.
 {%- set low = [] %}
 {%- for code, label in labels.LEVELS.items() %}
@@ -23,9 +23,9 @@
 </thead>
 <tbody>
 {% for code, label in labels.LEVELS.items() %}
-<tr><td>{{ label }}</td><td class="num">{{ school.enrolment[code] }}</td>{{ t.num_td(count(LEVEL, code)) }}<td class="num">{{ num(100 * count_raw(LEVEL, code) / school.enrolment[code]) }} %</td></tr>
+<tr><td>{{ label }}</td><td class="num">{{ school.enrolment[code] }}</td>{{ t.num_td(count(LEVEL, code)) }}<td class="num">{{ num(100 * count_raw(LEVEL, code) / school.enrolment[code]) }}&nbsp;%</td></tr>
 {% endfor %}
-<tr class="total"><td><strong>Platzhalter</strong></td><td class="num">{{ school.enrolment_total }}</td>{{ t.num_td(count(RESP)) }}<td class="num">{{ num(100 * N / school.enrolment_total) }} %</td></tr>
+<tr class="total"><td><strong>Platzhalter</strong></td><td class="num">{{ school.enrolment_total }}</td>{{ t.num_td(count(RESP)) }}<td class="num">{{ num(100 * N / school.enrolment_total) }}&nbsp;%</td></tr>
 </tbody>
 </table>{% if table_has_lt5() %}{{ footnote_lt5() }}{% endif %}</div>
 

@@ -325,4 +325,4 @@ def test_participation_rates_per_level_are_shown_even_below_5() -> None:
     html = render_part("participation", metrics)
     row = html.split("<td>Gym4</td>")[1].split("</tr>")[0]
     assert '<span class="lt5">&lt;5</span>' in row
-    assert "2 %" in row
+    assert "2&nbsp;%" in row

@@ -106,13 +106,15 @@ def test_wrong_kind_is_named(mc) -> None:  # noqa: ANN001
 
 
 def test_pct(mc) -> None:  # noqa: ANN001
-    assert v.pct(mc, "m.p.big") == "25 %"
-    assert v.pct(mc, "m.p.zero") == "0 %"
+    assert v.pct(mc, "m.p.big") == "25\u00a0%"
+    assert v.pct(mc, "m.p.zero") == "0\u00a0%"
     assert v.pct(mc, "m.p.one") == "<5"
-    assert v.pct(mc, "m.p.five_in_1100") == "<1 %"
-    assert v.pct(mc, "m.p.five_in_1000") == "1 %"  # exactly half a percent rounds up
+    assert v.pct(mc, "m.p.five_in_1100") == "<1\u00a0%"
+    assert (
+        v.pct(mc, "m.p.five_in_1000") == "1\u00a0%"
+    )  # exactly half a percent rounds up
     assert v.pct(mc, "m.p.hidden") == DASH
-    assert v.pct(mc, "m.d.group", "HJA") == "95 %"
+    assert v.pct(mc, "m.d.group", "HJA") == "95\u00a0%"
 
 
 def test_pct_has_no_share_for_a_count_metric(mc) -> None:  # noqa: ANN001
@@ -121,26 +123,26 @@ def test_pct_has_no_share_for_a_count_metric(mc) -> None:  # noqa: ANN001
 
 
 def test_kp(mc) -> None:  # noqa: ANN001
-    assert v.kp(mc, "m.p.big") == "148 (25 %)"
+    assert v.kp(mc, "m.p.big") == "148 (25\u00a0%)"
     assert v.kp(mc, "m.p.zero") == "0"
     assert v.kp(mc, "m.p.four") == "<5"
-    assert v.kp(mc, "m.p.five_in_1100") == "5 (<1 %)"
+    assert v.kp(mc, "m.p.five_in_1100") == "5 (<1\u00a0%)"
     assert v.kp(mc, "m.p.hidden") == DASH
     assert v.kp(mc, "m.d.group", "HNOAN") == "0"
 
 
 def test_pk(mc) -> None:  # noqa: ANN001
-    assert v.pk(mc, "m.p.big") == "25 % (148)"
+    assert v.pk(mc, "m.p.big") == "25\u00a0% (148)"
     assert v.pk(mc, "m.p.zero") == "0"
     assert v.pk(mc, "m.p.one") == "<5"
-    assert v.pk(mc, "m.p.five_in_1100") == "<1 % (5)"
+    assert v.pk(mc, "m.p.five_in_1100") == "<1\u00a0% (5)"
     assert v.pk(mc, "m.p.hidden") == DASH
 
 
 def test_pk_sum_sums_before_the_rule_is_applied(mc) -> None:  # noqa: ANN001
     # 3 + 0 is 3 -> "<5"; 57 + 3 is 60 -> a number
     assert v.pk_sum(mc, "m.d.group", ["HNEIN", "HNOAN"]) == "<5"
-    assert v.pk_sum(mc, "m.d.group", ["HJA", "HNEIN"]) == "100 % (60)"
+    assert v.pk_sum(mc, "m.d.group", ["HJA", "HNEIN"]) == "100\u00a0% (60)"
     assert v.count_sum(mc, "m.d.group", ["HNEIN", "HNOAN"]) == "<5"
     assert v.count_sum(mc, "m.d.small", ["A", "B"]) == "10"  # 2 + 8
 
@@ -153,15 +155,15 @@ def test_sums_need_categories_once(mc) -> None:  # noqa: ANN001
 
 
 def test_cell(mc) -> None:  # noqa: ANN001
-    assert v.cell(mc, "m.p.big") == "25 % (n = 600)"
+    assert v.cell(mc, "m.p.big") == "25\u00a0% (n = 600)"
     assert v.cell(mc, "m.p.four") == "<5 (n = 600)"
-    assert v.cell(mc, "m.p.zero") == "0 % (n = 600)"
+    assert v.cell(mc, "m.p.zero") == "0\u00a0% (n = 600)"
     assert v.cell(mc, "m.p.hidden") == DASH
-    assert v.cell(mc, "m.p.ten") == "50 % (n = 10)"
+    assert v.cell(mc, "m.p.ten") == "50\u00a0% (n = 10)"
 
 
 def test_kp_words(mc) -> None:  # noqa: ANN001
-    assert v.kp_words(mc, "m.p.big") == "148 (25 %)"
+    assert v.kp_words(mc, "m.p.big") == "148 (25\u00a0%)"
     assert v.kp_words(mc, "m.p.four") == "fewer than five"
     assert v.kp_words(mc, "m.p.zero") == "nobody"
     assert v.kp_words(mc, "m.p.hidden") == DASH
@@ -169,7 +171,7 @@ def test_kp_words(mc) -> None:  # noqa: ANN001
 
 def test_share_rounds_half_up(mc) -> None:  # noqa: ANN001
     half = make_mc({"a.b.p": prop(69, 200)})  # 34.5 %
-    assert v.pct(half, "a.b.p") == "35 %"
+    assert v.pct(half, "a.b.p") == "35\u00a0%"
 
 
 def test_number_format_is_used() -> None:
@@ -247,9 +249,9 @@ def test_num_refuses_raw_numbers(mc) -> None:  # noqa: ANN001
 
 
 def test_ref_pct(mc) -> None:  # noqa: ANN001
-    assert v.ref_pct(mc, "study.female") == "26 %"
-    assert v.ref_pct(mc, "study.female", 1) == "25.6 %"
-    assert v.ref_pct(mc, "study.male") == "13 %"
+    assert v.ref_pct(mc, "study.female") == "26\u00a0%"
+    assert v.ref_pct(mc, "study.female", 1) == "25.6\u00a0%"
+    assert v.ref_pct(mc, "study.male") == "13\u00a0%"
 
 
 def test_ref_pct_errors(mc) -> None:  # noqa: ANN001
@@ -320,10 +322,10 @@ def test_lt5_accepts_a_raw_count(mc) -> None:  # noqa: ANN001
 
 def test_free_denominator_number_and_metric(mc) -> None:  # noqa: ANN001
     # 57 of the 60 who answered, but 57 of 600 respondents in all
-    assert v.pct_of(mc, "m.d.group", "HJA", 600) == "10 %"
-    assert v.kp_of(mc, "m.d.group", "HJA", "m.p.big") == "57 (10 %)"
-    assert v.kp_sum_of(mc, "m.d.group", ["HJA", "HNEIN"], 600) == "60 (10 %)"
-    assert v.pct_sum_of(mc, "m.d.group", ["HJA", "HNEIN"], "m.p.big") == "10 %"
+    assert v.pct_of(mc, "m.d.group", "HJA", 600) == "10\u00a0%"
+    assert v.kp_of(mc, "m.d.group", "HJA", "m.p.big") == "57 (10\u00a0%)"
+    assert v.kp_sum_of(mc, "m.d.group", ["HJA", "HNEIN"], 600) == "60 (10\u00a0%)"
+    assert v.pct_sum_of(mc, "m.d.group", ["HJA", "HNEIN"], "m.p.big") == "10\u00a0%"
     assert v.kp_of(mc, "m.d.group", "HNEIN", 600) == "<5"
     assert v.kp_of(mc, "m.d.group", "HNOAN", 600) == "0"
 
@@ -341,7 +343,7 @@ def test_free_denominator_must_not_be_smaller_than_the_count(mc) -> None:  # noq
 
 
 def test_kp_not_is_the_complement(mc) -> None:  # noqa: ANN001
-    assert v.kp_not(mc, "m.p.big") == "452 (75 %)"
+    assert v.kp_not(mc, "m.p.big") == "452 (75\u00a0%)"
     assert v.kp_not(mc, "m.p.hidden") == DASH
     near_all = make_mc({"a.b.p": prop(597, 600), "a.b.q": prop(600, 600)})
     assert v.kp_not(near_all, "a.b.p") == "<5"
@@ -349,7 +351,7 @@ def test_kp_not_is_the_complement(mc) -> None:  # noqa: ANN001
 
 
 def test_kp_of_all_uses_the_respondents(mc) -> None:  # noqa: ANN001
-    assert v.kp_of_all(mc, "m.d.group", "HJA") == "57 (10 %)"
+    assert v.kp_of_all(mc, "m.d.group", "HJA") == "57 (10\u00a0%)"
     assert v.kp_of_all(mc, "m.p.four") == "<5"
 
 
@@ -399,10 +401,10 @@ def test_word_forms_do_not_set_the_table_state() -> None:
 
 
 def test_pct_words_never_shows_the_marker(mc) -> None:  # noqa: ANN001
-    assert v.pct_words(mc, "m.p.big") == "25 %"
-    assert v.pct_words(mc, "m.p.zero") == "0 %"
+    assert v.pct_words(mc, "m.p.big") == "25\u00a0%"
+    assert v.pct_words(mc, "m.p.zero") == "0\u00a0%"
     assert v.pct_words(mc, "m.p.four") == "fewer than five"
-    assert v.pct_words(mc, "m.p.five_in_1100") == "<1 %"
+    assert v.pct_words(mc, "m.p.five_in_1100") == "<1\u00a0%"
     assert v.pct_words(mc, "m.d.group", "HNEIN") == "fewer than five"
     assert v.pct_words(mc, "m.p.hidden") == DASH
     assert not mc.table.has_lt5  # words need no footnote
@@ -411,9 +413,9 @@ def test_pct_words_never_shows_the_marker(mc) -> None:  # noqa: ANN001
 def test_counts_and_sizes_use_the_thousands_separator() -> None:
     mc = make_mc({"m.p.big": prop(12345, 24499), "m.s.big": summ(24499, 6.0)})
     assert v.count(mc, "m.p.big") == "12\u202f345"
-    assert v.kp(mc, "m.p.big") == "12\u202f345 (50 %)"
-    assert v.pk(mc, "m.p.big") == "50 % (12\u202f345)"
-    assert v.cell(mc, "m.p.big") == "50 % (n = 24\u202f499)"
+    assert v.kp(mc, "m.p.big") == "12\u202f345 (50\u00a0%)"
+    assert v.pk(mc, "m.p.big") == "50\u00a0% (12\u202f345)"
+    assert v.cell(mc, "m.p.big") == "50\u00a0% (n = 24\u202f499)"
     assert v.mcell(mc, "m.s.big") == "6.0 (n = 24\u202f499)"
     assert v.n_of(mc, "m.p.big") == "24\u202f499"
     assert v.lt5(mc, 24499) == "24\u202f499"

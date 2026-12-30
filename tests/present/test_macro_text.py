@@ -134,7 +134,7 @@ def test_range_text_share_skips_levels_below_five() -> None:
         )
     )
     # Gym2 has 2 respondents in the group: not named, not the lower end of the range
-    assert t.range_text(mc, base, LEVELS) == "20 % (L1) to 31 % (L3)"
+    assert t.range_text(mc, base, LEVELS) == "20\u00a0% (L1) to 31\u00a0% (L3)"
 
 
 def test_range_text_share_below_one_percent_and_single() -> None:
@@ -145,14 +145,14 @@ def test_range_text_share_below_one_percent_and_single() -> None:
             {"Gym1": (5, 1100), "Gym2": (3, 100), "Gym3": (3, 100), "Gym4": (30, 100)},
         )
     )
-    assert t.range_text(mc, base, LEVELS) == "<1 % (L1) to 30 % (L4)"
+    assert t.range_text(mc, base, LEVELS) == "<1\u00a0% (L1) to 30\u00a0% (L4)"
     one = make_mc(
         level_metrics(
             base,
             {"Gym1": (30, 100), "Gym2": (3, 100), "Gym3": (3, 100), "Gym4": (3, 100)},
         )
     )
-    assert t.range_text(one, base, LEVELS) == "30 % (L1)"
+    assert t.range_text(one, base, LEVELS) == "30\u00a0% (L1)"
     none = make_mc(
         level_metrics(
             base,
@@ -165,7 +165,7 @@ def test_range_text_share_below_one_percent_and_single() -> None:
 def test_range_text_equal_values_name_first_and_last_level() -> None:
     base = "a.b.group"
     mc = make_mc(level_metrics(base, dict.fromkeys(LEVELS, (20, 100))))
-    assert t.range_text(mc, base, LEVELS) == "20 % (L1) to 20 % (L4)"
+    assert t.range_text(mc, base, LEVELS) == "20\u00a0% (L1) to 20\u00a0% (L4)"
 
 
 def test_range_text_mean_skips_hidden_levels() -> None:
@@ -204,7 +204,8 @@ def test_level_gender_note_all_one_several_none() -> None:
     boys_one = {"Gym1": (3, 80), "Gym2": (2, 80), "Gym3": (13, 78), "Gym4": (1, 80)}
     mc = make_mc(gender_levels(base, girls_all, boys_one))
     assert t.level_gender_note(mc, base, LEVELS) == (
-        "girls: every level between 20 % and 23 %. boys: only L3 (13 of 78, 17 %)."
+        "girls: every level between 20\u00a0% and 23\u00a0%. "
+        "boys: only L3 (13 of 78, 17\u00a0%)."
     )
     boys_several = {
         "Gym1": (10, 80),
@@ -214,7 +215,8 @@ def test_level_gender_note_all_one_several_none() -> None:
     }
     mc = make_mc(gender_levels(base, boys_several, boys_several))
     assert t.level_gender_note(mc, base, LEVELS) == (
-        "girls: L1 and L3 between 13 % and 17 %. boys: L1 and L3 between 13 % and 17 %."
+        "girls: L1 and L3 between 13\u00a0% and 17\u00a0%. "
+        "boys: L1 and L3 between 13\u00a0% and 17\u00a0%."
     )
     nothing = dict.fromkeys(LEVELS, (3, 80))
     mc = make_mc(gender_levels(base, nothing, nothing))
@@ -241,7 +243,10 @@ def source_metrics(counts: dict[str, int], n: int = 170, base: str = "seekers") 
 
 def test_top_source() -> None:
     mc = make_mc(source_metrics({"PSYO": 43, "BERA": 17}))
-    assert t.top_source(mc, "professional", "seekers") == "to a psychologist (43; 25 %)"
+    assert (
+        t.top_source(mc, "professional", "seekers")
+        == "to a psychologist (43; 25\u00a0%)"
+    )
 
 
 def test_top_source_tie_goes_to_the_first_option() -> None:
@@ -260,7 +265,10 @@ def test_top_source_below_five_and_hidden() -> None:
 
 def test_top_source_below_one_percent() -> None:
     mc = make_mc(source_metrics({"PSYO": 5, "BERA": 0}, n=1200))
-    assert t.top_source(mc, "professional", "seekers") == "to a psychologist (5; <1 %)"
+    assert (
+        t.top_source(mc, "professional", "seekers")
+        == "to a psychologist (5; <1\u00a0%)"
+    )
 
 
 def test_top_source_unknown_group_and_code() -> None:
