@@ -81,7 +81,7 @@ in the private repository). Architecture changes proposed by the tasks are colle
 their pull requests ("Architecture follow-up") and applied in one docs pull request,
 because `docs/architecture.md` is a shared file.
 
-## Stage 4 (figures and chapters): done, content pull requests waiting for review
+## Stage 4 (figures and chapters): done
 
 | Task | State | PR | Issue |
 |---|---|---|---|
@@ -168,7 +168,9 @@ exit code 0, 0 warnings, 36 pages, cover variant A. One page more than in stage 
 table of instruments in appendix B names its sources and is longer, so the last lines of
 appendix B stand alone on page 28.
 
-## Stage 5 (R38, full pass): work done, waiting for Johannes's approval
+## Stage 5 (R38, full pass): done
+
+Johannes approved the full report on 2026-12-30. With this M4 and M5 are complete.
 
 | Change | State | PR |
 |---|---|---|
@@ -301,7 +303,3 @@ None from stage 4: Johannes answered them on 2026-12-27.
   order of `WISH_CATEGORIES` in `labels.yaml` (not that of `wishes.yaml`).
 - No `source` link in `references.yaml`; the bibliography stays a fixed, reviewed list.
 - Callouts have no icon; URLs and DOIs are links with unchanged look.
-
-## What stage 5 (R38) needs
-
-Johannes's approval of the full report (R38 «done when»).
