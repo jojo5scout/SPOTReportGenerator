@@ -65,7 +65,7 @@ def test_grouped_bar_is_drawn_with_share_label_and_group_size() -> None:
     ax = grouped(p(29, 86))
     assert len(ax.patches) == 1
     assert ax.patches[0].get_height() == pytest.approx(100 * 29 / 86)
-    assert "34 %" in texts(ax)
+    assert "34\u00a0%" in texts(ax)
     assert "n = 86" in texts(ax)
 
 
@@ -78,7 +78,7 @@ def test_group_below_ten_shows_a_dash_and_no_bar_or_group_size() -> None:
 def test_group_of_exactly_ten_is_shown() -> None:
     ax = grouped(p(6, 10))
     assert len(ax.patches) == 1
-    assert "60 %" in texts(ax)
+    assert "60\u00a0%" in texts(ax)
 
 
 def test_minimum_group_size_of_the_configuration_applies() -> None:
@@ -108,7 +108,7 @@ def test_grouped_bar_of_zero_shows_a_true_zero_without_bar() -> None:
 def test_grouped_bar_of_five_is_drawn() -> None:
     ax = grouped(p(5, 59))
     assert len(ax.patches) == 1
-    assert "8 %" in texts(ax)
+    assert "8\u00a0%" in texts(ax)
 
 
 def test_inner_bar_follows_the_same_rule() -> None:
@@ -117,7 +117,7 @@ def test_inner_bar_follows_the_same_rule() -> None:
     assert "<5" in texts(ax)
     ax = grouped(p(29, 86), p(20, 86))
     assert len(ax.patches) == 2
-    assert "23 %" in texts(ax)
+    assert "23\u00a0%" in texts(ax)
 
 
 def test_hidden_outer_group_hides_the_inner_bar_too() -> None:
@@ -165,7 +165,7 @@ def widths(ax: Axes) -> list[float]:
 def test_stacked_segments_add_up_to_100_with_percent_labels() -> None:
     ax = stacked(StackedRow("Row", (50, 20, 30), 100))
     assert widths(ax) == pytest.approx([50, 20, 30])
-    assert {"50 %", "20 %", "30 %"} <= set(texts(ax))
+    assert {"50\u00a0%", "20\u00a0%", "30\u00a0%"} <= set(texts(ax))
 
 
 @pytest.mark.parametrize("k", [1, 2, 3, 4])
@@ -178,14 +178,14 @@ def test_stacked_segment_of_one_to_four_keeps_its_true_width_and_reads_less_than
     labels = texts(ax)
     assert "<5" in labels
     assert str(k) not in labels
-    assert f"{k} %" not in labels
+    assert f"{k}\u00a0%" not in labels
 
 
 def test_stacked_small_segment_in_a_wide_enough_bar_is_labelled_inline() -> None:
     ax = stacked(StackedRow("Row", (4, 6, 10), 20))  # 4 of 20 is 20 % wide
     assert widths(ax)[0] == pytest.approx(20.0)
     assert "<5" in texts(ax)
-    assert "30 %" in texts(ax)
+    assert "30\u00a0%" in texts(ax)
 
 
 def test_stacked_zero_segment_is_not_drawn() -> None:
@@ -195,7 +195,7 @@ def test_stacked_zero_segment_is_not_drawn() -> None:
 
 def test_stacked_share_below_one_percent_reads_less_than_one_percent() -> None:
     ax = stacked(StackedRow("Row", (5, 600, 495), 1100))  # 0.45 %
-    assert "<1 %" in texts(ax)
+    assert "<1\u00a0%" in texts(ax)
 
 
 def test_stacked_group_below_ten_shows_a_dash_and_no_group_size() -> None:
@@ -215,7 +215,7 @@ def test_stacked_bracket_label_follows_rule_two() -> None:
     ax = stacked(row)
     assert "Absent: <5" in texts(ax)
     row = StackedRow("Row", (10, 10, 80), 100, Bracket("Absent", 2))
-    assert "Absent: 20 %" in texts(stacked(row))
+    assert "Absent: 20\u00a0%" in texts(stacked(row))
 
 
 def test_stacked_row_counts_must_add_up_to_n() -> None:

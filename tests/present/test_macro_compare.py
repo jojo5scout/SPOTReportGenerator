@@ -136,7 +136,7 @@ WORDS = {"higher": "H", "similar": "S", "lower": "L"}
 
 def test_gender_sentence_share(mc) -> None:  # noqa: ANN001
     text = c.gender_sentence(mc, "a.b.share", "share", **WORDS)
-    assert text == "H (34 % versus 13 %)."
+    assert text == "H (34\u00a0% versus 13\u00a0%)."
 
 
 def test_gender_sentence_mean_with_unit_and_tail(mc) -> None:  # noqa: ANN001
@@ -163,7 +163,7 @@ def test_gender_sentence_names_a_small_group_value_in_words() -> None:
     small = make_mc({"a.b.g.w": prop(3, 40), "a.b.g.m": prop(20, 40)})
     assert (
         c.gender_sentence(small, "a.b.g", "share", **WORDS)
-        == "L (fewer than five versus 50 %)."
+        == "L (fewer than five versus 50\u00a0%)."
     )
 
 

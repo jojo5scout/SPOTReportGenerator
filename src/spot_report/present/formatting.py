@@ -15,7 +15,7 @@ Conventions:
 * Means and SDs have one decimal, shares are whole percentages, counts are integers, and
   a median is shown as a whole number or, if it falls between two scale points, with one
   decimal (the design shows whole numbers; a median of 5.5 must not turn into 6).
-* The percent sign follows the number after an ordinary space (``25 %``), as in the
+* The percent sign follows the number after a no-break space (``25 %``), as in the
   design pages. A negative sign is a hyphen-minus; a result that rounds to zero is
   shown without a sign.
 * The decimal separator is configurable (default ``.``) through :class:`NumberFormat`,
@@ -70,10 +70,11 @@ _DECIMAL_SEPARATORS = (".", ",")
 
 #: Narrow no-break space, the default thousands separator.
 NARROW_NO_BREAK_SPACE = "\u202f"
+NO_BREAK_SPACE = "\u00a0"
 
 #: The thousands separators that may be configured: narrow and ordinary no-break space,
 #: apostrophe, none.
-THOUSANDS_SEPARATORS = (NARROW_NO_BREAK_SPACE, "\u00a0", "\u2019", "")
+THOUSANDS_SEPARATORS = (NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE, "\u2019", "")
 
 #: A number gets thousands separators from this many digits before the decimal sign on.
 _GROUPED_FROM_DIGITS = 5
@@ -84,13 +85,14 @@ class NumberFormat:
     """Presentation settings for numbers.
 
     ``decimal_sep`` is ``"."`` (default, as in previous reports) or ``","``.
-    ``percent_sep`` is placed between a number and ``%``; the design uses an ordinary
-    space. ``thousands_sep`` separates groups of three digits of a number with at least
-    five digits before the decimal separator; ``""`` turns this off.
+    ``percent_sep`` is placed between a number and ``%``: a no-break space, so that a
+    line never breaks between them. ``thousands_sep`` separates groups of three digits
+    of a number with at least five digits before the decimal separator; ``""`` turns
+    this off.
     """
 
     decimal_sep: str = "."
-    percent_sep: str = " "
+    percent_sep: str = NO_BREAK_SPACE
     thousands_sep: str = NARROW_NO_BREAK_SPACE
 
     def __post_init__(self) -> None:

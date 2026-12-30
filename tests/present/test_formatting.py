@@ -111,12 +111,12 @@ def test_percent_value(share: object, digits: int, expected: str) -> None:
 @pytest.mark.parametrize(
     ("share", "expected"),
     [
-        (0.125, "13 %"),
-        (0.25, "25 %"),
-        (0.0, "0 %"),
-        (1.0, "100 %"),
-        (0.0049, "0 %"),  # "<1 %" is a privacy rule, not decided here
-        (0.5, "50 %"),
+        (0.125, "13\u00a0%"),
+        (0.25, "25\u00a0%"),
+        (0.0, "0\u00a0%"),
+        (1.0, "100\u00a0%"),
+        (0.0049, "0\u00a0%"),  # "<1 %" is a privacy rule, not decided here
+        (0.5, "50\u00a0%"),
     ],
 )
 def test_format_percent(share: float, expected: str) -> None:
@@ -124,9 +124,9 @@ def test_format_percent(share: float, expected: str) -> None:
 
 
 def test_format_percent_with_decimal_and_separator() -> None:
-    assert format_percent(0.2545, 1) == "25.5 %"
-    assert format_percent(0.2545, 1, COMMA) == "25,5 %"
-    assert format_percent(0.125, fmt=COMMA) == "13 %"
+    assert format_percent(0.2545, 1) == "25.5\u00a0%"
+    assert format_percent(0.2545, 1, COMMA) == "25,5\u00a0%"
+    assert format_percent(0.125, fmt=COMMA) == "13\u00a0%"
 
 
 def test_percent_separator_is_configurable() -> None:

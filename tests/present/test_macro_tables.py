@@ -36,7 +36,7 @@ def test_without_the_diverse_column_below_ten() -> None:
     assert all(len(row.cells) == 3 for row in table.rows)
     assert table.rows[-1].total
     assert not table.rows[0].total
-    assert texts(table.rows[0]) == ["40 %", "40 %", "40 %"]
+    assert texts(table.rows[0]) == ["40\u00a0%", "40\u00a0%", "40\u00a0%"]
     assert table.rows[0].cells[0].size == "(n = 100)"
     assert not table.has_lt5
 
@@ -73,9 +73,9 @@ def test_zero_and_a_share_that_rounds_to_zero() -> None:
         ID,
         "share",
     )
-    assert table.rows[0].cells[0].text == "0 %"
+    assert table.rows[0].cells[0].text == "0\u00a0%"
     assert table.rows[0].cells[0].kind == "value"
-    assert table.rows[2].cells[1].text == "<1 %"
+    assert table.rows[2].cells[1].text == "<1\u00a0%"
     assert not table.has_lt5
 
 

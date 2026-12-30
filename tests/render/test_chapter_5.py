@@ -57,7 +57,7 @@ def test_the_key_finding_writes_small_counts_as_words() -> None:
 def test_table_7_has_the_three_answers() -> None:
     rows = section(chapter(), 'id="tab-help-seeking"', "</table>")
     assert rows.count("<tr>") == 4
-    for cell in ("170 (28 %)", "356 (79 %)", "8 (5 %)"):
+    for cell in ("170 (28\u00a0%)", "356 (79\u00a0%)", "8 (5\u00a0%)"):
         assert cell in rows
 
 
