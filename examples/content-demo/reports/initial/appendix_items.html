@@ -45,12 +45,19 @@
 
 
 {% macro diagnosed(cutoff, id, scale, name) -%}
-{%- if count_raw(cutoff) < config.min_group_size -%}{{ labels.SENTENCES.hidden_group | replace("{min_group_size}", config.min_group_size) }}
-{%- else -%}{% call sentence() %}Platzhalter [diagnosed] {{ count(cutoff) }} Platzhalter {{ scale }} Platzhalter 10 {% if n(id) != "–" and count_raw(id) == 0 %}Platzhalter [none_diagnosed]{% else %}Platzhalter [else_none_diagnosed] {{ w.number(id) }}{% endif %} Platzhalter {{ name }} Platzhalter.{% endcall %}
-{%- endif -%}
+Platzhalter [diagnosed] {{ count(cutoff) }} Platzhalter {{ scale }} Platzhalter 10 {% if count_raw(id) == 0 %}Platzhalter [none_diagnosed]{% else %}Platzhalter [else_none_diagnosed] {{ w.number(id) }}{% endif %} Platzhalter {{ name }} Platzhalter.
 {%- endmacro %}
-<p>{{ diagnosed("symptoms.phq9.cutoff10", "symptoms.phq9.cutoff10.depression_diagnosis", "PHQ-9", "Platzhalter") }} {{ diagnosed("symptoms.gad7.cutoff10", "symptoms.gad7.cutoff10.anxiety_diagnosis", "GAD-7", "Platzhalter") }}</p>
+{% macro hidden_cutoff(scale) -%}
+Platzhalter [hidden_cutoff] 10 Platzhalter {{ scale }} Platzhalter {{ config.min_group_size }} Platzhalter; Platzhalter.
+{%- endmacro %}
+{% set PC = "symptoms.phq9.cutoff10" %}{% set PD = PC ~ ".depression_diagnosis" %}
+{% set GC = "symptoms.gad7.cutoff10" %}{% set GD = GC ~ ".anxiety_diagnosis" %}
+{% set hide_p = count_raw(PC) < config.min_group_size or n(PD) == "–" %}
+{% set hide_g = count_raw(GC) < config.min_group_size or n(GD) == "–" %}
+<p>{% if hide_p and hide_g %}Platzhalter [both_hidden] 10 Platzhalter PHQ-9 Platzhalter GAD-7 Platzhalter {{ config.min_group_size }} Platzhalter; Platzhalter.
+{%- else %}{% if hide_p %}{{ hidden_cutoff("PHQ-9") }}{% else %}{{ diagnosed(PC, PD, "PHQ-9", "Platzhalter") }}{% endif %} {% if hide_g %}{{ hidden_cutoff("GAD-7") }}{% else %}{{ diagnosed(GC, GD, "GAD-7", "Platzhalter") }}{% endif %}{% endif %}</p>
 
+{{ begin_table() }}
 <div class="table-block keep"><table class="data" id="tab-treatment"><caption><strong><span class="lbl">Platzhalter {{ tab("treatment", appendix="A") }}:</span> Platzhalter</strong> (Platzhalter; Platzhalter: {{ count(D, "Ja") }} Platzhalter)</caption>
 <thead>
 <tr><th>Platzhalter</th><th class="num">Platzhalter</th><th class="num">Platzhalter</th></tr>
@@ -61,4 +68,6 @@
 <tr><td>{{ label }}</td>{{ t.num_td(count(id)) }}{{ w.share_td(id) }}</tr>
 {% endfor %}
 </tbody>
-</table><p class="table-note"><em>Platzhalter 5 Platzhalter «&lt;5» Platzhalter; Platzhalter 100&nbsp;%.</em></p></div>
+</table><p class="table-note"><em>{% if n("diagnoses.treatment.ther.diagnosed") == "–" %}Platzhalter [treatment_hidden] {{ config.min_group_size }} Platzhalter; Platzhalter.
+{%- elif table_has_lt5() %}Platzhalter [table_has_lt5] 5 Platzhalter «&lt;5» Platzhalter; Platzhalter 100&nbsp;%.
+{%- else %}Platzhalter [else_table_has_lt5] 100&nbsp;% Platzhalter.{% endif %}</em></p></div>

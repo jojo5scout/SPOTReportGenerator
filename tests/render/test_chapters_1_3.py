@@ -135,14 +135,40 @@ def test_statement_5_uses_rule_d_or_the_sentence_for_nobody() -> None:
     assert markers(title(statements(nobody)[4])) == ["count_raw_HB_HNEIN_0"]
 
 
-def test_statement_5_replaces_every_sentence_with_a_hidden_group() -> None:
+def test_statement_5_with_a_hidden_group_has_the_replacement_sentence_once() -> None:
     hidden = replaced(
         help__need__distribution__burdened=distribution(HB, HJA=3, HNEIN=3, HNOAN=0)
     )
     fifth = statements(hidden)[4]
     assert text(title(fifth)) == HIDDEN
-    assert text(body(fifth)).startswith(HIDDEN)
+    assert text(fifth).count(HIDDEN) == 1
+    assert 'class="core-text"' not in fifth
     assert " \u2013 " not in text(fifth)
+
+
+def test_statement_5_splits_those_without_support_by_diagnosis() -> None:
+    fifth = body(statements()[4])
+    assert markers(fifth) == ["burdened", "some", "with", "split", "without"]
+    found = text(fifth)
+    assert found.startswith("148 Platzhalter")
+    assert "53 Platzhalter [some] (36 %)" in found
+    assert "13 Platzhalter 57 Platzhalter [with] (23 %)" in found
+    assert "40 Platzhalter 91 Platzhalter [without] (44 %)." in found
+
+
+@pytest.mark.parametrize("group", ["burdened_diagnosed", "burdened_not_diagnosed"])
+def test_statement_5_has_no_split_if_one_group_is_hidden(group: str) -> None:
+    metric_id = f"help.need.distribution.{group}"
+    small = distribution(metric_id, HJA=4, HNEIN=5, HNOAN=0)
+    metrics = replaced(**{metric_id.replace(".", "__"): small})
+    fifth = body(statements(metrics)[4])
+    assert markers(fifth) == ["burdened", "some", "no_split"]
+    assert HIDDEN not in text(fifth)
+
+
+def test_statement_5_has_no_split_if_nobody_went_without_support() -> None:
+    nobody = replaced(help__need__distribution__burdened=distribution(HB, HNEIN=0))
+    assert markers(body(statements(nobody)[4])) == ["burdened", "nobody"]
 
 
 def test_statement_4_uses_the_singular_verb_for_nobody() -> None:
@@ -167,8 +193,8 @@ def test_statement_5_writes_small_counts_as_words() -> None:
     )
     fifth = statements(metrics)[4]
     assert "&lt;5" not in body(fifth)
-    assert "[k_gt_0]" in body(fifth)
-    assert "[count_raw_HB2_HNEIN_0]" in body(fifth)
+    assert "%" not in body(fifth).split("[split]")[1]
+    assert "Platzhalter [k_gt_0]" in body(fifth)
 
 
 @pytest.mark.parametrize(

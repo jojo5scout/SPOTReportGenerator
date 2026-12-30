@@ -15,9 +15,9 @@ Conventions:
 * Means and SDs have one decimal, shares are whole percentages, counts are integers, and
   a median is shown as a whole number or, if it falls between two scale points, with one
   decimal (the design shows whole numbers; a median of 5.5 must not turn into 6).
-* The percent sign follows the number after a no-break space (``25 %``), as in the
-  design pages. A negative sign is a hyphen-minus; a result that rounds to zero is
-  shown without a sign.
+* The percent sign follows the number after a no-break space (``25 %``), so that no
+  line ends between them. A negative sign is a hyphen-minus; a result that rounds to
+  zero is shown without a sign.
 * The decimal separator is configurable (default ``.``) through :class:`NumberFormat`,
   and so is the thousands separator (default a narrow no-break space, U+202F). It is
   used from five digits on: ``24 499``, but ``1570``. Where the settings come from
