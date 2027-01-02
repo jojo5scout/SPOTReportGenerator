@@ -212,6 +212,9 @@ REPORT:
   draft_tagline: "Platzhalter: Dieser Bericht ist ein Entwurf."
   draft_footer_note: "Platzhalter: Entwurf"
   draft_chapter_placeholder: "Platzhalter: Dieses Kapitel erscheint erst im endgültigen Bericht."
+  # Only with --sample; optional otherwise.
+  sample_label: "Platzhalter-Beispielbericht"
+  sample_notice: "Platzhalter-Beispielbericht: Alle Angaben sind erfunden."
   appendix_title: "Platzhalter-Anhang"
   chapters:
     core: "Platzhalter-Kapitel Kernergebnisse"

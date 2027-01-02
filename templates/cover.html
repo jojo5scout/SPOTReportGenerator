@@ -11,6 +11,7 @@
      cover.photo_uri  file URL of the photo (variant B)
      draft            true for a draft: the marker at the bottom of the cover
      cover.draft_pill, cover.draft_tagline   the words of that marker
+     cover.sample_notice   notice of a sample report (--sample), or empty
 -#}
 {% macro logo(cover) -%}
 {% if cover.logo_uri %}<img class="cover-logo" alt="{{ cover.logo_alt }}" src="{{ cover.logo_uri }}">{% endif %}
@@ -18,6 +19,10 @@
 
 {% macro draft_marker(cover) -%}
 {% if draft %}<div class="cover-draft"><span class="pill">{{ cover.draft_pill }}</span><span>{{ cover.draft_tagline }}</span></div>{% endif %}
+{%- endmacro %}
+
+{%- macro sample_notice(cover) -%}
+{% if cover.sample_notice %}<p class="cover-sample">{{ cover.sample_notice }}</p>{% endif %}
 {%- endmacro %}
 
 {% if cover.variant == "B" %}
@@ -31,7 +36,7 @@
 <div class="cover-body"><table class="cover-meta">
 {% include [cover.meta_template, "cover_meta.html"] %}
 </table></div>
-{{ draft_marker(cover) }}
+{{ draft_marker(cover) }}{{ sample_notice(cover) }}
 </section>
 {% else %}
 <section class="cover cover-a">
@@ -45,6 +50,6 @@
 <div class="cover-body"><table class="cover-meta">
 {% include [cover.meta_template, "cover_meta.html"] %}
 </table></div>
-{{ draft_marker(cover) }}
+{{ draft_marker(cover) }}{{ sample_notice(cover) }}
 </section>
 {% endif %}

@@ -69,6 +69,16 @@ def test_draft_adds_footer_note_and_flag() -> None:
     assert context()["draft"] is False
 
 
+def test_sample_adds_the_header_label_and_the_cover_notice() -> None:
+    ctx = demo_context(sample=True)
+    assert ctx["sample"] is True
+    assert ctx["sample_label"] == "Platzhalter-Beispielbericht"
+    assert "erfunden" in ctx["cover"]["sample_notice"]
+    plain = context()
+    assert plain["sample"] is False
+    assert plain["sample_label"] == plain["cover"]["sample_notice"] == ""
+
+
 def test_cover_of_the_demo_pack_is_variant_a_with_logo() -> None:
     cover = context()["cover"]
     assert cover["variant"] == "A"

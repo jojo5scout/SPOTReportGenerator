@@ -32,6 +32,8 @@ LARGE = FIXTURES / "synthetic_2026_2_600.csv"  # 174 yes answers to ANGE1
 SMALL = FIXTURES / "synthetic_2026_2_small.csv"  # 63 responses, 17 yes answers
 REPORT_DATE = "2026-12-06"
 CHAPTER_8_TITLE = "Platzhalter-Kapitel Wünsche"
+SAMPLE_LABEL = "Platzhalter-Beispielbericht"
+SAMPLE_NOTICE = "Platzhalter-Beispielbericht: Alle Angaben sind erfunden."
 
 
 class Run:
@@ -195,6 +197,48 @@ def test_draft_with_a_wishes_file_still_shows_the_placeholder(
     assert "Platzhalter Thema A" not in run.wishes_page()[1]
 
 
+def squeeze(text: str) -> str:
+    """``text`` without white space (the PDF text breaks lines differently)."""
+    return "".join(text.split())
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+def test_sample_marks_every_page_and_moves_nothing(
+    variant: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = DEMO_PACK if variant == "A" else demo_pack_with_photo(tmp_path)
+    plain, sample = Run(tmp_path / "plain"), Run(tmp_path / "sample")
+    for one, options in ((plain, ()), (sample, ("--sample",))):
+        one.out.parent.mkdir(parents=True)
+        wishes = ("--wishes", str(DEMO_WISHES))
+        assert one.build(capsys, *wishes, *options, content=pack) == 0
+        assert one.result["warnings"] == 0
+    html = (sample.dir / "report.html").read_text(encoding="utf-8")
+    assert f'class="cover cover-{variant.lower()}"' in html
+    before = [squeeze(text) for text in plain.pdf_pages()]
+    after = [squeeze(text) for text in sample.pdf_pages()]
+    assert not any(squeeze(SAMPLE_LABEL) in text for text in before)
+    # Without the added words every page is the same: no page break has moved.
+    assert after[0].count(squeeze(SAMPLE_NOTICE)) == 1
+    assert after[0].replace(squeeze(SAMPLE_NOTICE), "") == before[0]
+    marker = squeeze(f"{SAMPLE_LABEL} ·")
+    assert all(text.count(marker) == 1 for text in after[1:])
+    assert [text.replace(marker, "") for text in after[1:]] == before[1:]
+
+
+def test_the_words_of_a_sample_report_are_required_only_with_the_option(
+    run: Run, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_copy(tmp_path)
+    labels = pack / "labels.yaml"
+    data = yaml.safe_load(labels.read_text(encoding="utf-8"))
+    del data["REPORT"]["sample_label"], data["REPORT"]["sample_notice"]
+    labels.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    assert run.build(capsys, "--draft", content=pack) == 0
+    assert run.build(capsys, "--draft", "--sample", content=pack) == 3
+    assert "REPORT.sample_notice" in str(run.result["message"])
+
+
 def test_the_table_of_contents_has_page_numbers(
     run: Run, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -236,9 +280,7 @@ def test_report_date_changes_the_report(
     assert "6. Dezember 2026" in first.pdf_pages()[0]
 
 
-def test_cover_variant_b_with_a_school_photo(
-    tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
-) -> None:
+def demo_pack_with_photo(tmp_path: Path) -> Path:
     from PIL import Image
 
     pack = demo_pack_copy(tmp_path)
@@ -251,6 +293,13 @@ def test_cover_variant_b_with_a_school_photo(
         school_file.read_text(encoding="utf-8") + '\ncover_photo: "cover.png"\n',
         encoding="utf-8",
     )
+    return pack
+
+
+def test_cover_variant_b_with_a_school_photo(
+    tmp_path: Path, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pack = demo_pack_with_photo(tmp_path)
     assert run.build(capsys, "--draft", content=pack) == 0
     assert 'class="cover cover-b"' in (run.dir / "report.html").read_text("utf-8")
     assert run.result["warnings"] == 0

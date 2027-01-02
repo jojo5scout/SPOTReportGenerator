@@ -156,6 +156,7 @@ class BuildRequest:
     content_dir: Path
     report_date: date
     draft: bool = False
+    sample: bool = False
     store: Path | None = None
     archive_dir: Path | None = None
     no_archive: bool = False
@@ -267,7 +268,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
     run.log(
         f"build: program={__version__} school={school_id} wave={wave_label} "
         f"questionnaire={manifest.survey.questionnaire_version} "
-        f"draft={str(request.draft).lower()}"
+        f"draft={str(request.draft).lower()} sample={str(request.sample).lower()}"
     )
 
     spec = _spec_for_report(manifest.survey.questionnaire_version)
@@ -371,6 +372,7 @@ def _pipeline(request: BuildRequest, run: _Run, scratch: Path) -> Path:
             content_dir=request.content_dir,
             report_date=request.report_date,
             draft=request.draft,
+            sample=request.sample,
             wishes=wishes,
             definition=INITIAL_REPORT,
             number_format=number_format,
