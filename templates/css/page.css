@@ -62,6 +62,7 @@
   margin: 0;
 }
 .running-head { position: running(running-head); }
+.running-head .sample-label { font-weight: 600; color: var(--color-ink); }
 .running-note { position: running(running-note); font-weight: 400; }
 .running-page { position: running(running-page); font-weight: 400; text-align: right; }
 .running-page .page-no { font-weight: 500; color: var(--color-ink); }

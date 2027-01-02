@@ -60,18 +60,22 @@ Data (A.5 and the macros of R70)
         without a wishes file.
     ``draft``
         ``True`` for ``--draft``.
+    ``sample``
+        ``True`` for ``--sample`` (a report with invented data).
 
 Layout and structure
     ``lang``, ``token_css``, ``color``, ``report_title``, ``school_name``,
-    ``page_label``, ``of_label``, ``footer_note``, ``assets_url``
-        the variables of ``templates/base.html``; ``color`` is the colour table of the
+    ``page_label``, ``of_label``, ``footer_note``, ``sample_label``, ``assets_url``
+        the variables of ``templates/base.html``; ``sample_label`` (running header) is
+        empty unless ``sample`` is set; ``color`` is the colour table of the
         design for inline SVG, which cannot read CSS custom properties in WeasyPrint.
     ``cover``
         ``variant`` (``"A"`` or ``"B"``), ``title``, ``subtitle``, ``meta`` (a list of
         ``(label, value)`` rows, used unless the content pack has the template
         ``meta_template``, ``reports/<type>/cover_meta.html``, which writes the rows
         itself with the macros), ``logo_uri`` and ``logo_alt`` (``None`` without a
-        logo), ``photo_uri`` (variant B only), ``draft_pill`` and ``draft_tagline``.
+        logo), ``photo_uri`` (variant B only), ``draft_pill``, ``draft_tagline`` and
+        ``sample_notice`` (empty unless ``sample`` is set).
     ``toc_title``, ``draft_placeholder``
         the heading of the table of contents; the text that replaces the content of a
         chapter that needs the wishes file in a draft.
@@ -153,6 +157,7 @@ CONTEXT_KEYS: tuple[str, ...] = (
     "config",
     "figures",
     "draft",
+    "sample",
     "lang",
     "token_css",
     "color",
@@ -161,6 +166,7 @@ CONTEXT_KEYS: tuple[str, ...] = (
     "page_label",
     "of_label",
     "footer_note",
+    "sample_label",
     "assets_url",
     "cover",
     "toc_title",
@@ -189,6 +195,8 @@ _TEXT_KEYS = (
     "draft_chapter_placeholder",
     "appendix_title",
 )
+# Only needed for ``--sample``, so a content pack may leave them out.
+_SAMPLE_KEYS = ("sample_label", "sample_notice")
 
 _EN_DASH = "\u2013"
 
@@ -217,10 +225,15 @@ class ReportText:
     chapters: Mapping[str, str]
     sections: Mapping[str, Mapping[str, str]]
     appendices: Mapping[str, str]
+    sample_label: str = ""
+    sample_notice: str = ""
 
 
 def load_report_text(
-    labels: Labels, definition: ReportDefinition = INITIAL_REPORT
+    labels: Labels,
+    definition: ReportDefinition = INITIAL_REPORT,
+    *,
+    sample: bool = False,
 ) -> ReportText:
     """Read the section ``REPORT`` of ``labels.yaml`` (``Labels.other``) and check it.
 
@@ -234,7 +247,10 @@ def load_report_text(
     ``sections`` (by chapter key, then section key; only chapters that have sections)
     and ``appendices`` (title by appendix key). The month names are the separate
     top-level section ``MONTHS`` (a list of twelve names, January first), which the
-    macros of R70 read too. Raises :class:`ContentPackError` naming file and field.
+    macros of R70 read too. ``sample_label`` (running header) and ``sample_notice``
+    (cover) are the words of a sample report; they are required only if ``sample`` is
+    set and may be missing otherwise. Raises :class:`ContentPackError` naming file
+    and field.
     """
     check = FieldChecker(LABELS_FILE, ContentPackError)
     if REPORT_SECTION not in labels.other:
@@ -243,9 +259,20 @@ def load_report_text(
     fields = check.mapping(
         labels.other[REPORT_SECTION],
         where,
-        required=(*_TEXT_KEYS, "chapters", "sections", "appendices"),
+        required=(
+            *_TEXT_KEYS,
+            *(_SAMPLE_KEYS if sample else ()),
+            "chapters",
+            "sections",
+            "appendices",
+        ),
+        optional=_SAMPLE_KEYS,
     )
-    texts = {key: check.text(fields[key], f"{where}.{key}") for key in _TEXT_KEYS}
+    texts = {
+        key: check.text(fields[key], f"{where}.{key}")
+        for key in (*_TEXT_KEYS, *_SAMPLE_KEYS)
+        if key in fields
+    }
     if MONTHS_SECTION not in labels.other:
         raise check.fail("", f"is missing the required section {MONTHS_SECTION}")
     months = tuple(
@@ -313,6 +340,7 @@ def build_context(
     content_dir: Path,
     report_date: date,
     draft: bool,
+    sample: bool = False,
     wishes: Wishes | None = None,
     definition: ReportDefinition = INITIAL_REPORT,
     number_format: NumberFormat = DEFAULT_FORMAT,
@@ -327,7 +355,7 @@ def build_context(
     :class:`ContentPackError` if the section ``REPORT`` of the labels is missing or
     incomplete, a wish category has no label or the school has no entry for the wave.
     """
-    text = load_report_text(labels, definition)
+    text = load_report_text(labels, definition, sample=sample)
     design = load_design() if tokens is None else tokens
     cover = resolve_cover(school, content_dir)
     wave_config = school.wave(manifest.wave.label)
@@ -403,6 +431,7 @@ def build_context(
         "config": {"min_group_size": privacy.min_group_size},
         "figures": dict(figures or {}),
         "draft": draft,
+        "sample": sample,
         "lang": text.lang,
         "token_css": render_token_css(design),
         "color": dict(design.color),
@@ -411,6 +440,7 @@ def build_context(
         "page_label": text.page_label,
         "of_label": text.of_label,
         "footer_note": text.draft_footer_note if draft else "",
+        "sample_label": text.sample_label if sample else "",
         "assets_url": assets_url,
         "cover": {
             "variant": cover.variant.value,
@@ -432,6 +462,7 @@ def build_context(
             ),
             "draft_pill": text.draft_pill,
             "draft_tagline": text.draft_tagline,
+            "sample_notice": text.sample_notice if sample else "",
         },
         "toc_title": text.toc_title,
         "draft_placeholder": text.draft_chapter_placeholder,

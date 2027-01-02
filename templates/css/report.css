@@ -42,6 +42,11 @@ h4 { font: 600 var(--size-heading-4)/1.35 var(--font-heading); color: var(--colo
                align-items: center; border-top: var(--line-hair) solid var(--color-rule); padding-top: 5mm; font-size: var(--size-micro); color: var(--color-muted); }
 .cover-draft .pill { font: 600 var(--size-micro)/1 var(--font-heading); color: var(--color-ink); background: var(--color-tint); border: var(--line-hair) solid var(--color-tint-border);
                      border-radius: var(--radius-small); padding: 3pt var(--space-sm); letter-spacing: 0.02em; }
+/* Notice of a sample report (--sample): beside the logo in both variants, out of the flow,
+   so that nothing on the cover moves. */
+.cover-sample { position: absolute; top: 14mm; right: var(--page-margin-side); width: 76mm; box-sizing: border-box; margin: 0;
+                padding: var(--space-md) var(--space-lg); background: var(--color-tint); border: var(--line-thick) solid var(--color-green);
+                border-radius: var(--radius-medium); font: 600 var(--size-lead)/1.35 var(--font-text); color: var(--color-ink); }
 /* Variant A: logo on top, title block on white, a green rule instead of a dark area */
 .cover-a .cover-band { height: 140mm; padding: 24mm var(--page-margin-side) 0; box-sizing: border-box; position: relative; }
 .cover-a .cover-title { position: absolute; left: var(--page-margin-side); right: var(--page-margin-side); bottom: 12mm; }

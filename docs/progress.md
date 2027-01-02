@@ -198,6 +198,20 @@ needs 5 of more than 1000); checked with the 600 fixture tripled.
   page 28 and every later page is one page later: 35 pages instead of 34.
 - Wishes table, logo on cover B, spacing of the core results and of 4.5: corrected in #155.
 
+## Sample report for the website
+
+| Change | State | PR |
+|---|---|---|
+| `build --sample`: notice on the cover, marker in the header of every other page | done | #161 |
+| The German words (`REPORT.sample_label`, `REPORT.sample_notice`) in the content pack | open, needs the approval of Johannes | content repository #10 |
+
+Without the option `report.html` and `report.pdf` are byte-identical to before (checked
+with the 600-response fixture and the content pack). With it the report has the same 35
+pages with the same text per page apart from the added words. `--sample` with a content
+pack that lacks the two words is exit code 3. The specialist services of the example
+school come from the canton file: its first entry names a real office and a web address,
+which the notice calls invented (open question for Johannes).
+
 ## Notes for the next session
 
 - Stage 4 conventions: the demo templates in `examples/content-demo/reports/initial/`

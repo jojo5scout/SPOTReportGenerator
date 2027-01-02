@@ -1183,7 +1183,7 @@ reference for classes, structure and look.
 - **Context**: `present/context.py` builds the whole template context once from loaded
   objects (no file loading): `metrics`/`m`, `school`, `wave`, `contact`,
   `references`/`ref`, `wishes`, `rules`, `labels`, `privacy`, `number_format`,
-  `config.min_group_size`, `figures`, `draft` and the structure (`chapters` with
+  `config.min_group_size`, `figures`, `draft`, `sample` and the structure (`chapters` with
   `sections`, `appendices`, cover and layout variables). The keys are listed in the
   module docstring and in `CONTEXT_KEYS`; a test compares them with ADR 0005 appendix
   A.5 and the keys the macros require. `build` loads the files and passes them in. The
@@ -1247,7 +1247,10 @@ reference for classes, structure and look.
   current chapter (`string-set`) on the right, a footer with "page X of Y", a cover page
   without header and footer, a table of contents with page numbers (`target-counter`),
   controlled page breaks. A draft marker on the cover appears only with `--draft` and in
-  the demo pack; `--report-date` fixes the report date for reproducible output.
+  the demo pack; with `--sample` the cover has a notice and the running header of every
+  other page starts with a marker (`REPORT.sample_notice` and `REPORT.sample_label` in
+  `labels.yaml`, required only with the option). Both are outside the text flow, so page
+  breaks stay where they are; `--report-date` fixes the report date for reproducible output.
   Header, footer and running chapter name are filled from the document:
   `templates/base.html` writes the running header and footer elements from context
   variables (`report_title`, `school_name`, `page_label`, `of_label`, `footer_note`),
@@ -1271,11 +1274,12 @@ reference for classes, structure and look.
 
 ```
 spot-report build <bundle> [--out DIR] [--store PATH] [--content-dir DIR]
-                           [--no-archive] [--report-date DATE] [--draft]
+                           [--no-archive] [--report-date DATE] [--draft] [--sample]
 spot-report build --responses FILE --school ID --wave LABEL --fieldwork-end DATE
                   --questionnaire-version V [--fieldwork-start DATE]
                   [--school-name NAME] [--wishes FILE] [--out DIR] [--store PATH]
                   [--content-dir DIR] [--no-archive] [--report-date DATE] [--draft]
+                  [--sample]
 spot-report validate <bundle>
 spot-report snapshot list   [--store PATH] [--school ID]
 spot-report snapshot export [--store PATH] --school ID --wave LABEL
@@ -1294,6 +1298,9 @@ output and nothing else; redirect it to keep it. A missing or unreadable store, 
 unsupported schema version, or an unknown school or wave gives a one-line message on
 standard error (store file name, school id, wave label; never metric values) and exit
 code 3.
+
+`--sample` marks a report as a sample with invented data (section 10). It is meant for
+synthetic responses only and changes no number; `run.log` records it.
 
 `--out` defaults to `out`. `--report-type auto|initial|followup` (section 7) comes with
 the follow-up report (M8).

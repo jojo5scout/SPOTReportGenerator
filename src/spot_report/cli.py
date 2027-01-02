@@ -137,6 +137,15 @@ def _add_build_command(commands: argparse._SubParsersAction) -> None:
             "file"
         ),
     )
+    build.add_argument(
+        "--sample",
+        action="store_true",
+        help=(
+            "sample report with invented data, e.g. for the website: notice on the "
+            "cover and a marker in the header of every page (words from the content "
+            "pack); only for synthetic responses"
+        ),
+    )
 
 
 def _add_snapshot_commands(commands: argparse._SubParsersAction) -> None:
@@ -266,6 +275,7 @@ def _build(
         else config.content_dir(env),
         report_date=args.report_date or date.today(),
         draft=args.draft,
+        sample=args.sample,
         store=Path(args.store) if args.store else config.store_path(env),
         archive_dir=config.archive_dir(env),
         no_archive=args.no_archive,
