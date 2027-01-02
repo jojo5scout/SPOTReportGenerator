@@ -203,14 +203,20 @@ needs 5 of more than 1000); checked with the 600 fixture tripled.
 | Change | State | PR |
 |---|---|---|
 | `build --sample`: notice on the cover, marker in the header of every other page | done | #161 |
-| The German words (`REPORT.sample_label`, `REPORT.sample_notice`) in the content pack | open, needs the approval of Johannes | content repository #10 |
+| The German words (`REPORT.sample_label`, `REPORT.sample_notice`) in the content pack | done | content repository #10 |
 
 Without the option `report.html` and `report.pdf` are byte-identical to before (checked
 with the 600-response fixture and the content pack). With it the report has the same 35
 pages with the same text per page apart from the added words. `--sample` with a content
-pack that lacks the two words is exit code 3. The specialist services of the example
-school come from the canton file: its first entry names a real office and a web address,
-which the notice calls invented (open question for Johannes).
+pack that lacks the two words is exit code 3.
+
+The specialist services of the example school come from the canton file, whose first entry
+names a real office. Johannes decided on 2027-01-02 to keep them; the notice therefore
+calls the school, the data and the school's contacts invented and the specialist services
+examples.
+
+**Build for the website (2027-01-02), merged content pack.** 600-response fixture, cover A:
+exit code 0, 0 warnings, 35 pages.
 
 ## Notes for the next session
 
